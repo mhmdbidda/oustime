@@ -1,0 +1,1 @@
+// Entity Framework Core database context for persisting timetable entities.

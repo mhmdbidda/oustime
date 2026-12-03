@@ -1,0 +1,1 @@
+// Handles room CRUD and free hall/lab lookup (GET /rooms/free?day=&slot=).

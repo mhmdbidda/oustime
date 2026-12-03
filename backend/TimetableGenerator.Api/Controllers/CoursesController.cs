@@ -1,0 +1,1 @@
+// Handles CRUD endpoints for academic courses (GET/POST/PUT/DELETE /courses).

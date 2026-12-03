@@ -1,0 +1,1 @@
+// Entry point configuring DI, CORS, authentication middleware, and API endpoints.

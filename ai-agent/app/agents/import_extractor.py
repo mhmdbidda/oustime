@@ -1,0 +1,1 @@
+# Extracts courses, doctors, rooms, and lectures from uploaded PDF and image timetables.

@@ -1,0 +1,1 @@
+# FastAPI/ASGI entrypoint exposing command parsing and timetable OCR import endpoints.

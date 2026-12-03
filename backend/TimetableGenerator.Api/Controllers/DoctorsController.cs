@@ -1,0 +1,1 @@
+// Handles CRUD endpoints for faculty doctors (GET/POST/PUT/DELETE /doctors).

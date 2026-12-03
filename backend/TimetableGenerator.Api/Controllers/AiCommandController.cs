@@ -1,0 +1,1 @@
+// Proxies natural-language timetable commands (POST /ai/command) to the AI agent service.

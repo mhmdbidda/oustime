@@ -1,0 +1,1 @@
+// Clash-free timetable generation, optimization, and conflict-checking application service.

@@ -1,0 +1,1 @@
+# Pydantic request and response schemas aligned with API_CONTRACT.md.

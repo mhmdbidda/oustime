@@ -1,0 +1,1 @@
+// Domain entities for Course, Doctor, Room, Lecture, Timetable, and BusyTime.
