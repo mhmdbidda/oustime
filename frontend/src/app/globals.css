@@ -229,7 +229,6 @@
 .brand-mark.large {
   width: 58px;
   height: 58px;
-  transform: scale(1);
   margin-inline: auto;
 }
 .brand-mark.large span {
@@ -1145,9 +1144,9 @@
 }
 @media (max-width: 640px) {
   .app-header {
-    padding: 10px 14px;
+    padding: 9px 14px;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
   .brand {
     flex: 1;
@@ -1158,42 +1157,145 @@
   .header-controls {
     gap: 6px;
     width: 100%;
-    justify-content: flex-end;
+    justify-content: space-between;
+    min-width: 0;
   }
   .role-control {
     margin-inline-end: auto;
   }
-  .main-nav {
-    padding-inline: 12px;
+  .header-controls > button:first-of-type span,
+  .header-controls .user-chip {
+    display: none;
+  }
+  .header-controls > button {
+    min-width: 40px;
+  }
+  .header-controls > a {
+    min-width: 0;
     gap: 6px;
+    padding-inline: 8px;
+  }
+  .role-control button {
+    padding-inline: 8px;
+  }
+  .main-nav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 20;
+    display: flex;
+    justify-content: space-around;
+    gap: 2px;
+    min-height: 0;
+    padding: 4px 5px calc(4px + env(safe-area-inset-bottom));
+    overflow: visible;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    border-bottom: 0;
+    box-shadow: 0 -8px 24px oklch(0.18 0.03 188 / 0.08);
+  }
+  .main-nav a {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px 2px;
+    border-top: 2px solid transparent;
+    border-bottom: 0;
+    border-radius: 8px;
+    font-size: 10px;
+    line-height: 1.2;
+    white-space: normal;
+    text-align: center;
+  }
+  .main-nav a[data-active="true"] {
+    border-top-color: var(--primary);
+    color: var(--primary);
+  }
+  .main-nav a svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 auto;
   }
   .main-content {
-    padding-top: 16px;
+    padding: 16px 12px calc(88px + env(safe-area-inset-bottom));
   }
   .page-heading {
     align-items: flex-start;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
+    margin-bottom: 14px;
   }
   h1 {
-    font-size: 23px;
+    font-size: 22px;
+    line-height: 1.4;
   }
   .page-heading p {
     font-size: 13px;
+    line-height: 1.55;
+  }
+  .page-actions {
+    width: 100%;
+  }
+  .page-actions > button {
+    flex: 1 1 auto;
+  }
+  .sub-tabs {
+    margin: 10px 0 14px;
+    padding-bottom: 3px;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+  .sub-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .sub-tabs button {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .data-surface,
+  .overview {
+    border-radius: 12px;
   }
   .overview-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .overview {
+    padding: 8px 12px 12px;
+  }
+  .stat-tile {
+    padding: 10px;
+    min-height: 70px;
   }
   .data-toolbar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    padding: 12px;
+  }
+  .data-toolbar .search-field {
+    grid-column: 1 / -1;
   }
   .search-field {
-    min-width: 100%;
+    min-width: 0;
     max-width: none;
   }
-  .toolbar-select {
+  .data-toolbar .toolbar-select {
+    width: 100%;
+    min-width: 0;
     max-width: none;
-    flex: 1;
+  }
+  .data-toolbar > button {
+    width: 100%;
+    grid-column: 1 / -1;
+  }
+  .table-scroll {
+    overscroll-behavior-x: contain;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -1208,16 +1310,47 @@
   .filter-band {
     flex-wrap: wrap;
     gap: 10px;
+    margin-bottom: 16px;
   }
   .filter-band label {
     flex: 1;
-    min-width: 140px;
+    min-width: min(140px, 100%);
   }
   .timetable-toolbar {
     flex-wrap: wrap;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .timetable-toolbar .page-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .timetable-toolbar .page-actions > button,
+  .timetable-toolbar .page-actions > .export-menu {
+    width: 100%;
+    min-width: 0;
+  }
+  .timetable-toolbar .page-actions > .segmented {
+    grid-column: 1 / -1;
+    justify-content: stretch;
+  }
+  .timetable-toolbar .page-actions > .segmented button {
+    flex: 1;
+  }
+  .timetable-toolbar .export-menu > button {
+    width: 100%;
   }
   .timetable-controls {
     gap: 8px;
+    flex-wrap: wrap;
+  }
+  .status-legend {
+    flex-wrap: wrap;
+  }
+  .grid-scroll {
+    border-radius: 12px;
+    overscroll-behavior-x: contain;
   }
   .error-state.compact {
     flex-wrap: wrap;
@@ -1226,27 +1359,66 @@
     min-width: 200px;
   }
   .command-panel {
-    inset-inline-end: 16px;
-    bottom: 78px;
+    inset-inline: 12px;
+    bottom: calc(132px + env(safe-area-inset-bottom));
+    width: auto;
+    max-width: none;
+    max-height: calc(100vh - 148px - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 148px - env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+  }
+  .command-transcript {
+    flex: 1 1 auto;
+    min-height: 110px;
+    height: min(290px, 42dvh);
+    padding: 16px;
   }
   .assistant-launcher {
-    inset-inline-end: 16px;
-    bottom: 16px;
+    inset-inline-end: 12px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
   }
   .settings-row {
     flex-wrap: wrap;
+    gap: 12px;
+  }
+  .settings-row > .segmented,
+  .settings-row > .api-address {
+    width: 100%;
+  }
+  .settings-row > .segmented button {
+    flex: 1;
   }
   .dialog-actions {
     flex-wrap: wrap;
   }
+  .dialog-actions > button {
+    flex: 1 1 140px;
+  }
   .welcome-dialog {
     max-width: calc(100vw - 24px);
+    padding: 24px 18px;
   }
   .import-drop {
-    padding: 24px;
+    min-height: 220px;
+    padding: 22px 16px;
   }
-  .stat-tile {
-    min-height: 75px;
+  .auth-shell {
+    padding: 24px 12px 40px;
+  }
+  .auth-card {
+    padding: 24px 16px;
+    border-radius: 12px;
+  }
+  .room-card,
+  .option-card {
+    padding: 16px;
+  }
+  .landing-cta-band {
+    padding: 20px 16px;
+  }
+  .landing-cta-band .landing-cta-row > * {
+    flex: 1 1 auto;
   }
 }
 @media print {
@@ -1291,8 +1463,6 @@
 .lecture-card {
   position: relative;
   z-index: 2;
-  justify-content: flex-start;
-  display: block;
   white-space: normal;
 }
 .lecture-content {
