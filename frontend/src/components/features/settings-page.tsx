@@ -3,7 +3,6 @@
 import { Moon, RotateCcw, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useApp, useTheme } from "@/hooks/use-app";
-import { API_BASE_URL } from "@/lib/api";
 
 export function SettingsPage() {
   const { t, locale, setLocale, setWelcomeOpen } = useApp();
@@ -66,13 +65,6 @@ export function SettingsPage() {
             <RotateCcw />
             {t("showAgain")}
           </Button>
-        </div>
-      </section>
-      <section className="settings-section">
-        <h2>{t("connection")}</h2>
-        <div className="settings-row">
-          <h3>{t("apiUrl")}</h3>
-          <span className="api-address">{API_BASE_URL}</span>
         </div>
       </section>
       <section className="settings-section">

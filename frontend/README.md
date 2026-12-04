@@ -19,4 +19,4 @@ npm test
 - `src/hooks/`, `src/lib/`, `src/messages/` (Arabic / English), `src/types/`
 
 The API base URL comes from `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`).
-See `API_CONTRACT.md` for the backend contract.
+See `../API_CONTRACT.md` for the backend contract.

@@ -36,7 +36,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 function StateProvider({ children }: { children: ReactNode }) {
   const [locale, updateLocale] = useState<Locale>("ar");
-  const [role, setRole] = useState<Role>("student");
+  const [role, updateRole] = useState<Role>("student");
   const [user, setUser] = useState<AuthUser | null>(null);
   const [selected, setSelected] = useState<string[]>([]);
   const [busyTimes, setBusyTimes] = useState<BusyTime[]>([]);
@@ -84,12 +84,17 @@ function StateProvider({ children }: { children: ReactNode }) {
   const setSession = (auth: AuthResponse) => {
     setAuthToken(auth.token);
     setUser(auth.user);
-    setRole(auth.user.role);
+    updateRole(auth.user.role);
+  };
+
+  const setRole = (nextRole: Role) => {
+    if (!user) updateRole(nextRole);
   };
 
   const logout = () => {
     setAuthToken(null);
     setUser(null);
+    updateRole("student");
   };
 
   const t = (key: MessageKey) => (locale === "ar" ? ar : en)[key];

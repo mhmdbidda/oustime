@@ -88,6 +88,13 @@ export function AppShell({ children }: { children: ReactNode }) {
     router.replace("/auth?mode=login");
   };
 
+  const handleRoleChange = (nextRole: "student" | "admin") => {
+    setRole(nextRole);
+    if (nextRole === "student" && pathname === "/import") {
+      router.replace("/data");
+    }
+  };
+
   return (
     <>
       <header className="app-header">
@@ -99,7 +106,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </Link>
         <div className="header-controls">
-          {!isPublicPage && (
+          {!isPublicPage && !isAuthenticated && (
             <div className="segmented role-control">
               {(["student", "admin"] as const).map((r) => (
                 <Button
@@ -107,7 +114,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   variant="segment"
                   data-active={role === r}
                   aria-pressed={role === r}
-                  onClick={() => setRole(r)}
+                  onClick={() => handleRoleChange(r)}
                 >
                   {t(r)}
                 </Button>
@@ -118,7 +125,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ThemeToggle />
           {isAuthenticated && user ? (
             <>
-              <span className="user-chip">{user.fullName}</span>
+              <span className="user-chip">
+                {user.fullName} · {t(user.role)}
+              </span>
               <Button
                 variant="ghost"
                 size="icon"

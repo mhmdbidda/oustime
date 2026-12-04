@@ -12,7 +12,6 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { useApp, useErrorText } from "@/hooks/use-app";
 import { api } from "@/lib/api";
-import type { Role } from "@/types";
 import { BrandMark } from "./app-shell";
 
 export type AuthMode = "login" | "signup";
@@ -22,7 +21,6 @@ interface AuthFormValues {
   email: string;
   password: string;
   confirmPassword: string;
-  role: Role;
 }
 
 export function AuthPage({
@@ -45,7 +43,6 @@ export function AuthPage({
       email: z.string().trim().min(1, t("required")).email(t("invalidEmail")),
       password: z.string().min(8, t("passwordMin")),
       confirmPassword: z.string(),
-      role: z.enum(["student", "admin"]),
     })
     .superRefine((data, ctx) => {
       if (mode === "signup") {
@@ -61,8 +58,6 @@ export function AuthPage({
   const {
     register,
     handleSubmit,
-    watch,
-    setValue,
     clearErrors,
     formState: { errors },
   } = useForm<AuthFormValues>({
@@ -72,11 +67,8 @@ export function AuthPage({
       email: "",
       password: "",
       confirmPassword: "",
-      role: "student",
     },
   });
-
-  const selectedRole = watch("role");
 
   const mutation = useMutation({
     mutationFn: (values: AuthFormValues) =>
@@ -86,7 +78,7 @@ export function AuthPage({
             fullName: values.fullName.trim(),
             email: values.email.trim(),
             password: values.password,
-            role: values.role,
+            role: "student",
           }),
     onSuccess: (auth) => {
       setSession(auth);
@@ -163,26 +155,6 @@ export function AuthPage({
             />
             {errors.email && <span className="form-error">{errors.email.message}</span>}
           </label>
-
-          {mode === "signup" && (
-            <div className="form-field">
-              <span>{t("accountRole")}</span>
-              <div className="segmented auth-mode-switch">
-                {(["student", "admin"] as const).map((r) => (
-                  <Button
-                    key={r}
-                    type="button"
-                    variant="segment"
-                    data-active={selectedRole === r}
-                    aria-pressed={selectedRole === r}
-                    onClick={() => setValue("role", r)}
-                  >
-                    {t(r)}
-                  </Button>
-                ))}
-              </div>
-            </div>
-          )}
 
           <label className="form-field">
             <span>{t("password")}</span>
