@@ -1,6 +1,6 @@
 # Timetable Generator API contract
 
-The frontend calls an **existing backend**; it does not implement or seed it. All paths are relative to `VITE_API_URL` (default `http://localhost:8000`). Use HTTPS in production. `localhost` refers to the visitor's computer, not the hosted app. The uploaded backend is empty scaffolding; implement these endpoints to enable live scheduling.
+The frontend calls a backend service; it does not implement or seed the backend. The API base URL is configured with `NEXT_PUBLIC_API_URL` (default `http://localhost:8000`). Use HTTPS in production. `localhost` refers to the visitor's computer, not the hosted app. The backend in this repository is scaffolding; implement these endpoints to enable live scheduling.
 
 ## Common response and transport
 
@@ -18,7 +18,7 @@ Errors use the appropriate HTTP status, with:
 
 Day indices: **0 Saturday, 1 Sunday, 2 Monday, 3 Tuesday, 4 Wednesday, 5 Thursday**. Slot indices: **0 08:30–10:00, 1 10:00–11:30, 2 11:30–13:00, 3 13:00–14:30, 4 14:30–16:00, 5 16:00–17:30**.
 
-Requests use `Content-Type: application/json` except multipart uploads. The client has an in-memory `setAuthToken(token)` integration slot that supplies `Authorization: Bearer <token>` after the host app signs in. No login endpoint was supplied, so no fake sign-in is created. The student/admin switch changes presentation only. **The backend must authenticate and authorize every administrator endpoint**, validate moves and imports, and limit AI requests. Never trust a submitted role as authorization.
+Requests use `Content-Type: application/json` except multipart uploads. The client has an in-memory `setAuthToken(token)` integration slot that supplies `Authorization: Bearer <token>`. The frontend auth screens use `/auth/login` and `/auth/register`; successful responses use the common envelope and return a token and user. New registrations must be assigned the student role by the backend, regardless of client input. The student/admin switch is only a presentation control for signed-out visitors. **The backend must authenticate and authorize every administrator endpoint**, validate moves and imports, and limit AI requests. Never trust a submitted role as authorization.
 
 CORS must allow the actual frontend origins, methods GET/POST/PUT/DELETE/OPTIONS and headers Content-Type/Authorization. Bearer-token requests do not use cookies. Expose Content-Disposition if needed. Provide translated backend-authored names, command replies, warnings and clash reasons according to your deployment language; UI labels are localized by the frontend.
 
