@@ -2,7 +2,7 @@
 
 Smart Timetable and Exam Scheduler for universities. The product combines a deterministic scheduling engine with a bilingual workspace for academic data, constraints, publishing, and sharing.
 
-This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). The scheduling engine belongs to later phases.
+This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). **Phase 3 is complete**: the pure TypeScript scheduling engine (`lib/scheduler`) — conflict-graph builder, Welsh-Powell greedy, DSATUR, backtracking with MRV/forward checking, room assignment with repair, simulated-annealing soft optimization, scoring/validation, per-placement explanations, incremental re-solve, a deterministic synthetic-instance generator, and full unit/performance tests. Generator UI, Web Worker wiring, and database-row mapping arrive in Phase 4.
 
 ---
 
@@ -112,7 +112,7 @@ lib/
   data/                     entity definitions, zod schemas, form mappers, lookup options, import fields/normalization, persistence, revalidation
   auth/                     cached session context and invitation helpers
   supabase/                 browser, server, admin, middleware clients and queries
-  scheduler/                pure scheduling engine (reserved for later phases)
+  scheduler/                pure scheduling engine: graph, greedy/DSATUR/backtracking, rooms, optimization, scoring, explanations (Phase 3)
   ai/                       server-only Gemini helpers (reserved for later phases)
   validations.ts            zod schemas with translation-key messages
   permissions.ts            role and last-admin rules shared by server and UI
@@ -152,6 +152,60 @@ npm run seed:demo -- --org-id <uuid>        # load it (uses SUPABASE_SERVICE_ROL
 ```
 
 Server actions (`lib/actions/data.ts`, `lib/actions/import.ts`) re-check the caller's role (`canEditData`), validate with the shared zod schemas, verify that every foreign key belongs to the active organization, and write through `lib/data/persist.ts`. Sessions are saved atomically with the `save_session` RPC so a session and its group links never diverge. Viewers get read-only tables; admins and schedulers can create, edit, delete, import, and seed. Every mutation is recorded in `audit_log` by database triggers.
+
+---
+
+## Scheduling engine (Phase 3)
+
+`lib/scheduler` is a pure TypeScript module (no UI, Supabase, or Gemini imports; runnable in a Web Worker or on the server). Entry points:
+
+- `solveSchedule(input, options)` — full pipeline (below).
+- `resolveAffected(input, previousResult, changedSessionIds, options)` — incremental re-solve of only the affected conflict components.
+- `validateSchedule(input, placements)` — hard/soft evaluation of a hand-made placement list (manual edits).
+- `buildConflictGraph(input)` / `graphComponents(...)` — serializable conflict graph for the Phase 6 visualizer.
+- `generateSyntheticInput(count, { seed })` — deterministic benchmark instances (also used by the Phase 6 benchmark page).
+- `assignRooms`, `repairUnroomedSessions`, `optimizeAssignments`, `evaluateAssignments`, `createRng`, `BinaryHeap`.
+
+**Plain types, no DB mapping yet.** `lib/scheduler/types.ts` defines the engine's own input/output shapes (`SchedulerInput`/`ScheduleResult`). Phase 4 will map Supabase rows into these types and persist results into `schedule_entries`; the engine never sees database rows.
+
+**Model.** Sessions are graph nodes; edges link sessions sharing a doctor, a student group, an individual student, or an explicit conflict (hash-map adjacency). Colors are period slots (`day` × `period`, flattened internally); a multi-period session occupies consecutive periods, so neighbor conflicts check occupied-range overlap, not just equal start slots. Slot domains are static start-slot sets (bitmask helpers in `graph.ts`) pre-filtered by fixed/locked pins, doctor unavailability, hard preferred-day/avoid-late rules, day overflow, and room-type existence.
+
+**Algorithms.**
+
+| Algorithm | Method | Notes |
+| --- | --- | --- |
+| `greedy` | Welsh-Powell: descending degree (tie: input order), earliest feasible start | Baseline; `nodesExplored` = placement attempts |
+| `dsatur` | Max saturation (domain starts blocked by colored neighbors), tie-break degree, binary heap with lazy deletion | `nodesExplored` = placement attempts |
+| `backtracking` | MRV + forward checking (neighbor domains pruned on overlap and hard custom constraints), values in slot order | `timeoutMs`/`maxNodes` budgets; on abort or unsatisfiability returns the deepest partial assignment seen, flags in `stats` |
+| `auto` (default) | Runs greedy + DSATUR, picks the better by (scheduled desc, colors asc, score asc); if sessions remain unscheduled and the instance has ≤ 300 sessions, also tries backtracking | `stats.requestedAlgorithm` records `'auto'` |
+
+All three honor the same hard rules: pinned sessions are seeded first (a pin conflicting with an earlier pin is unscheduled as `locked_conflict`), static domains, neighbor overlap, and hard custom constraints (`max_sessions_per_day`, `max_hours_per_day`, `max_consecutive_periods`, `preferred_days`, `avoid_late_slots`, `exam_max_per_day`, `exam_min_gap_slots`, doctor/room unavailability). Seeded runs are deterministic.
+
+**Hard vs soft semantics (decisions).**
+
+- Always hard: pairwise conflicts, doctor/room unavailability, fixed/locked slots, room type/capacity/availability. A session that cannot get a room (when rooms are supplied) is reported unscheduled (`no_suitable_room`) with its attempted slot, never placed room-less. With **no rooms supplied** the engine runs room-blind (pure graph coloring) and `roomId` is `null` without violations.
+- `SchedulerDoctorInput.maxHoursPerDay`/`maxSessionsPerDay` are **soft targets** (doctor-overload penalties); encode a hard cap as an explicit constraint.
+- `examConfig.maxExamsPerDay`/`minGapSlots` are **hard**; add soft `exam_*` constraints for stronger preferences.
+- `kind: 'lab'` implies a lab room when `requiredRoomType` is omitted (lab-only rooms are hard).
+- `locked: true` without `lockedSlot`/`fixedSlot` is unschedulable (`locked_without_placement`) and does not block others.
+- `score` is the total soft penalty (lower is better; hard violations carry penalty 0 and should be empty for scheduled placements). `colorsUsed` counts distinct **occupied** period slots; `distinctStartSlots` counts distinct starts.
+- Built-in soft penalties (configurable via `softWeights`): idle gaps inside doctor/group days, late periods (default threshold `periodsPerDay - 2`), doctor overload, building walking (haversine kilometres between consecutive same-day sessions, flat penalty without coordinates), and same-day multiple exams per group/student in exam mode.
+
+**Rooms and optimization.** Slot coloring runs first, optional simulated annealing (`optimize: true`) improves slot-only soft score (pinned sessions never move; the best assignment seen is kept, so it never worsens), then rooms are matched by best-fit capacity (preserving lab rooms for lab sessions), with relocation repair and a slot-move repair for sessions whose slot is room-overcrowded. Walking penalties are scored on the final room assignment, so `stats.optimizations` scores are slot-only while `result.score` includes walking.
+
+**Explanations (for Phase 6 "Explain Why").** Every placement carries `explanation`: `blockedSlots` (every non-chosen slot with static, neighbor, hard-constraint, and room reasons plus the blocking neighbors), `conflictingNeighbors` (all graph neighbors with conflict reasons and their slots), `constraintHits` (marginal soft penalties of the chosen slot; totals are de-duplicated in `violations`/`score`), `alternatives` (per-slot feasibility and estimated marginal penalty), and `room` (eligible/rejected rooms with codes). Unscheduled sessions carry the same data plus machine-readable reason codes. All explanation text is stable codes + params, never localized sentences — Phase 6/7 translate them.
+
+**Incremental re-solve.** `resolveAffected` re-solves only conflict components containing changed (or newly added, or now-invalid) sessions; other components keep their exact previous slots/rooms, and their rooms stay reserved during re-matching. `stats.incremental` reports changed/re-solved/reused session ids.
+
+**Benchmark snapshot (1000 sessions).** `tests/unit/scheduler-performance.test.ts` generates a deterministic 1000-session instance (seed 42; 5 days × 8 periods, optimization off) and solves it with each algorithm. Latest measured run (Vitest, this machine; runtimes include rooms, repair, scoring, and explanations and will vary by hardware — scheduled/colors/score are deterministic for the seed):
+
+| Algorithm | Runtime | Colors used | Score | Scheduled |
+| --- | --- | --- | --- | --- |
+| Greedy | 1690.0 ms | 38 | 6292.798 | 979/1000 |
+| DSATUR | 1448.2 ms | 39 | 6293.719 | 979/1000 |
+| Backtracking | 1283.2 ms | 39 | 6465.725 | 978/1000 |
+
+The 21–22 unscheduled sessions are labs that remain room-blocked after repair. The test asserts ≥ 900 scheduled, `colorsUsed` within the grid, finite scores, < 30 s per algorithm, and zero hard violations for the greedy result.
 
 ---
 
@@ -229,7 +283,7 @@ First-time Playwright setup:
 npx playwright install chromium
 ```
 
-Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema (including the Phase 2 entity schemas and form mapping), import header mapping, Arabic/English scalar parsing, row normalization with reference resolution and duplicate detection, entity-definition translation coverage, demo-dataset integrity (volumes, bilingual names, referential integrity), locale helpers, validation message mapping, action error mapping, and UI utilities. Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
+Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema (including the Phase 2 entity schemas and form mapping), import header mapping, Arabic/English scalar parsing, row normalization with reference resolution and duplicate detection, entity-definition translation coverage, demo-dataset integrity (volumes, bilingual names, referential integrity), locale helpers, validation message mapping, action error mapping, UI utilities, and the Phase 3 scheduling engine (graph builder, heap/RNG, all three algorithms, fixed/locked sessions, durations, rooms, hard exam/custom constraints, soft scoring, explanations, auto selection, optimization, incremental re-solve, determinism, and a 1000-session performance benchmark). Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
 
 ---
 
@@ -249,6 +303,10 @@ Unit tests cover catalog parity and ICU placeholders, error-code coverage, role 
 12. **Phase 1 scope.** Phase 1 deliberately excluded the scheduling engine UI, academic data CRUD, constraints management, schedule generation, publishing/export, Gemini features, and demo seed data; Phase 2 delivered the data items, and the rest remains for later phases.
 13. **Phase 2 data layer decisions.** One metadata-driven resource UI (`lib/data/entities.ts`) renders all ten sections so search, filters, pagination, and forms behave identically; dialogs submit `FormData` to server actions validated by the shared zod schemas (no duplicated client schemas). Reference ownership is re-validated on the server beyond RLS, sessions save through the atomic `save_session` RPC, and academic tables write to `audit_log` via triggers. Import parsing (SheetJS) and column mapping run in the browser, but normalization and all writes happen on the server; templates and error reports are generated client-side from the same import definitions.
 14. **Demo dataset.** `supabase/seed/demo-dataset.json` is generated by `scripts/generate-demo-dataset.mjs` (40 doctors, 60 courses, 25 groups, 30 rooms, 142 sessions, 188 enrollments, bilingual names throughout) and loaded atomically through the `seed_demo_data` RPC, which refuses to run when academic data already exists. The in-app button and `npm run seed:demo` share the same dataset and RPC.
+15. **Phase 3 engine types are DB-free.** `lib/scheduler/types.ts` holds plain engine input/output types only; mapping Supabase rows in/out is Phase 4 work, so the engine stays worker/server portable and unit-testable without a database.
+16. **Phase 3 hard/soft semantics.** Doctor daily maxima on the doctor input are soft overload targets (hard caps are explicit constraints); `examConfig` limits are hard; empty room lists mean room-blind coloring; `kind: 'lab'` implies a lab room. `colorsUsed` counts occupied period slots and `score` sums soft penalties only. These choices are documented with the constraint types in `lib/scheduler/types.ts`.
+17. **Phase 3 pipeline order.** Coloring → optional simulated-annealing slot optimization → best-fit rooms (lab-preserving) → room relocation repair → slot-move repair for room-starved sessions → final scoring (including building walking) and explanations. Backtracking returns its deepest partial assignment under timeout/node-limit instead of failing, and `auto` prefers DSATUR on exact ties.
+18. **Phase 3 explanations are machine-readable.** Placements carry blocked slots, conflicting neighbors, marginal constraint hits, per-slot alternatives, and room eligibility as stable codes/params; Phase 6 renders them and Phase 7 narrates them through Gemini. Marginal hit penalties are explanatory — authoritative totals live in `violations`/`score`, de-duplicated.
 
 ---
 
