@@ -95,6 +95,8 @@ describe('translation catalogs', () => {
       'inviteUsed',
       'missingFields',
       'duplicate',
+      'demoDataExists',
+      'demoExamNoCourses',
     ];
 
     for (const code of errorCodes) {

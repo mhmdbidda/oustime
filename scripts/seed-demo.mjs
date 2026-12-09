@@ -5,6 +5,11 @@
  * Usage:
  *   node scripts/seed-demo.mjs --org-id <organization-uuid>
  *   ORG_ID=<organization-uuid> node scripts/seed-demo.mjs
+ *   node scripts/seed-demo.mjs --org-id <organization-uuid> --exam-only
+ *
+ * --exam-only calls seed_demo_exam_data instead: it backfills one exam
+ * session per course plus the demo exam_config into a workspace that
+ * already has academic data, skipping courses that already have an exam.
  *
  * Credentials come from the environment or .env.local:
  *   NEXT_PUBLIC_SUPABASE_URL (or SUPABASE_URL)
@@ -42,6 +47,7 @@ const organizationId =
   argValue('--org-id') ?? process.env['SEED_ORG_ID'] ?? process.env['ORG_ID'];
 const datasetPath =
   argValue('--dataset') ?? resolve(root, 'supabase', 'seed', 'demo-dataset.json');
+const examOnly = process.argv.includes('--exam-only');
 
 if (!url || !serviceKey) {
   console.error('Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY.');
@@ -58,10 +64,14 @@ const supabase = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
-const { data, error } = await supabase.rpc('seed_demo_data', {
-  p_organization_id: organizationId,
-  p_dataset: dataset,
-});
+const { data, error } = examOnly
+  ? await supabase.rpc('seed_demo_exam_data', {
+      p_organization_id: organizationId,
+    })
+  : await supabase.rpc('seed_demo_data', {
+      p_organization_id: organizationId,
+      p_dataset: dataset,
+    });
 
 if (error) {
   console.error(`Seed failed: ${error.message}`);

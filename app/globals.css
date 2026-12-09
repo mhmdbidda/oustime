@@ -195,3 +195,18 @@
 [data-sonner-toaster] {
   font-family: inherit;
 }
+
+@media print {
+  body {
+    background: #fff;
+  }
+
+  aside,
+  header {
+    display: none !important;
+  }
+
+  main {
+    padding: 0 !important;
+  }
+}

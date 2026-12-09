@@ -1891,6 +1891,24 @@
       "notes": "CS101 lab — L1-D"
     },
     {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS101 final exam"
+    },
+    {
       "course_code": "CS201",
       "doctor_email": "yousef.alqahtani@university.edu",
       "kind": "lecture",
@@ -1953,6 +1971,23 @@
       "notes": "CS201 lab — L2-C"
     },
     {
+      "course_code": "CS201",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS201 final exam"
+    },
+    {
       "course_code": "CS202",
       "doctor_email": "faisal.alotaibi@university.edu",
       "kind": "lecture",
@@ -1970,6 +2005,23 @@
       "notes": null
     },
     {
+      "course_code": "CS202",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS202 final exam"
+    },
+    {
       "course_code": "CS301",
       "doctor_email": "omar.alharbi@university.edu",
       "kind": "lecture",
@@ -1985,6 +2037,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "CS301",
+      "doctor_email": "omar.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS301 final exam"
     },
     {
       "course_code": "CS302",
@@ -2049,6 +2118,23 @@
       "notes": "CS302 lab — L5-C"
     },
     {
+      "course_code": "CS302",
+      "doctor_email": "khalid.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS302 final exam"
+    },
+    {
       "course_code": "CS401",
       "doctor_email": "ahmed.alqahtani@university.edu",
       "kind": "lecture",
@@ -2109,6 +2195,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "CS401 lab — L6-C"
+    },
+    {
+      "course_code": "CS401",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS401 final exam"
     },
     {
       "course_code": "CS402",
@@ -2173,6 +2276,23 @@
       "notes": "CS402 lab — L7-C"
     },
     {
+      "course_code": "CS402",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS402 final exam"
+    },
+    {
       "course_code": "CS403",
       "doctor_email": "faisal.alotaibi@university.edu",
       "kind": "lecture",
@@ -2233,6 +2353,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "CS403 lab — L8-C"
+    },
+    {
+      "course_code": "CS403",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS403 final exam"
     },
     {
       "course_code": "SE201",
@@ -2313,6 +2450,24 @@
       "notes": "SE201 lab — L1-D"
     },
     {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE201 final exam"
+    },
+    {
       "course_code": "SE202",
       "doctor_email": "maryam.alqahtani@university.edu",
       "kind": "lecture",
@@ -2373,6 +2528,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "SE202 lab — L2-C"
+    },
+    {
+      "course_code": "SE202",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE202 final exam"
     },
     {
       "course_code": "SE203",
@@ -2437,6 +2609,23 @@
       "notes": "SE203 lab — L3-C"
     },
     {
+      "course_code": "SE203",
+      "doctor_email": "hessa.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE203 final exam"
+    },
+    {
       "course_code": "SE301",
       "doctor_email": "layla.alharbi@university.edu",
       "kind": "lecture",
@@ -2454,6 +2643,23 @@
       "notes": null
     },
     {
+      "course_code": "SE301",
+      "doctor_email": "layla.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE301 final exam"
+    },
+    {
       "course_code": "SE302",
       "doctor_email": "noura.alzahrani@university.edu",
       "kind": "lecture",
@@ -2469,6 +2675,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "SE302",
+      "doctor_email": "noura.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE302 final exam"
     },
     {
       "course_code": "SE303",
@@ -2533,6 +2756,23 @@
       "notes": "SE303 lab — L6-C"
     },
     {
+      "course_code": "SE303",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE303 final exam"
+    },
+    {
       "course_code": "SE401",
       "doctor_email": "maryam.alqahtani@university.edu",
       "kind": "lecture",
@@ -2595,6 +2835,23 @@
       "notes": "SE401 lab — L7-C"
     },
     {
+      "course_code": "SE401",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE401 final exam"
+    },
+    {
       "course_code": "EE101",
       "doctor_email": "khalid.alqahtani@university.edu",
       "kind": "lecture",
@@ -2655,6 +2912,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "EE101 lab — L8-C"
+    },
+    {
+      "course_code": "EE101",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE101 final exam"
     },
     {
       "course_code": "EE102",
@@ -2735,6 +3009,24 @@
       "notes": "EE102 lab — L1-D"
     },
     {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE102 final exam"
+    },
+    {
       "course_code": "EE201",
       "doctor_email": "yousef.alotaibi@university.edu",
       "kind": "lecture",
@@ -2797,6 +3089,23 @@
       "notes": "EE201 lab — L2-C"
     },
     {
+      "course_code": "EE201",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE201 final exam"
+    },
+    {
       "course_code": "EE202",
       "doctor_email": "faisal.alharbi@university.edu",
       "kind": "lecture",
@@ -2814,6 +3123,23 @@
       "notes": null
     },
     {
+      "course_code": "EE202",
+      "doctor_email": "faisal.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE202 final exam"
+    },
+    {
       "course_code": "EE301",
       "doctor_email": "omar.alzahrani@university.edu",
       "kind": "lecture",
@@ -2829,6 +3155,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "EE301",
+      "doctor_email": "omar.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE301 final exam"
     },
     {
       "course_code": "EE302",
@@ -2893,6 +3236,23 @@
       "notes": "EE302 lab — L5-C"
     },
     {
+      "course_code": "EE302",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE302 final exam"
+    },
+    {
       "course_code": "EE401",
       "doctor_email": "ahmed.alotaibi@university.edu",
       "kind": "lecture",
@@ -2908,6 +3268,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "EE401",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE401 final exam"
     },
     {
       "course_code": "EE402",
@@ -2972,6 +3349,23 @@
       "notes": "EE402 lab — L7-C"
     },
     {
+      "course_code": "EE402",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE402 final exam"
+    },
+    {
       "course_code": "ME101",
       "doctor_email": "noura.alqahtani@university.edu",
       "kind": "lecture",
@@ -2987,6 +3381,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ME101",
+      "doctor_email": "noura.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME101 final exam"
     },
     {
       "course_code": "ME102",
@@ -3005,6 +3416,24 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ME102",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME102 final exam"
     },
     {
       "course_code": "ME201",
@@ -3069,6 +3498,23 @@
       "notes": "ME201 lab — L2-C"
     },
     {
+      "course_code": "ME201",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME201 final exam"
+    },
+    {
       "course_code": "ME202",
       "doctor_email": "hessa.alharbi@university.edu",
       "kind": "lecture",
@@ -3129,6 +3575,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "ME202 lab — L3-C"
+    },
+    {
+      "course_code": "ME202",
+      "doctor_email": "hessa.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME202 final exam"
     },
     {
       "course_code": "ME301",
@@ -3193,6 +3656,23 @@
       "notes": "ME301 lab — L4-C"
     },
     {
+      "course_code": "ME301",
+      "doctor_email": "layla.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME301 final exam"
+    },
+    {
       "course_code": "ME302",
       "doctor_email": "noura.alqahtani@university.edu",
       "kind": "lecture",
@@ -3208,6 +3688,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ME302",
+      "doctor_email": "noura.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME302 final exam"
     },
     {
       "course_code": "ME401",
@@ -3272,6 +3769,23 @@
       "notes": "ME401 lab — L6-C"
     },
     {
+      "course_code": "ME401",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME401 final exam"
+    },
+    {
       "course_code": "ME402",
       "doctor_email": "maryam.alotaibi@university.edu",
       "kind": "lecture",
@@ -3334,6 +3848,23 @@
       "notes": "ME402 lab — L7-C"
     },
     {
+      "course_code": "ME402",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME402 final exam"
+    },
+    {
       "course_code": "MATH101",
       "doctor_email": "omar.alqahtani@university.edu",
       "kind": "lecture",
@@ -3349,6 +3880,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "MATH101",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH101 final exam"
     },
     {
       "course_code": "MATH102",
@@ -3369,6 +3917,24 @@
       "notes": null
     },
     {
+      "course_code": "MATH102",
+      "doctor_email": "khalid.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH102 final exam"
+    },
+    {
       "course_code": "MATH201",
       "doctor_email": "ahmed.alharbi@university.edu",
       "kind": "lecture",
@@ -3384,6 +3950,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "MATH201",
+      "doctor_email": "ahmed.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH201 final exam"
     },
     {
       "course_code": "MATH202",
@@ -3403,6 +3986,23 @@
       "notes": null
     },
     {
+      "course_code": "MATH202",
+      "doctor_email": "yousef.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH202 final exam"
+    },
+    {
       "course_code": "MATH203",
       "doctor_email": "faisal.alzahrani@university.edu",
       "kind": "lecture",
@@ -3418,6 +4018,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "MATH203",
+      "doctor_email": "faisal.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH203 final exam"
     },
     {
       "course_code": "MATH301",
@@ -3482,6 +4099,23 @@
       "notes": "MATH301 lab — L5-C"
     },
     {
+      "course_code": "MATH301",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH301 final exam"
+    },
+    {
       "course_code": "MATH302",
       "doctor_email": "khalid.alotaibi@university.edu",
       "kind": "lecture",
@@ -3499,6 +4133,23 @@
       "notes": null
     },
     {
+      "course_code": "MATH302",
+      "doctor_email": "khalid.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH302 final exam"
+    },
+    {
       "course_code": "MATH401",
       "doctor_email": "ahmed.alharbi@university.edu",
       "kind": "lecture",
@@ -3514,6 +4165,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "MATH401",
+      "doctor_email": "ahmed.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH401 final exam"
     },
     {
       "course_code": "PHYS101",
@@ -3576,6 +4244,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": "PHYS101 lab — L8-C"
+    },
+    {
+      "course_code": "PHYS101",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS101 final exam"
     },
     {
       "course_code": "PHYS102",
@@ -3656,6 +4341,24 @@
       "notes": "PHYS102 lab — L1-D"
     },
     {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 3,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS102 final exam"
+    },
+    {
       "course_code": "PHYS201",
       "doctor_email": "sara.alharbi@university.edu",
       "kind": "lecture",
@@ -3671,6 +4374,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "PHYS201",
+      "doctor_email": "sara.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS201 final exam"
     },
     {
       "course_code": "PHYS202",
@@ -3690,6 +4410,23 @@
       "notes": null
     },
     {
+      "course_code": "PHYS202",
+      "doctor_email": "maryam.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS202 final exam"
+    },
+    {
       "course_code": "PHYS301",
       "doctor_email": "hessa.alzahrani@university.edu",
       "kind": "lecture",
@@ -3707,6 +4444,23 @@
       "notes": null
     },
     {
+      "course_code": "PHYS301",
+      "doctor_email": "hessa.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS301 final exam"
+    },
+    {
       "course_code": "PHYS302",
       "doctor_email": "layla.alqahtani@university.edu",
       "kind": "lecture",
@@ -3722,6 +4476,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "PHYS302",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS302 final exam"
     },
     {
       "course_code": "PHYS401",
@@ -3786,6 +4557,23 @@
       "notes": "PHYS401 lab — L6-C"
     },
     {
+      "course_code": "PHYS401",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS401 final exam"
+    },
+    {
       "course_code": "PHYS402",
       "doctor_email": "sara.alharbi@university.edu",
       "kind": "lecture",
@@ -3803,6 +4591,23 @@
       "notes": null
     },
     {
+      "course_code": "PHYS402",
+      "doctor_email": "sara.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS402 final exam"
+    },
+    {
       "course_code": "BUS101",
       "doctor_email": "faisal.alqahtani@university.edu",
       "kind": "lecture",
@@ -3818,6 +4623,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "BUS101",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS101 final exam"
     },
     {
       "course_code": "BUS102",
@@ -3838,6 +4660,24 @@
       "notes": null
     },
     {
+      "course_code": "BUS102",
+      "doctor_email": "omar.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS102 final exam"
+    },
+    {
       "course_code": "BUS201",
       "doctor_email": "khalid.alharbi@university.edu",
       "kind": "lecture",
@@ -3853,6 +4693,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "BUS201",
+      "doctor_email": "khalid.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS201 final exam"
     },
     {
       "course_code": "BUS202",
@@ -3872,6 +4729,23 @@
       "notes": null
     },
     {
+      "course_code": "BUS202",
+      "doctor_email": "ahmed.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS202 final exam"
+    },
+    {
       "course_code": "BUS301",
       "doctor_email": "yousef.alzahrani@university.edu",
       "kind": "lecture",
@@ -3887,6 +4761,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "BUS301",
+      "doctor_email": "yousef.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS301 final exam"
     },
     {
       "course_code": "BUS302",
@@ -3951,6 +4842,23 @@
       "notes": "BUS302 lab — L5-C"
     },
     {
+      "course_code": "BUS302",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 3,
+      "expected_students": 120,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS302 final exam"
+    },
+    {
       "course_code": "BUS401",
       "doctor_email": "omar.alotaibi@university.edu",
       "kind": "lecture",
@@ -3966,6 +4874,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "BUS401",
+      "doctor_email": "omar.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS401 final exam"
     },
     {
       "course_code": "ENG101",
@@ -3985,6 +4910,23 @@
       "notes": null
     },
     {
+      "course_code": "ENG101",
+      "doctor_email": "hessa.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG101 final exam"
+    },
+    {
       "course_code": "ENG102",
       "doctor_email": "layla.alotaibi@university.edu",
       "kind": "lecture",
@@ -4000,6 +4942,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ENG102",
+      "doctor_email": "layla.alotaibi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG102 final exam"
     },
     {
       "course_code": "ENG201",
@@ -4020,6 +4979,24 @@
       "notes": null
     },
     {
+      "course_code": "ENG201",
+      "doctor_email": "noura.alharbi@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 2,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG201 final exam"
+    },
+    {
       "course_code": "ENG202",
       "doctor_email": "sara.alzahrani@university.edu",
       "kind": "lecture",
@@ -4035,6 +5012,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ENG202",
+      "doctor_email": "sara.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 102,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG202 final exam"
     },
     {
       "course_code": "ENG301",
@@ -4054,6 +5048,23 @@
       "notes": null
     },
     {
+      "course_code": "ENG301",
+      "doctor_email": "maryam.alzahrani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 108,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG301 final exam"
+    },
+    {
       "course_code": "ENG401",
       "doctor_email": "hessa.alqahtani@university.edu",
       "kind": "lecture",
@@ -4069,6 +5080,23 @@
       "fixed_day": null,
       "fixed_period": null,
       "notes": null
+    },
+    {
+      "course_code": "ENG401",
+      "doctor_email": "hessa.alqahtani@university.edu",
+      "kind": "exam",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 2,
+      "expected_students": 114,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ENG401 final exam"
     }
   ],
   "enrollments": [
@@ -4956,5 +5984,12 @@
       "period_end": null,
       "reason": "National holiday"
     }
-  ]
+  ],
+  "exam_config": {
+    "start_date": "2026-12-13",
+    "end_date": "2026-12-31",
+    "slots_per_day": 3,
+    "min_gap_minutes": 60,
+    "max_exams_per_day": 2
+  }
 }

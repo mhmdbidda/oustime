@@ -151,8 +151,12 @@ export default async function DataOverviewPage({
             <CardDescription>{t('overview.seedDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <SeedDemoButton canEdit={canEdit} />
+            <div className="flex flex-wrap gap-3">
+              <SeedDemoButton canEdit={canEdit} />
+              <SeedDemoButton canEdit={canEdit} variant="exam" />
+            </div>
             <p className="text-xs text-muted-foreground">{t('overview.seedWarning')}</p>
+            <p className="text-xs text-muted-foreground">{t('overview.seedExamWarning')}</p>
           </CardContent>
         </Card>
       </div>

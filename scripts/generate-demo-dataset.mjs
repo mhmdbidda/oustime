@@ -359,6 +359,27 @@ courses.forEach((course, index) => {
     }
   }
 
+  // One final exam per course, taken by every group enrolled in the course
+  // (the same groups as the lecture above) with the same doctor. Written
+  // exams sit in halls, run 2 periods for 3-hour courses and 3 periods for
+  // 4-hour (lab) courses, and are never fixed: exam days are offsets from
+  // exam_config.start_date, which has no 0-6 weekday limit. The duration
+  // rule depends only on course hours so the backfill RPC in migration
+  // 20261209000600 can reproduce exactly these sessions from stored rows.
+  sessions.push({
+    course_code: course.code,
+    doctor_email: doctor?.email ?? null,
+    kind: 'exam',
+    group_codes: levelGroups.map((group) => group.code),
+    duration_periods: course.hours >= 4 ? 3 : 2,
+    expected_students: lectureStudents,
+    required_room_type: 'hall',
+    locked: false,
+    fixed_day: null,
+    fixed_period: null,
+    notes: `${course.code} final exam`,
+  });
+
   if (!department) {
     throw new Error(`Unknown department for ${course.code}`);
   }
@@ -421,6 +442,20 @@ if (rooms.length !== 30) throw new Error('Expected 30 rooms');
 if (studentGroups.length !== 25) throw new Error('Expected 25 groups');
 if (courses.length !== 60) throw new Error('Expected 60 courses');
 
+// Demo exam period: three weeks starting Sunday 2026-12-13 (the first day
+// of the teaching week), three exam slots per day so the longest exam
+// (3 periods) fits inside one day, a 60-minute minimum gap between exams
+// for the same student, and at most two exams per student per day. The
+// seed_demo_data and seed_demo_exam_data RPCs upsert these values into
+// exam_config (every organization already has a default row).
+const examConfig = {
+  start_date: '2026-12-13',
+  end_date: '2026-12-31',
+  slots_per_day: 3,
+  min_gap_minutes: 60,
+  max_exams_per_day: 2,
+};
+
 const dataset = {
   buildings,
   rooms,
@@ -431,6 +466,7 @@ const dataset = {
   enrollments,
   doctor_unavailability: doctorUnavailability,
   room_unavailability: roomUnavailability,
+  exam_config: examConfig,
 };
 
 const outputPath = resolve(
@@ -444,9 +480,12 @@ const outputPath = resolve(
 await mkdir(dirname(outputPath), { recursive: true });
 await writeFile(outputPath, `${JSON.stringify(dataset, null, 2)}\n`, 'utf8');
 
+const examSessionCount = sessions.filter((session) => session.kind === 'exam').length;
+
 console.warn(
   `Demo dataset written to ${outputPath}: ` +
     `${doctors.length} doctors, ${courses.length} courses, ` +
     `${studentGroups.length} groups, ${rooms.length} rooms, ` +
-    `${sessions.length} sessions, ${enrollments.length} enrollments.`,
+    `${sessions.length} sessions (${examSessionCount} exams), ` +
+    `${enrollments.length} enrollments.`,
 );

@@ -4,6 +4,8 @@ import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   Building2,
+  CalendarCog,
+  CalendarDays,
   Check,
   ChevronDown,
   Database,
@@ -63,6 +65,8 @@ type AppShellProps = {
 const navItems = [
   { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard },
   { href: '/data', key: 'data', icon: Database },
+  { href: '/generate', key: 'generate', icon: CalendarCog },
+  { href: '/schedules', key: 'schedules', icon: CalendarDays },
   { href: '/settings', key: 'settings', icon: Settings2 },
 ] as const;
 
@@ -296,9 +300,13 @@ export function AppShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const title = pathname.startsWith('/settings')
     ? common('settings')
-    : pathname.startsWith('/data')
-      ? common('data')
-      : common('dashboard');
+    : pathname.startsWith('/generate')
+      ? common('generate')
+      : pathname.startsWith('/schedules')
+        ? common('schedules')
+        : pathname.startsWith('/data')
+          ? common('data')
+          : common('dashboard');
 
   return (
     <div className="min-h-dvh bg-muted/20">
@@ -309,7 +317,7 @@ export function AppShell({
         {t('skipToContent')}
       </a>
 
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 border-e bg-background lg:flex lg:flex-col">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 border-e bg-background print:hidden lg:flex lg:flex-col">
         <div className="flex-1 overflow-y-auto p-4">
           <SidebarBody
             organizations={organizations}
@@ -318,8 +326,8 @@ export function AppShell({
         </div>
       </aside>
 
-      <div className="lg:ps-64">
-        <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-xl">
+      <div className="lg:ps-64 print:ps-0">
+        <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-xl print:hidden">
           <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
             <Button
               type="button"

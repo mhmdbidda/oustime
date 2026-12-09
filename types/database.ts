@@ -935,6 +935,12 @@ export type Database = {
         };
         Returns: Json;
       };
+      seed_demo_exam_data: {
+        Args: {
+          p_organization_id: string;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       member_role: 'admin' | 'scheduler' | 'viewer';

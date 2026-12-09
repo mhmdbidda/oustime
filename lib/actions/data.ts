@@ -182,10 +182,32 @@ export async function deleteEntityAction(input: {
   return { ok: true };
 }
 
-export async function seedDemoAction(
-  _previous: SeedActionState,
-  formData: FormData,
-): Promise<SeedActionState> {
+export type SeedExamActionState = SeedActionState;
+
+function numericField(data: unknown, key: string): number {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return 0;
+  }
+  const value = (data as Record<string, unknown>)[key];
+  return typeof value === 'number' ? value : 0;
+}
+
+/** Sum the RPC's per-entity counts, skipping keys that recount rows already
+ * included in another key (exam sessions are part of the sessions total). */
+function rpcRecordCount(data: unknown, excludedKeys: readonly string[]): number {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) {
+    return 0;
+  }
+  const excluded = new Set(excludedKeys);
+  return Object.entries(data as Record<string, unknown>).reduce<number>((sum, [key, value]) => {
+    if (excluded.has(key)) {
+      return sum;
+    }
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+}
+
+async function runSeedAction(formData: FormData, examOnly: boolean): Promise<SeedActionState> {
   const locale = readLocale(formData);
 
   if (!env.isSupabaseConfigured) {
@@ -203,16 +225,23 @@ export async function seedDemoAction(
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc('seed_demo_data', {
-    p_organization_id: context.active.organization.id,
-    p_dataset: dataset as unknown as Json,
-  });
+  const { data, error } = examOnly
+    ? await supabase.rpc('seed_demo_exam_data', {
+        p_organization_id: context.active.organization.id,
+      })
+    : await supabase.rpc('seed_demo_data', {
+        p_organization_id: context.active.organization.id,
+        p_dataset: dataset as unknown as Json,
+      });
 
   if (error) {
     const message = (error.message ?? '').toLowerCase();
 
     if (message.includes('demo_data_exists')) {
       return { status: 'error', code: 'demoDataExists' };
+    }
+    if (message.includes('demo_exam_no_courses')) {
+      return { status: 'error', code: 'demoExamNoCourses' };
     }
     if (message.includes('unauthorized')) {
       return { status: 'error', code: 'unauthorized' };
@@ -221,16 +250,35 @@ export async function seedDemoAction(
     return { status: 'error', code: mapDatabaseError(error.message, error.code) };
   }
 
-  let count = 0;
-  if (data && typeof data === 'object' && !Array.isArray(data)) {
-    count = Object.values(data as Record<string, unknown>).reduce<number>((sum, value) => {
-      return sum + (typeof value === 'number' ? value : 0);
-    }, 0);
-  }
+  // The exam backfill reports how many exam sessions it created; the full
+  // seed reports per-entity totals (exam_sessions is a subset of sessions).
+  const count = examOnly
+    ? numericField(data, 'exam_sessions_created')
+    : rpcRecordCount(data, ['exam_sessions']);
 
   revalidateData(locale);
   revalidateData('en');
   revalidateData('ar');
 
   return { status: 'success', count };
+}
+
+export async function seedDemoAction(
+  _previous: SeedActionState,
+  formData: FormData,
+): Promise<SeedActionState> {
+  return runSeedAction(formData, false);
+}
+
+/**
+ * Backfills demo exam sessions (one per course) and the demo exam_config
+ * into a workspace that already has academic data. The RPC is idempotent:
+ * courses that already have an exam session are skipped, so running it
+ * again adds nothing.
+ */
+export async function seedDemoExamAction(
+  _previous: SeedActionState,
+  formData: FormData,
+): Promise<SeedActionState> {
+  return runSeedAction(formData, true);
 }

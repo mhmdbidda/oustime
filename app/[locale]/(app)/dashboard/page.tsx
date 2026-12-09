@@ -129,7 +129,7 @@ export default async function DashboardPage({
     key: StepKey;
     complete: boolean;
     href?: string;
-    actionKey?: 'organization' | 'team' | 'data';
+    actionKey?: 'organization' | 'team' | 'data' | 'schedule' | 'publish';
   }> = [
     {
       key: 'organization',
@@ -144,8 +144,8 @@ export default async function DashboardPage({
       actionKey: 'team',
     },
     { key: 'data', complete: dataComplete, href: '/data', actionKey: 'data' },
-    { key: 'schedule', complete: counts.schedules > 0 },
-    { key: 'publish', complete: counts.publishedSchedules > 0 },
+    { key: 'schedule', complete: counts.schedules > 0, href: '/generate', actionKey: 'schedule' },
+    { key: 'publish', complete: counts.publishedSchedules > 0, href: '/schedules', actionKey: 'publish' },
   ];
   const completed = steps.filter((step) => step.complete).length;
   const progress = Math.round((completed / steps.length) * 100);
@@ -351,7 +351,13 @@ export default async function DashboardPage({
                     className="flex flex-col gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{schedule.name}</p>
+                      <Link
+                        href={`/schedules/${schedule.id}`}
+                        className="block truncate text-sm font-medium hover:text-primary hover:underline"
+                        dir="auto"
+                      >
+                        {schedule.name}
+                      </Link>
                       <p className="mt-0.5 text-xs text-muted-foreground">
                         {t(`latestSchedules.modes.${schedule.mode}`)} ·{' '}
                         {formatDate(schedule.created_at, locale, { dateStyle: 'medium' })}
