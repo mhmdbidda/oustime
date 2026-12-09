@@ -910,6 +910,31 @@ export type Database = {
         Args: { p_token: string };
         Returns: string;
       };
+      save_session: {
+        Args: {
+          p_session_id: string | null;
+          p_organization_id: string;
+          p_course_id: string;
+          p_doctor_id: string | null;
+          p_kind: Database['public']['Enums']['session_kind'];
+          p_duration_periods: number;
+          p_locked: boolean;
+          p_fixed_day: number | null;
+          p_fixed_period: number | null;
+          p_required_room_type: Database['public']['Enums']['room_type'] | null;
+          p_expected_students: number | null;
+          p_notes: string | null;
+          p_group_ids: string[];
+        };
+        Returns: string;
+      };
+      seed_demo_data: {
+        Args: {
+          p_organization_id: string;
+          p_dataset: Json;
+        };
+        Returns: Json;
+      };
     };
     Enums: {
       member_role: 'admin' | 'scheduler' | 'viewer';

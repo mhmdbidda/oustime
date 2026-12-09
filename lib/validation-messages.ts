@@ -12,6 +12,19 @@ export const validationMessageKeys = [
   'orgNameMax',
   'selectRole',
   'generic',
+  'tooLong',
+  'code',
+  'number',
+  'numberRange',
+  'integer',
+  'date',
+  'weekday',
+  'periodRange',
+  'weeklyOrDate',
+  'exactlyOne',
+  'fixedSlot',
+  'maxItems',
+  'invalidValue',
 ] as const;
 
 export type ValidationMessageKey = (typeof validationMessageKeys)[number];

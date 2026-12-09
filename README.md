@@ -2,7 +2,7 @@
 
 Smart Timetable and Exam Scheduler for universities. The product combines a deterministic scheduling engine with a bilingual workspace for academic data, constraints, publishing, and sharing.
 
-This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. The scheduling engine and data-management screens belong to later phases.
+This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). The scheduling engine belongs to later phases.
 
 ---
 
@@ -57,6 +57,7 @@ The production build deliberately does **not** require Supabase credentials. Wit
    - `20261209000100_initial_schema.sql` — tables, enums, indexes, constraints, updated-at triggers, organization bootstrap.
    - `20261209000200_rpc_audit_rls.sql` — helper functions, audit logging, last-admin protection, `create_organization`, `accept_invitation`, and all RLS policies.
    - `20261209000300_storage.sql` — `avatars` and `organization-logos` buckets with owner/admin policies.
+   - `20261209000400_data_management.sql` — audit triggers for academic data tables, the atomic `save_session(...)` RPC (session row plus group links), and the `seed_demo_data(organization_id, dataset)` RPC.
 3. In **Authentication → URL Configuration**, set:
    - Site URL: your production URL.
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
@@ -97,16 +98,18 @@ Invitation emails are **not sent** in this phase. This is intentional: Supabase'
 app/
   [locale]/                 localized routes (landing, auth, app)
     (auth)/                 login, signup, forgot/reset password, onboarding, invite
-    (app)/                  authenticated shell, dashboard, settings
+    (app)/                  authenticated shell, dashboard, data management, settings
     [...rest]/              catches unknown localized paths → localized 404
   auth/callback/            Supabase PKCE / OAuth code exchange
 components/
   app/                      app shell, workspace switcher, user menu
   auth/                     auth and onboarding forms
   settings/                 profile, organization, members, language, appearance
+  data/                     resource table/forms, import wizard, demo-seed button
   ui/                       shadcn/ui primitives
 lib/
-  actions/                  server actions (auth, settings) and shared error mapping
+  actions/                  server actions (auth, settings, data CRUD, import, demo seed) and shared error mapping
+  data/                     entity definitions, zod schemas, form mappers, lookup options, import fields/normalization, persistence, revalidation
   auth/                     cached session context and invitation helpers
   supabase/                 browser, server, admin, middleware clients and queries
   scheduler/                pure scheduling engine (reserved for later phases)
@@ -117,6 +120,8 @@ lib/
 i18n/                       next-intl routing, request config, typed navigation
 messages/                   English and Arabic catalogs
 supabase/migrations/        schema, RPCs, RLS, storage
+supabase/seed/             generated bilingual demo dataset (demo-dataset.json)
+scripts/                   demo dataset generator and CLI seeder
 types/                      generated-style database types and app view models
 tests/unit/                 Vitest tests
 tests/e2e/                  Playwright tests
@@ -129,6 +134,24 @@ tests/e2e/                  Playwright tests
 - Dashboard and members data are fetched on the server through typed Supabase clients. Mutations revalidate affected paths and refresh the client route.
 - Error codes from actions are stable keys; UI resolves them through `useErrorMessage()` and `Auth.errors`, falling back to a generic message for unknown codes.
 - Every data screen has explicit loading (`loading.tsx` / skeletons), empty (`EmptyState`), error (retry + alert), and unconfigured states.
+
+---
+
+## Data management (Phase 2)
+
+The `/data` workspace manages every academic entity through one metadata-driven UI (`lib/data/entities.ts`):
+
+- **Overview** (`/{locale}/data`) — live record counts per section, an import entry point, and the demo-data loader.
+- **Section pages** (`/{locale}/data/{entity}`) — searchable, filterable, paginated tables (20 per page) with create/edit dialogs and confirmed deletes. Search covers each entity's own columns plus related records (for example a room's building, a session's course or doctor); filters include building/type/active for rooms, department/active for doctors, type/level/lab for courses, course/doctor/kind/locked for sessions, and doctor/room plus weekday for unavailability blocks.
+- **Import wizard** (`/{locale}/data/import`) — choose a data type, upload CSV/Excel (≤ 5 MB, ≤ 2,000 rows), map spreadsheet columns to fields (English and Arabic header aliases are auto-detected, and mapping stays editable), preview every row with per-row errors on the server, download an error-report CSV, then commit only the valid rows. Downloadable CSV/Excel templates with a sample row are generated from the same field definitions.
+- **Demo data** — the overview can load a realistic bilingual dataset into an empty workspace: 6 buildings, 30 rooms, 40 doctors, 25 student groups, 60 courses, 142 sessions, 188 enrollments, and doctor/room unavailability blocks. The same dataset is available from the CLI:
+
+```bash
+npm run seed:generate                       # regenerate supabase/seed/demo-dataset.json
+npm run seed:demo -- --org-id <uuid>        # load it (uses SUPABASE_SERVICE_ROLE_KEY from env/.env.local)
+```
+
+Server actions (`lib/actions/data.ts`, `lib/actions/import.ts`) re-check the caller's role (`canEditData`), validate with the shared zod schemas, verify that every foreign key belongs to the active organization, and write through `lib/data/persist.ts`. Sessions are saved atomically with the `save_session` RPC so a session and its group links never diverge. Viewers get read-only tables; admins and schedulers can create, edit, delete, import, and seed. Every mutation is recorded in `audit_log` by database triggers.
 
 ---
 
@@ -195,6 +218,8 @@ npm test             # Vitest unit and integration tests
 npm run test:watch   # Vitest watch mode
 npm run test:e2e     # Playwright (installs no browsers automatically)
 npm run build        # production build
+npm run seed:demo    # load demo dataset into an organization (-- --org-id <uuid>)
+npm run seed:generate # regenerate the demo dataset JSON
 npm run format       # Prettier
 ```
 
@@ -204,7 +229,7 @@ First-time Playwright setup:
 npx playwright install chromium
 ```
 
-Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema, locale helpers, validation message mapping, action error mapping, and UI utilities. Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
+Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema (including the Phase 2 entity schemas and form mapping), import header mapping, Arabic/English scalar parsing, row normalization with reference resolution and duplicate detection, entity-definition translation coverage, demo-dataset integrity (volumes, bilingual names, referential integrity), locale helpers, validation message mapping, action error mapping, and UI utilities. Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
 
 ---
 
@@ -221,7 +246,9 @@ Unit tests cover catalog parity and ICU placeholders, error-code coverage, role 
 9. **`profiles.active_organization_id`** is the source of truth for the active workspace; the shell switcher updates it and refreshes server data.
 10. **Cairo + Inter** are loaded with `next/font` rather than remote CSS imports, avoiding layout shift and external runtime requests.
 11. **`app/[locale]/[...rest]`** exists so unknown localized URLs render the translated 404 instead of Next's default global page (there is no root `app/layout.tsx`; the locale layout owns `<html>` and `<body>`).
-12. **Phase 1 deliberately excludes** the scheduling engine UI, academic data CRUD, constraints management, schedule generation, publishing/export, Gemini features, and demo seed data. Those are Phase 2+ and must not be treated as stubs in this phase.
+12. **Phase 1 scope.** Phase 1 deliberately excluded the scheduling engine UI, academic data CRUD, constraints management, schedule generation, publishing/export, Gemini features, and demo seed data; Phase 2 delivered the data items, and the rest remains for later phases.
+13. **Phase 2 data layer decisions.** One metadata-driven resource UI (`lib/data/entities.ts`) renders all ten sections so search, filters, pagination, and forms behave identically; dialogs submit `FormData` to server actions validated by the shared zod schemas (no duplicated client schemas). Reference ownership is re-validated on the server beyond RLS, sessions save through the atomic `save_session` RPC, and academic tables write to `audit_log` via triggers. Import parsing (SheetJS) and column mapping run in the browser, but normalization and all writes happen on the server; templates and error reports are generated client-side from the same import definitions.
+14. **Demo dataset.** `supabase/seed/demo-dataset.json` is generated by `scripts/generate-demo-dataset.mjs` (40 doctors, 60 courses, 25 groups, 30 rooms, 142 sessions, 188 enrollments, bilingual names throughout) and loaded atomically through the `seed_demo_data` RPC, which refuses to run when academic data already exists. The in-app button and `npm run seed:demo` share the same dataset and RPC.
 
 ---
 

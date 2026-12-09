@@ -12,6 +12,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "seed:generate": "node scripts/generate-demo-dataset.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
@@ -49,6 +51,7 @@
     "sonner": "^2.0.0",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
     "zod": "^3.24.0",
     "zustand": "^5.0.3"
   },

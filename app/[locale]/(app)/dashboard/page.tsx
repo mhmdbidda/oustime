@@ -129,7 +129,7 @@ export default async function DashboardPage({
     key: StepKey;
     complete: boolean;
     href?: string;
-    actionKey?: 'organization' | 'team';
+    actionKey?: 'organization' | 'team' | 'data';
   }> = [
     {
       key: 'organization',
@@ -143,7 +143,7 @@ export default async function DashboardPage({
       href: '/settings?tab=members',
       actionKey: 'team',
     },
-    { key: 'data', complete: dataComplete },
+    { key: 'data', complete: dataComplete, href: '/data', actionKey: 'data' },
     { key: 'schedule', complete: counts.schedules > 0 },
     { key: 'publish', complete: counts.publishedSchedules > 0 },
   ];

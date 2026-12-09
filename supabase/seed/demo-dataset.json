@@ -1,0 +1,4960 @@
+{
+  "buildings": [
+    {
+      "code": "MAIN",
+      "name": "Main Building",
+      "name_ar": "المبنى الرئيسي",
+      "campus": "North Campus",
+      "latitude": 24.7136,
+      "longitude": 46.6753
+    },
+    {
+      "code": "ENG",
+      "name": "Engineering Building",
+      "name_ar": "مبنى الهندسة",
+      "campus": "North Campus",
+      "latitude": 24.7151,
+      "longitude": 46.6771
+    },
+    {
+      "code": "SCI",
+      "name": "Science Complex",
+      "name_ar": "مجمع العلوم",
+      "campus": "North Campus",
+      "latitude": 24.7142,
+      "longitude": 46.6738
+    },
+    {
+      "code": "BUS",
+      "name": "Business School",
+      "name_ar": "كلية إدارة الأعمال",
+      "campus": "East Campus",
+      "latitude": 24.7119,
+      "longitude": 46.6802
+    },
+    {
+      "code": "MED",
+      "name": "Medical Sciences Building",
+      "name_ar": "مبنى العلوم الطبية",
+      "campus": "South Campus",
+      "latitude": 24.7088,
+      "longitude": 46.6744
+    },
+    {
+      "code": "HUM",
+      "name": "Humanities and Library",
+      "name_ar": "المكتبة والعلوم الإنسانية",
+      "campus": "East Campus",
+      "latitude": 24.7126,
+      "longitude": 46.6816
+    }
+  ],
+  "rooms": [
+    {
+      "code": "MAIN-101",
+      "name": "Main Auditorium",
+      "name_ar": "القاعة الرئيسية",
+      "building_code": "MAIN",
+      "capacity": 250,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "audio",
+        "microphone"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MAIN-102",
+      "name": "Main Lecture Hall",
+      "name_ar": "قاعة المحاضرات الرئيسية",
+      "building_code": "MAIN",
+      "capacity": 180,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MAIN-201",
+      "name": "Main Seminar Room",
+      "name_ar": "قاعة الندوات الرئيسية",
+      "building_code": "MAIN",
+      "capacity": 45,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "projector",
+        "whiteboard",
+        "video"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MAIN-LAB-1",
+      "name": "Computer Teaching Lab",
+      "name_ar": "مختبر الحاسب التعليمي",
+      "building_code": "MAIN",
+      "capacity": 35,
+      "type": "lab",
+      "floor": 1,
+      "equipment": [
+        "computers",
+        "projector",
+        "smartboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MAIN-301",
+      "name": "Executive Hall",
+      "name_ar": "القاعة التنفيذية",
+      "building_code": "MAIN",
+      "capacity": 120,
+      "type": "hall",
+      "floor": 3,
+      "equipment": [
+        "projector",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "ENG-101",
+      "name": "Engineering Hall A",
+      "name_ar": "قاعة الهندسة أ",
+      "building_code": "ENG",
+      "capacity": 160,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "ENG-102",
+      "name": "Engineering Hall B",
+      "name_ar": "قاعة الهندسة ب",
+      "building_code": "ENG",
+      "capacity": 140,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "ENG-LAB-1",
+      "name": "Electronics Lab",
+      "name_ar": "مختبر الإلكترونيات",
+      "building_code": "ENG",
+      "capacity": 30,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "lab_benches",
+        "oscilloscopes",
+        "computers"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "ENG-LAB-2",
+      "name": "Robotics Lab",
+      "name_ar": "مختبر الروبوتات",
+      "building_code": "ENG",
+      "capacity": 30,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "robotics_kits",
+        "computers",
+        "workbenches"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "ENG-201",
+      "name": "Engineering Seminar Room",
+      "name_ar": "قاعة ندوات الهندسة",
+      "building_code": "ENG",
+      "capacity": 50,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "SCI-101",
+      "name": "Science Auditorium",
+      "name_ar": "مدرج العلوم",
+      "building_code": "SCI",
+      "capacity": 200,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "SCI-102",
+      "name": "Science Lecture Hall",
+      "name_ar": "قاعة محاضرات العلوم",
+      "building_code": "SCI",
+      "capacity": 150,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "SCI-LAB-1",
+      "name": "Physics Lab",
+      "name_ar": "مختبر الفيزياء",
+      "building_code": "SCI",
+      "capacity": 32,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "lab_benches",
+        "measuring_instruments"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "SCI-LAB-2",
+      "name": "Chemistry Lab",
+      "name_ar": "مختبر الكيمياء",
+      "building_code": "SCI",
+      "capacity": 32,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "lab_benches",
+        "fume_hoods"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "SCI-201",
+      "name": "Science Seminar Room",
+      "name_ar": "قاعة ندوات العلوم",
+      "building_code": "SCI",
+      "capacity": 40,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "BUS-101",
+      "name": "Business Auditorium",
+      "name_ar": "مدرج إدارة الأعمال",
+      "building_code": "BUS",
+      "capacity": 220,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "BUS-102",
+      "name": "Business Lecture Hall",
+      "name_ar": "قاعة محاضرات إدارة الأعمال",
+      "building_code": "BUS",
+      "capacity": 160,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "BUS-201",
+      "name": "Case Study Room",
+      "name_ar": "قاعة دراسة الحالات",
+      "building_code": "BUS",
+      "capacity": 45,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "whiteboard",
+        "video"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "BUS-301",
+      "name": "Board Room",
+      "name_ar": "قاعة الاجتماعات",
+      "building_code": "BUS",
+      "capacity": 35,
+      "type": "seminar",
+      "floor": 3,
+      "equipment": [
+        "video",
+        "projector"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "BUS-LAB-1",
+      "name": "Business Analytics Lab",
+      "name_ar": "مختبر تحليلات الأعمال",
+      "building_code": "BUS",
+      "capacity": 40,
+      "type": "lab",
+      "floor": 1,
+      "equipment": [
+        "computers",
+        "projector",
+        "smartboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MED-101",
+      "name": "Medical Auditorium",
+      "name_ar": "مدرج العلوم الطبية",
+      "building_code": "MED",
+      "capacity": 180,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MED-102",
+      "name": "Medical Lecture Hall",
+      "name_ar": "قاعة محاضرات العلوم الطبية",
+      "building_code": "MED",
+      "capacity": 120,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MED-LAB-1",
+      "name": "Anatomy Lab",
+      "name_ar": "مختبر التشريح",
+      "building_code": "MED",
+      "capacity": 30,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "lab_benches",
+        "models"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MED-LAB-2",
+      "name": "Clinical Skills Lab",
+      "name_ar": "مختبر المهارات السريرية",
+      "building_code": "MED",
+      "capacity": 30,
+      "type": "lab",
+      "floor": 2,
+      "equipment": [
+        "medical_beds",
+        "models"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "MED-201",
+      "name": "Medical Seminar Room",
+      "name_ar": "قاعة ندوات العلوم الطبية",
+      "building_code": "MED",
+      "capacity": 40,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "HUM-101",
+      "name": "Humanities Auditorium",
+      "name_ar": "مدرج العلوم الإنسانية",
+      "building_code": "HUM",
+      "capacity": 200,
+      "type": "hall",
+      "floor": 0,
+      "equipment": [
+        "projector",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "HUM-102",
+      "name": "Humanities Lecture Hall",
+      "name_ar": "قاعة محاضرات العلوم الإنسانية",
+      "building_code": "HUM",
+      "capacity": 120,
+      "type": "hall",
+      "floor": 1,
+      "equipment": [
+        "projector",
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "HUM-201",
+      "name": "Language Seminar Room",
+      "name_ar": "قاعة ندوات اللغات",
+      "building_code": "HUM",
+      "capacity": 50,
+      "type": "seminar",
+      "floor": 2,
+      "equipment": [
+        "whiteboard",
+        "audio"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "HUM-301",
+      "name": "Reading Room",
+      "name_ar": "قاعة القراءة",
+      "building_code": "HUM",
+      "capacity": 40,
+      "type": "seminar",
+      "floor": 3,
+      "equipment": [
+        "whiteboard"
+      ],
+      "notes": null,
+      "active": true
+    },
+    {
+      "code": "HUM-LAB-1",
+      "name": "Language Lab",
+      "name_ar": "مختبر اللغات",
+      "building_code": "HUM",
+      "capacity": 35,
+      "type": "lab",
+      "floor": 1,
+      "equipment": [
+        "computers",
+        "headsets",
+        "smartboard"
+      ],
+      "notes": null,
+      "active": true
+    }
+  ],
+  "doctors": [
+    {
+      "full_name": "Ahmed Al-Qahtani",
+      "full_name_ar": "أحمد القحطاني",
+      "email": "ahmed.alqahtani@university.edu",
+      "phone": "+966500010000",
+      "department": "Computer Science",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": false
+    },
+    {
+      "full_name": "Sara Al-Qahtani",
+      "full_name_ar": "سارة القحطاني",
+      "email": "sara.alqahtani@university.edu",
+      "phone": "+966500010001",
+      "department": "Software Engineering",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Khalid Al-Qahtani",
+      "full_name_ar": "خالد القحطاني",
+      "email": "khalid.alqahtani@university.edu",
+      "phone": "+966500010002",
+      "department": "Electrical Engineering",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Noura Al-Qahtani",
+      "full_name_ar": "نورة القحطاني",
+      "email": "noura.alqahtani@university.edu",
+      "phone": "+966500010003",
+      "department": "Mechanical Engineering",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Omar Al-Qahtani",
+      "full_name_ar": "عمر القحطاني",
+      "email": "omar.alqahtani@university.edu",
+      "phone": "+966500010004",
+      "department": "Mathematics",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 5,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Layla Al-Qahtani",
+      "full_name_ar": "ليلى القحطاني",
+      "email": "layla.alqahtani@university.edu",
+      "phone": "+966500010005",
+      "department": "Physics",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 6,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Faisal Al-Qahtani",
+      "full_name_ar": "فيصل القحطاني",
+      "email": "faisal.alqahtani@university.edu",
+      "phone": "+966500010006",
+      "department": "Business Administration",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Hessa Al-Qahtani",
+      "full_name_ar": "حصة القحطاني",
+      "email": "hessa.alqahtani@university.edu",
+      "phone": "+966500010007",
+      "department": "English Language",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Yousef Al-Qahtani",
+      "full_name_ar": "يوسف القحطاني",
+      "email": "yousef.alqahtani@university.edu",
+      "phone": "+966500010008",
+      "department": "Computer Science",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 6,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Maryam Al-Qahtani",
+      "full_name_ar": "مريم القحطاني",
+      "email": "maryam.alqahtani@university.edu",
+      "phone": "+966500010009",
+      "department": "Software Engineering",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Ahmed Al-Otaibi",
+      "full_name_ar": "أحمد العتيبي",
+      "email": "ahmed.alotaibi@university.edu",
+      "phone": "+966500010010",
+      "department": "Electrical Engineering",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 5,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Sara Al-Otaibi",
+      "full_name_ar": "سارة العتيبي",
+      "email": "sara.alotaibi@university.edu",
+      "phone": "+966500010011",
+      "department": "Mechanical Engineering",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Khalid Al-Otaibi",
+      "full_name_ar": "خالد العتيبي",
+      "email": "khalid.alotaibi@university.edu",
+      "phone": "+966500010012",
+      "department": "Mathematics",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Noura Al-Otaibi",
+      "full_name_ar": "نورة العتيبي",
+      "email": "noura.alotaibi@university.edu",
+      "phone": "+966500010013",
+      "department": "Physics",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Omar Al-Otaibi",
+      "full_name_ar": "عمر العتيبي",
+      "email": "omar.alotaibi@university.edu",
+      "phone": "+966500010014",
+      "department": "Business Administration",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Layla Al-Otaibi",
+      "full_name_ar": "ليلى العتيبي",
+      "email": "layla.alotaibi@university.edu",
+      "phone": "+966500010015",
+      "department": "English Language",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Faisal Al-Otaibi",
+      "full_name_ar": "فيصل العتيبي",
+      "email": "faisal.alotaibi@university.edu",
+      "phone": "+966500010016",
+      "department": "Computer Science",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 5,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Hessa Al-Otaibi",
+      "full_name_ar": "حصة العتيبي",
+      "email": "hessa.alotaibi@university.edu",
+      "phone": "+966500010017",
+      "department": "Software Engineering",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": false
+    },
+    {
+      "full_name": "Yousef Al-Otaibi",
+      "full_name_ar": "يوسف العتيبي",
+      "email": "yousef.alotaibi@university.edu",
+      "phone": "+966500010018",
+      "department": "Electrical Engineering",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Maryam Al-Otaibi",
+      "full_name_ar": "مريم العتيبي",
+      "email": "maryam.alotaibi@university.edu",
+      "phone": "+966500010019",
+      "department": "Mechanical Engineering",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Ahmed Al-Harbi",
+      "full_name_ar": "أحمد الحربي",
+      "email": "ahmed.alharbi@university.edu",
+      "phone": "+966500010020",
+      "department": "Mathematics",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 6,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Sara Al-Harbi",
+      "full_name_ar": "سارة الحربي",
+      "email": "sara.alharbi@university.edu",
+      "phone": "+966500010021",
+      "department": "Physics",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Khalid Al-Harbi",
+      "full_name_ar": "خالد الحربي",
+      "email": "khalid.alharbi@university.edu",
+      "phone": "+966500010022",
+      "department": "Business Administration",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Noura Al-Harbi",
+      "full_name_ar": "نورة الحربي",
+      "email": "noura.alharbi@university.edu",
+      "phone": "+966500010023",
+      "department": "English Language",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Omar Al-Harbi",
+      "full_name_ar": "عمر الحربي",
+      "email": "omar.alharbi@university.edu",
+      "phone": "+966500010024",
+      "department": "Computer Science",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Layla Al-Harbi",
+      "full_name_ar": "ليلى الحربي",
+      "email": "layla.alharbi@university.edu",
+      "phone": "+966500010025",
+      "department": "Software Engineering",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 5,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Faisal Al-Harbi",
+      "full_name_ar": "فيصل الحربي",
+      "email": "faisal.alharbi@university.edu",
+      "phone": "+966500010026",
+      "department": "Electrical Engineering",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Hessa Al-Harbi",
+      "full_name_ar": "حصة الحربي",
+      "email": "hessa.alharbi@university.edu",
+      "phone": "+966500010027",
+      "department": "Mechanical Engineering",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Yousef Al-Harbi",
+      "full_name_ar": "يوسف الحربي",
+      "email": "yousef.alharbi@university.edu",
+      "phone": "+966500010028",
+      "department": "Mathematics",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 5,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Maryam Al-Harbi",
+      "full_name_ar": "مريم الحربي",
+      "email": "maryam.alharbi@university.edu",
+      "phone": "+966500010029",
+      "department": "Physics",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Ahmed Al-Zahrani",
+      "full_name_ar": "أحمد الزهراني",
+      "email": "ahmed.alzahrani@university.edu",
+      "phone": "+966500010030",
+      "department": "Business Administration",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Sara Al-Zahrani",
+      "full_name_ar": "سارة الزهراني",
+      "email": "sara.alzahrani@university.edu",
+      "phone": "+966500010031",
+      "department": "English Language",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Khalid Al-Zahrani",
+      "full_name_ar": "خالد الزهراني",
+      "email": "khalid.alzahrani@university.edu",
+      "phone": "+966500010032",
+      "department": "Computer Science",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 6,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Noura Al-Zahrani",
+      "full_name_ar": "نورة الزهراني",
+      "email": "noura.alzahrani@university.edu",
+      "phone": "+966500010033",
+      "department": "Software Engineering",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Omar Al-Zahrani",
+      "full_name_ar": "عمر الزهراني",
+      "email": "omar.alzahrani@university.edu",
+      "phone": "+966500010034",
+      "department": "Electrical Engineering",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": false
+    },
+    {
+      "full_name": "Layla Al-Zahrani",
+      "full_name_ar": "ليلى الزهراني",
+      "email": "layla.alzahrani@university.edu",
+      "phone": "+966500010035",
+      "department": "Mechanical Engineering",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 6,
+      "preferred_days": [
+        1,
+        3
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Faisal Al-Zahrani",
+      "full_name_ar": "فيصل الزهراني",
+      "email": "faisal.alzahrani@university.edu",
+      "phone": "+966500010036",
+      "department": "Mathematics",
+      "max_hours_per_day": 6,
+      "max_sessions_per_day": 4,
+      "preferred_days": [
+        0,
+        2,
+        4
+      ],
+      "active": true
+    },
+    {
+      "full_name": "Hessa Al-Zahrani",
+      "full_name_ar": "حصة الزهراني",
+      "email": "hessa.alzahrani@university.edu",
+      "phone": "+966500010037",
+      "department": "Physics",
+      "max_hours_per_day": 8,
+      "max_sessions_per_day": 5,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Yousef Al-Zahrani",
+      "full_name_ar": "يوسف الزهراني",
+      "email": "yousef.alzahrani@university.edu",
+      "phone": "+966500010038",
+      "department": "Business Administration",
+      "max_hours_per_day": 10,
+      "max_sessions_per_day": 6,
+      "preferred_days": [],
+      "active": true
+    },
+    {
+      "full_name": "Maryam Al-Zahrani",
+      "full_name_ar": "مريم الزهراني",
+      "email": "maryam.alzahrani@university.edu",
+      "phone": "+966500010039",
+      "department": "English Language",
+      "max_hours_per_day": 12,
+      "max_sessions_per_day": 4,
+      "preferred_days": [],
+      "active": true
+    }
+  ],
+  "student_groups": [
+    {
+      "code": "L1-A",
+      "name": "Level 1 — Section A",
+      "name_ar": "المستوى 1 — الشعبة أ",
+      "level": 1,
+      "size": 30,
+      "department": null
+    },
+    {
+      "code": "L1-B",
+      "name": "Level 1 — Section B",
+      "name_ar": "المستوى 1 — الشعبة ب",
+      "level": 1,
+      "size": 32,
+      "department": null
+    },
+    {
+      "code": "L1-C",
+      "name": "Level 1 — Section C",
+      "name_ar": "المستوى 1 — الشعبة ج",
+      "level": 1,
+      "size": 34,
+      "department": null
+    },
+    {
+      "code": "L1-D",
+      "name": "Level 1 — Section D",
+      "name_ar": "المستوى 1 — الشعبة د",
+      "level": 1,
+      "size": 36,
+      "department": null
+    },
+    {
+      "code": "L2-A",
+      "name": "Level 2 — Section A",
+      "name_ar": "المستوى 2 — الشعبة أ",
+      "level": 2,
+      "size": 32,
+      "department": null
+    },
+    {
+      "code": "L2-B",
+      "name": "Level 2 — Section B",
+      "name_ar": "المستوى 2 — الشعبة ب",
+      "level": 2,
+      "size": 34,
+      "department": null
+    },
+    {
+      "code": "L2-C",
+      "name": "Level 2 — Section C",
+      "name_ar": "المستوى 2 — الشعبة ج",
+      "level": 2,
+      "size": 36,
+      "department": null
+    },
+    {
+      "code": "L3-A",
+      "name": "Level 3 — Section A",
+      "name_ar": "المستوى 3 — الشعبة أ",
+      "level": 3,
+      "size": 34,
+      "department": null
+    },
+    {
+      "code": "L3-B",
+      "name": "Level 3 — Section B",
+      "name_ar": "المستوى 3 — الشعبة ب",
+      "level": 3,
+      "size": 36,
+      "department": null
+    },
+    {
+      "code": "L3-C",
+      "name": "Level 3 — Section C",
+      "name_ar": "المستوى 3 — الشعبة ج",
+      "level": 3,
+      "size": 38,
+      "department": null
+    },
+    {
+      "code": "L4-A",
+      "name": "Level 4 — Section A",
+      "name_ar": "المستوى 4 — الشعبة أ",
+      "level": 4,
+      "size": 36,
+      "department": null
+    },
+    {
+      "code": "L4-B",
+      "name": "Level 4 — Section B",
+      "name_ar": "المستوى 4 — الشعبة ب",
+      "level": 4,
+      "size": 38,
+      "department": null
+    },
+    {
+      "code": "L4-C",
+      "name": "Level 4 — Section C",
+      "name_ar": "المستوى 4 — الشعبة ج",
+      "level": 4,
+      "size": 40,
+      "department": null
+    },
+    {
+      "code": "L5-A",
+      "name": "Level 5 — Section A",
+      "name_ar": "المستوى 5 — الشعبة أ",
+      "level": 5,
+      "size": 38,
+      "department": null
+    },
+    {
+      "code": "L5-B",
+      "name": "Level 5 — Section B",
+      "name_ar": "المستوى 5 — الشعبة ب",
+      "level": 5,
+      "size": 40,
+      "department": null
+    },
+    {
+      "code": "L5-C",
+      "name": "Level 5 — Section C",
+      "name_ar": "المستوى 5 — الشعبة ج",
+      "level": 5,
+      "size": 42,
+      "department": null
+    },
+    {
+      "code": "L6-A",
+      "name": "Level 6 — Section A",
+      "name_ar": "المستوى 6 — الشعبة أ",
+      "level": 6,
+      "size": 40,
+      "department": null
+    },
+    {
+      "code": "L6-B",
+      "name": "Level 6 — Section B",
+      "name_ar": "المستوى 6 — الشعبة ب",
+      "level": 6,
+      "size": 42,
+      "department": null
+    },
+    {
+      "code": "L6-C",
+      "name": "Level 6 — Section C",
+      "name_ar": "المستوى 6 — الشعبة ج",
+      "level": 6,
+      "size": 44,
+      "department": null
+    },
+    {
+      "code": "L7-A",
+      "name": "Level 7 — Section A",
+      "name_ar": "المستوى 7 — الشعبة أ",
+      "level": 7,
+      "size": 42,
+      "department": null
+    },
+    {
+      "code": "L7-B",
+      "name": "Level 7 — Section B",
+      "name_ar": "المستوى 7 — الشعبة ب",
+      "level": 7,
+      "size": 44,
+      "department": null
+    },
+    {
+      "code": "L7-C",
+      "name": "Level 7 — Section C",
+      "name_ar": "المستوى 7 — الشعبة ج",
+      "level": 7,
+      "size": 46,
+      "department": null
+    },
+    {
+      "code": "L8-A",
+      "name": "Level 8 — Section A",
+      "name_ar": "المستوى 8 — الشعبة أ",
+      "level": 8,
+      "size": 44,
+      "department": null
+    },
+    {
+      "code": "L8-B",
+      "name": "Level 8 — Section B",
+      "name_ar": "المستوى 8 — الشعبة ب",
+      "level": 8,
+      "size": 46,
+      "department": null
+    },
+    {
+      "code": "L8-C",
+      "name": "Level 8 — Section C",
+      "name_ar": "المستوى 8 — الشعبة ج",
+      "level": 8,
+      "size": 48,
+      "department": null
+    }
+  ],
+  "courses": [
+    {
+      "code": "CS101",
+      "name": "Introduction to Programming",
+      "name_ar": "مقدمة في البرمجة",
+      "type": "lecture",
+      "hours": 4,
+      "level": 1,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "CS201",
+      "name": "Data Structures",
+      "name_ar": "هياكل البيانات",
+      "type": "lecture",
+      "hours": 4,
+      "level": 2,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "CS202",
+      "name": "Discrete Structures",
+      "name_ar": "التراكيب المتقطعة",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "Computer Science",
+      "requires_lab": false
+    },
+    {
+      "code": "CS301",
+      "name": "Algorithms",
+      "name_ar": "الخوارزميات",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Computer Science",
+      "requires_lab": false
+    },
+    {
+      "code": "CS302",
+      "name": "Databases",
+      "name_ar": "قواعد البيانات",
+      "type": "lab",
+      "hours": 4,
+      "level": 5,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "CS401",
+      "name": "Operating Systems",
+      "name_ar": "نظم التشغيل",
+      "type": "lecture",
+      "hours": 4,
+      "level": 6,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "CS402",
+      "name": "Computer Networks",
+      "name_ar": "شبكات الحاسب",
+      "type": "seminar",
+      "hours": 4,
+      "level": 7,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "CS403",
+      "name": "Artificial Intelligence",
+      "name_ar": "الذكاء الاصطناعي",
+      "type": "lecture",
+      "hours": 4,
+      "level": 8,
+      "department": "Computer Science",
+      "requires_lab": true
+    },
+    {
+      "code": "SE201",
+      "name": "Web Development",
+      "name_ar": "تطوير الويب",
+      "type": "lecture",
+      "hours": 4,
+      "level": 1,
+      "department": "Software Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "SE202",
+      "name": "Mobile Application Development",
+      "name_ar": "تطوير تطبيقات الجوال",
+      "type": "lecture",
+      "hours": 4,
+      "level": 2,
+      "department": "Software Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "SE203",
+      "name": "Software Testing",
+      "name_ar": "اختبار البرمجيات",
+      "type": "lecture",
+      "hours": 4,
+      "level": 3,
+      "department": "Software Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "SE301",
+      "name": "Requirements Engineering",
+      "name_ar": "هندسة المتطلبات",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Software Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "SE302",
+      "name": "Software Architecture",
+      "name_ar": "معمارية البرمجيات",
+      "type": "lecture",
+      "hours": 3,
+      "level": 5,
+      "department": "Software Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "SE303",
+      "name": "Human-Computer Interaction",
+      "name_ar": "التفاعل بين الإنسان والحاسب",
+      "type": "lecture",
+      "hours": 4,
+      "level": 6,
+      "department": "Software Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "SE401",
+      "name": "DevOps Engineering",
+      "name_ar": "هندسة ديفوبس",
+      "type": "seminar",
+      "hours": 4,
+      "level": 7,
+      "department": "Software Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "EE101",
+      "name": "Electrical Circuits I",
+      "name_ar": "الدوائر الكهربائية ١",
+      "type": "lecture",
+      "hours": 4,
+      "level": 8,
+      "department": "Electrical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "EE102",
+      "name": "Electrical Circuits II",
+      "name_ar": "الدوائر الكهربائية ٢",
+      "type": "lecture",
+      "hours": 4,
+      "level": 1,
+      "department": "Electrical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "EE201",
+      "name": "Digital Logic Design",
+      "name_ar": "تصميم المنطق الرقمي",
+      "type": "lecture",
+      "hours": 4,
+      "level": 2,
+      "department": "Electrical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "EE202",
+      "name": "Signals and Systems",
+      "name_ar": "الإشارات والنظم",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "Electrical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "EE301",
+      "name": "Electromagnetics",
+      "name_ar": "الكهرومغناطيسية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Electrical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "EE302",
+      "name": "Power Systems",
+      "name_ar": "أنظمة الطاقة",
+      "type": "lecture",
+      "hours": 4,
+      "level": 5,
+      "department": "Electrical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "EE401",
+      "name": "Control Systems",
+      "name_ar": "أنظمة التحكم",
+      "type": "seminar",
+      "hours": 3,
+      "level": 6,
+      "department": "Electrical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "EE402",
+      "name": "Microprocessors",
+      "name_ar": "المعالجات الدقيقة",
+      "type": "lecture",
+      "hours": 4,
+      "level": 7,
+      "department": "Electrical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "ME101",
+      "name": "Engineering Statics",
+      "name_ar": "الاستاتيكا الهندسية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 8,
+      "department": "Mechanical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "ME102",
+      "name": "Engineering Dynamics",
+      "name_ar": "الديناميكا الهندسية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 1,
+      "department": "Mechanical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "ME201",
+      "name": "Thermodynamics",
+      "name_ar": "الديناميكا الحرارية",
+      "type": "lecture",
+      "hours": 4,
+      "level": 2,
+      "department": "Mechanical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "ME202",
+      "name": "Fluid Mechanics",
+      "name_ar": "ميكانيكا الموائع",
+      "type": "lecture",
+      "hours": 4,
+      "level": 3,
+      "department": "Mechanical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "ME301",
+      "name": "Materials Science",
+      "name_ar": "علم المواد",
+      "type": "lab",
+      "hours": 4,
+      "level": 4,
+      "department": "Mechanical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "ME302",
+      "name": "Machine Design",
+      "name_ar": "تصميم الآلات",
+      "type": "lecture",
+      "hours": 3,
+      "level": 5,
+      "department": "Mechanical Engineering",
+      "requires_lab": false
+    },
+    {
+      "code": "ME401",
+      "name": "Heat Transfer",
+      "name_ar": "انتقال الحرارة",
+      "type": "seminar",
+      "hours": 4,
+      "level": 6,
+      "department": "Mechanical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "ME402",
+      "name": "Manufacturing Processes",
+      "name_ar": "عمليات التصنيع",
+      "type": "lecture",
+      "hours": 4,
+      "level": 7,
+      "department": "Mechanical Engineering",
+      "requires_lab": true
+    },
+    {
+      "code": "MATH101",
+      "name": "Calculus I",
+      "name_ar": "التفاضل والتكامل ١",
+      "type": "lecture",
+      "hours": 3,
+      "level": 8,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH102",
+      "name": "Calculus II",
+      "name_ar": "التفاضل والتكامل ٢",
+      "type": "lecture",
+      "hours": 3,
+      "level": 1,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH201",
+      "name": "Linear Algebra",
+      "name_ar": "الجبر الخطي",
+      "type": "lecture",
+      "hours": 3,
+      "level": 2,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH202",
+      "name": "Discrete Mathematics",
+      "name_ar": "الرياضيات المتقطعة",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH203",
+      "name": "Probability and Statistics",
+      "name_ar": "الاحتمالات والإحصاء",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH301",
+      "name": "Numerical Methods",
+      "name_ar": "الطرق العددية",
+      "type": "lecture",
+      "hours": 4,
+      "level": 5,
+      "department": "Mathematics",
+      "requires_lab": true
+    },
+    {
+      "code": "MATH302",
+      "name": "Differential Equations",
+      "name_ar": "المعادلات التفاضلية",
+      "type": "seminar",
+      "hours": 3,
+      "level": 6,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "MATH401",
+      "name": "Real Analysis",
+      "name_ar": "التحليل الحقيقي",
+      "type": "lecture",
+      "hours": 3,
+      "level": 7,
+      "department": "Mathematics",
+      "requires_lab": false
+    },
+    {
+      "code": "PHYS101",
+      "name": "General Physics I",
+      "name_ar": "الفيزياء العامة ١",
+      "type": "lecture",
+      "hours": 4,
+      "level": 8,
+      "department": "Physics",
+      "requires_lab": true
+    },
+    {
+      "code": "PHYS102",
+      "name": "General Physics II",
+      "name_ar": "الفيزياء العامة ٢",
+      "type": "lecture",
+      "hours": 4,
+      "level": 1,
+      "department": "Physics",
+      "requires_lab": true
+    },
+    {
+      "code": "PHYS201",
+      "name": "Classical Mechanics",
+      "name_ar": "الميكانيكا الكلاسيكية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 2,
+      "department": "Physics",
+      "requires_lab": false
+    },
+    {
+      "code": "PHYS202",
+      "name": "Electromagnetism",
+      "name_ar": "الكهرومغناطيسية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "Physics",
+      "requires_lab": false
+    },
+    {
+      "code": "PHYS301",
+      "name": "Quantum Mechanics",
+      "name_ar": "ميكانيكا الكم",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Physics",
+      "requires_lab": false
+    },
+    {
+      "code": "PHYS302",
+      "name": "Statistical Physics",
+      "name_ar": "الفيزياء الإحصائية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 5,
+      "department": "Physics",
+      "requires_lab": false
+    },
+    {
+      "code": "PHYS401",
+      "name": "Optics",
+      "name_ar": "البصريات",
+      "type": "seminar",
+      "hours": 4,
+      "level": 6,
+      "department": "Physics",
+      "requires_lab": true
+    },
+    {
+      "code": "PHYS402",
+      "name": "Astronomy",
+      "name_ar": "الفلك",
+      "type": "lecture",
+      "hours": 3,
+      "level": 7,
+      "department": "Physics",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS101",
+      "name": "Principles of Management",
+      "name_ar": "مبادئ الإدارة",
+      "type": "lecture",
+      "hours": 3,
+      "level": 8,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS102",
+      "name": "Financial Accounting",
+      "name_ar": "المحاسبة المالية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 1,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS201",
+      "name": "Marketing",
+      "name_ar": "التسويق",
+      "type": "lecture",
+      "hours": 3,
+      "level": 2,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS202",
+      "name": "Microeconomics",
+      "name_ar": "الاقتصاد الجزئي",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS301",
+      "name": "Organizational Behavior",
+      "name_ar": "السلوك التنظيمي",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "BUS302",
+      "name": "Business Analytics",
+      "name_ar": "تحليلات الأعمال",
+      "type": "lecture",
+      "hours": 4,
+      "level": 5,
+      "department": "Business Administration",
+      "requires_lab": true
+    },
+    {
+      "code": "BUS401",
+      "name": "Entrepreneurship",
+      "name_ar": "ريادة الأعمال",
+      "type": "seminar",
+      "hours": 3,
+      "level": 6,
+      "department": "Business Administration",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG101",
+      "name": "Academic Writing",
+      "name_ar": "الكتابة الأكاديمية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 7,
+      "department": "English Language",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG102",
+      "name": "Technical Communication",
+      "name_ar": "التواصل التقني",
+      "type": "lecture",
+      "hours": 3,
+      "level": 8,
+      "department": "English Language",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG201",
+      "name": "English Literature",
+      "name_ar": "الأدب الإنجليزي",
+      "type": "lecture",
+      "hours": 3,
+      "level": 1,
+      "department": "English Language",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG202",
+      "name": "Translation Studies",
+      "name_ar": "دراسات الترجمة",
+      "type": "lecture",
+      "hours": 3,
+      "level": 2,
+      "department": "English Language",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG301",
+      "name": "Applied Linguistics",
+      "name_ar": "اللسانيات التطبيقية",
+      "type": "lecture",
+      "hours": 3,
+      "level": 3,
+      "department": "English Language",
+      "requires_lab": false
+    },
+    {
+      "code": "ENG401",
+      "name": "Business English",
+      "name_ar": "الإنجليزية للأعمال",
+      "type": "lecture",
+      "hours": 3,
+      "level": 4,
+      "department": "English Language",
+      "requires_lab": false
+    }
+  ],
+  "sessions": [
+    {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 30,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS101 lab — L1-A"
+    },
+    {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS101 lab — L1-B"
+    },
+    {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS101 lab — L1-C"
+    },
+    {
+      "course_code": "CS101",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS101 lab — L1-D"
+    },
+    {
+      "course_code": "CS201",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS201",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS201 lab — L2-A"
+    },
+    {
+      "course_code": "CS201",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS201 lab — L2-B"
+    },
+    {
+      "course_code": "CS201",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS201 lab — L2-C"
+    },
+    {
+      "course_code": "CS202",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS301",
+      "doctor_email": "omar.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS302",
+      "doctor_email": "khalid.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS302",
+      "doctor_email": "khalid.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS302 lab — L5-A"
+    },
+    {
+      "course_code": "CS302",
+      "doctor_email": "khalid.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS302 lab — L5-B"
+    },
+    {
+      "course_code": "CS302",
+      "doctor_email": "khalid.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS302 lab — L5-C"
+    },
+    {
+      "course_code": "CS401",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": true,
+      "fixed_day": 0,
+      "fixed_period": 1,
+      "notes": null
+    },
+    {
+      "course_code": "CS401",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS401 lab — L6-A"
+    },
+    {
+      "course_code": "CS401",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS401 lab — L6-B"
+    },
+    {
+      "course_code": "CS401",
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS401 lab — L6-C"
+    },
+    {
+      "course_code": "CS402",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS402",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS402 lab — L7-A"
+    },
+    {
+      "course_code": "CS402",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS402 lab — L7-B"
+    },
+    {
+      "course_code": "CS402",
+      "doctor_email": "yousef.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS402 lab — L7-C"
+    },
+    {
+      "course_code": "CS403",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "CS403",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS403 lab — L8-A"
+    },
+    {
+      "course_code": "CS403",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS403 lab — L8-B"
+    },
+    {
+      "course_code": "CS403",
+      "doctor_email": "faisal.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 48,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "CS403 lab — L8-C"
+    },
+    {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 30,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE201 lab — L1-A"
+    },
+    {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE201 lab — L1-B"
+    },
+    {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE201 lab — L1-C"
+    },
+    {
+      "course_code": "SE201",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE201 lab — L1-D"
+    },
+    {
+      "course_code": "SE202",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE202",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE202 lab — L2-A"
+    },
+    {
+      "course_code": "SE202",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE202 lab — L2-B"
+    },
+    {
+      "course_code": "SE202",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE202 lab — L2-C"
+    },
+    {
+      "course_code": "SE203",
+      "doctor_email": "hessa.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE203",
+      "doctor_email": "hessa.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE203 lab — L3-A"
+    },
+    {
+      "course_code": "SE203",
+      "doctor_email": "hessa.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE203 lab — L3-B"
+    },
+    {
+      "course_code": "SE203",
+      "doctor_email": "hessa.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE203 lab — L3-C"
+    },
+    {
+      "course_code": "SE301",
+      "doctor_email": "layla.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE302",
+      "doctor_email": "noura.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE303",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE303",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE303 lab — L6-A"
+    },
+    {
+      "course_code": "SE303",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE303 lab — L6-B"
+    },
+    {
+      "course_code": "SE303",
+      "doctor_email": "sara.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE303 lab — L6-C"
+    },
+    {
+      "course_code": "SE401",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "SE401",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE401 lab — L7-A"
+    },
+    {
+      "course_code": "SE401",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE401 lab — L7-B"
+    },
+    {
+      "course_code": "SE401",
+      "doctor_email": "maryam.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "SE401 lab — L7-C"
+    },
+    {
+      "course_code": "EE101",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE101",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE101 lab — L8-A"
+    },
+    {
+      "course_code": "EE101",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE101 lab — L8-B"
+    },
+    {
+      "course_code": "EE101",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 48,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE101 lab — L8-C"
+    },
+    {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 30,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE102 lab — L1-A"
+    },
+    {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE102 lab — L1-B"
+    },
+    {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE102 lab — L1-C"
+    },
+    {
+      "course_code": "EE102",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE102 lab — L1-D"
+    },
+    {
+      "course_code": "EE201",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE201",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE201 lab — L2-A"
+    },
+    {
+      "course_code": "EE201",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE201 lab — L2-B"
+    },
+    {
+      "course_code": "EE201",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE201 lab — L2-C"
+    },
+    {
+      "course_code": "EE202",
+      "doctor_email": "faisal.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE301",
+      "doctor_email": "omar.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE302",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE302",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE302 lab — L5-A"
+    },
+    {
+      "course_code": "EE302",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE302 lab — L5-B"
+    },
+    {
+      "course_code": "EE302",
+      "doctor_email": "khalid.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE302 lab — L5-C"
+    },
+    {
+      "course_code": "EE401",
+      "doctor_email": "ahmed.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "EE402",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": true,
+      "fixed_day": 2,
+      "fixed_period": 2,
+      "notes": null
+    },
+    {
+      "course_code": "EE402",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE402 lab — L7-A"
+    },
+    {
+      "course_code": "EE402",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE402 lab — L7-B"
+    },
+    {
+      "course_code": "EE402",
+      "doctor_email": "yousef.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "EE402 lab — L7-C"
+    },
+    {
+      "course_code": "ME101",
+      "doctor_email": "noura.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME102",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME201",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME201",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME201 lab — L2-A"
+    },
+    {
+      "course_code": "ME201",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME201 lab — L2-B"
+    },
+    {
+      "course_code": "ME201",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME201 lab — L2-C"
+    },
+    {
+      "course_code": "ME202",
+      "doctor_email": "hessa.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME202",
+      "doctor_email": "hessa.alharbi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME202 lab — L3-A"
+    },
+    {
+      "course_code": "ME202",
+      "doctor_email": "hessa.alharbi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME202 lab — L3-B"
+    },
+    {
+      "course_code": "ME202",
+      "doctor_email": "hessa.alharbi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME202 lab — L3-C"
+    },
+    {
+      "course_code": "ME301",
+      "doctor_email": "layla.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME301",
+      "doctor_email": "layla.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L4-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME301 lab — L4-A"
+    },
+    {
+      "course_code": "ME301",
+      "doctor_email": "layla.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L4-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME301 lab — L4-B"
+    },
+    {
+      "course_code": "ME301",
+      "doctor_email": "layla.alzahrani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME301 lab — L4-C"
+    },
+    {
+      "course_code": "ME302",
+      "doctor_email": "noura.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME401",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME401",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME401 lab — L6-A"
+    },
+    {
+      "course_code": "ME401",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME401 lab — L6-B"
+    },
+    {
+      "course_code": "ME401",
+      "doctor_email": "sara.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME401 lab — L6-C"
+    },
+    {
+      "course_code": "ME402",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ME402",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME402 lab — L7-A"
+    },
+    {
+      "course_code": "ME402",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME402 lab — L7-B"
+    },
+    {
+      "course_code": "ME402",
+      "doctor_email": "maryam.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "ME402 lab — L7-C"
+    },
+    {
+      "course_code": "MATH101",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH102",
+      "doctor_email": "khalid.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH201",
+      "doctor_email": "ahmed.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH202",
+      "doctor_email": "yousef.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH203",
+      "doctor_email": "faisal.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH301",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH301",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH301 lab — L5-A"
+    },
+    {
+      "course_code": "MATH301",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH301 lab — L5-B"
+    },
+    {
+      "course_code": "MATH301",
+      "doctor_email": "omar.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "MATH301 lab — L5-C"
+    },
+    {
+      "course_code": "MATH302",
+      "doctor_email": "khalid.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "MATH401",
+      "doctor_email": "ahmed.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS101",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": true,
+      "fixed_day": 4,
+      "fixed_period": 3,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS101",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS101 lab — L8-A"
+    },
+    {
+      "course_code": "PHYS101",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 46,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS101 lab — L8-B"
+    },
+    {
+      "course_code": "PHYS101",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 48,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS101 lab — L8-C"
+    },
+    {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 30,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS102 lab — L1-A"
+    },
+    {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 32,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS102 lab — L1-B"
+    },
+    {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 34,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS102 lab — L1-C"
+    },
+    {
+      "course_code": "PHYS102",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 36,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS102 lab — L1-D"
+    },
+    {
+      "course_code": "PHYS201",
+      "doctor_email": "sara.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS202",
+      "doctor_email": "maryam.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS301",
+      "doctor_email": "hessa.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS302",
+      "doctor_email": "layla.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS401",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "PHYS401",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS401 lab — L6-A"
+    },
+    {
+      "course_code": "PHYS401",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS401 lab — L6-B"
+    },
+    {
+      "course_code": "PHYS401",
+      "doctor_email": "noura.alotaibi@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 44,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "PHYS401 lab — L6-C"
+    },
+    {
+      "course_code": "PHYS402",
+      "doctor_email": "sara.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS101",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS102",
+      "doctor_email": "omar.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS201",
+      "doctor_email": "khalid.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS202",
+      "doctor_email": "ahmed.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS301",
+      "doctor_email": "yousef.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS302",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L5-A",
+        "L5-B",
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 120,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "BUS302",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-A"
+      ],
+      "duration_periods": 1,
+      "expected_students": 38,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS302 lab — L5-A"
+    },
+    {
+      "course_code": "BUS302",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-B"
+      ],
+      "duration_periods": 1,
+      "expected_students": 40,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS302 lab — L5-B"
+    },
+    {
+      "course_code": "BUS302",
+      "doctor_email": "faisal.alqahtani@university.edu",
+      "kind": "lab",
+      "group_codes": [
+        "L5-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 42,
+      "required_room_type": "lab",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": "BUS302 lab — L5-C"
+    },
+    {
+      "course_code": "BUS401",
+      "doctor_email": "omar.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L6-A",
+        "L6-B",
+        "L6-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 126,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ENG101",
+      "doctor_email": "hessa.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L7-A",
+        "L7-B",
+        "L7-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ENG102",
+      "doctor_email": "layla.alotaibi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L8-A",
+        "L8-B",
+        "L8-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 138,
+      "required_room_type": "hall",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ENG201",
+      "doctor_email": "noura.alharbi@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L1-A",
+        "L1-B",
+        "L1-C",
+        "L1-D"
+      ],
+      "duration_periods": 1,
+      "expected_students": 132,
+      "required_room_type": "hall",
+      "locked": true,
+      "fixed_day": 1,
+      "fixed_period": 0,
+      "notes": null
+    },
+    {
+      "course_code": "ENG202",
+      "doctor_email": "sara.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L2-A",
+        "L2-B",
+        "L2-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 102,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ENG301",
+      "doctor_email": "maryam.alzahrani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L3-A",
+        "L3-B",
+        "L3-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 108,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    },
+    {
+      "course_code": "ENG401",
+      "doctor_email": "hessa.alqahtani@university.edu",
+      "kind": "lecture",
+      "group_codes": [
+        "L4-A",
+        "L4-B",
+        "L4-C"
+      ],
+      "duration_periods": 1,
+      "expected_students": 114,
+      "required_room_type": "seminar",
+      "locked": false,
+      "fixed_day": null,
+      "fixed_period": null,
+      "notes": null
+    }
+  ],
+  "enrollments": [
+    {
+      "course_code": "CS101",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "CS101",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "CS101",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "CS101",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "CS201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "CS201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "CS201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "CS202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "CS202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "CS202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "CS301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "CS301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "CS301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "CS302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "CS302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "CS302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "CS401",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "CS401",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "CS401",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "CS402",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "CS402",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "CS402",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "CS403",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "CS403",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "CS403",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "SE201",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "SE201",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "SE201",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "SE201",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "SE202",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "SE202",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "SE202",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "SE203",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "SE203",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "SE203",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "SE301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "SE301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "SE301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "SE302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "SE302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "SE302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "SE303",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "SE303",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "SE303",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "SE401",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "SE401",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "SE401",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "EE101",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "EE101",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "EE101",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "EE102",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "EE102",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "EE102",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "EE102",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "EE201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "EE201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "EE201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "EE202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "EE202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "EE202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "EE301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "EE301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "EE301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "EE302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "EE302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "EE302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "EE401",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "EE401",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "EE401",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "EE402",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "EE402",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "EE402",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "ME101",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "ME101",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "ME101",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "ME102",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "ME102",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "ME102",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "ME102",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "ME201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "ME201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "ME201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "ME202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "ME202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "ME202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "ME301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "ME301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "ME301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "ME302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "ME302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "ME302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "ME401",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "ME401",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "ME401",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "ME402",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "ME402",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "ME402",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "MATH101",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "MATH101",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "MATH101",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "MATH102",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "MATH102",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "MATH102",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "MATH102",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "MATH201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "MATH201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "MATH201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "MATH202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "MATH202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "MATH202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "MATH203",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "MATH203",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "MATH203",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "MATH301",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "MATH301",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "MATH301",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "MATH302",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "MATH302",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "MATH302",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "MATH401",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "MATH401",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "MATH401",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "PHYS101",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "PHYS101",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "PHYS101",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "PHYS102",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "PHYS102",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "PHYS102",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "PHYS102",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "PHYS201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "PHYS201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "PHYS201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "PHYS202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "PHYS202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "PHYS202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "PHYS301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "PHYS301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "PHYS301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "PHYS302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "PHYS302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "PHYS302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "PHYS401",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "PHYS401",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "PHYS401",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "PHYS402",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "PHYS402",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "PHYS402",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "BUS101",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "BUS101",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "BUS101",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "BUS102",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "BUS102",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "BUS102",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "BUS102",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "BUS201",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "BUS201",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "BUS201",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "BUS202",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "BUS202",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "BUS202",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "BUS301",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "BUS301",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "BUS301",
+      "group_code": "L4-C"
+    },
+    {
+      "course_code": "BUS302",
+      "group_code": "L5-A"
+    },
+    {
+      "course_code": "BUS302",
+      "group_code": "L5-B"
+    },
+    {
+      "course_code": "BUS302",
+      "group_code": "L5-C"
+    },
+    {
+      "course_code": "BUS401",
+      "group_code": "L6-A"
+    },
+    {
+      "course_code": "BUS401",
+      "group_code": "L6-B"
+    },
+    {
+      "course_code": "BUS401",
+      "group_code": "L6-C"
+    },
+    {
+      "course_code": "ENG101",
+      "group_code": "L7-A"
+    },
+    {
+      "course_code": "ENG101",
+      "group_code": "L7-B"
+    },
+    {
+      "course_code": "ENG101",
+      "group_code": "L7-C"
+    },
+    {
+      "course_code": "ENG102",
+      "group_code": "L8-A"
+    },
+    {
+      "course_code": "ENG102",
+      "group_code": "L8-B"
+    },
+    {
+      "course_code": "ENG102",
+      "group_code": "L8-C"
+    },
+    {
+      "course_code": "ENG201",
+      "group_code": "L1-A"
+    },
+    {
+      "course_code": "ENG201",
+      "group_code": "L1-B"
+    },
+    {
+      "course_code": "ENG201",
+      "group_code": "L1-C"
+    },
+    {
+      "course_code": "ENG201",
+      "group_code": "L1-D"
+    },
+    {
+      "course_code": "ENG202",
+      "group_code": "L2-A"
+    },
+    {
+      "course_code": "ENG202",
+      "group_code": "L2-B"
+    },
+    {
+      "course_code": "ENG202",
+      "group_code": "L2-C"
+    },
+    {
+      "course_code": "ENG301",
+      "group_code": "L3-A"
+    },
+    {
+      "course_code": "ENG301",
+      "group_code": "L3-B"
+    },
+    {
+      "course_code": "ENG301",
+      "group_code": "L3-C"
+    },
+    {
+      "course_code": "ENG401",
+      "group_code": "L4-A"
+    },
+    {
+      "course_code": "ENG401",
+      "group_code": "L4-B"
+    },
+    {
+      "course_code": "ENG401",
+      "group_code": "L4-C"
+    }
+  ],
+  "doctor_unavailability": [
+    {
+      "doctor_email": "ahmed.alqahtani@university.edu",
+      "weekday": 0,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 1,
+      "reason": "Research meeting"
+    },
+    {
+      "doctor_email": "hessa.alqahtani@university.edu",
+      "weekday": 1,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 1,
+      "reason": "Department committee"
+    },
+    {
+      "doctor_email": "noura.alotaibi@university.edu",
+      "weekday": 2,
+      "specific_date": null,
+      "period_start": 2,
+      "period_end": 4,
+      "reason": "Clinical duty"
+    },
+    {
+      "doctor_email": "sara.alharbi@university.edu",
+      "weekday": 3,
+      "specific_date": null,
+      "period_start": 4,
+      "period_end": 5,
+      "reason": "Conference travel"
+    },
+    {
+      "doctor_email": "yousef.alharbi@university.edu",
+      "weekday": 4,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 1,
+      "reason": "Advising hours"
+    },
+    {
+      "doctor_email": "noura.alzahrani@university.edu",
+      "weekday": 0,
+      "specific_date": null,
+      "period_start": 2,
+      "period_end": 3,
+      "reason": "Laboratory supervision"
+    },
+    {
+      "doctor_email": "faisal.alzahrani@university.edu",
+      "weekday": 2,
+      "specific_date": null,
+      "period_start": 5,
+      "period_end": 5,
+      "reason": "External examiner"
+    },
+    {
+      "doctor_email": "maryam.alzahrani@university.edu",
+      "weekday": 1,
+      "specific_date": null,
+      "period_start": 3,
+      "period_end": 4,
+      "reason": "Research collaboration"
+    },
+    {
+      "doctor_email": "omar.alqahtani@university.edu",
+      "weekday": null,
+      "specific_date": "2026-11-17",
+      "period_start": 2,
+      "period_end": 5,
+      "reason": "Medical leave"
+    }
+  ],
+  "room_unavailability": [
+    {
+      "room_code": "SCI-LAB-1",
+      "weekday": 3,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 2,
+      "reason": "Laboratory maintenance"
+    },
+    {
+      "room_code": "BUS-201",
+      "weekday": 1,
+      "specific_date": null,
+      "period_start": 3,
+      "period_end": 5,
+      "reason": "Executive workshop"
+    },
+    {
+      "room_code": "MED-LAB-2",
+      "weekday": 2,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 3,
+      "reason": "Equipment calibration"
+    },
+    {
+      "room_code": "HUM-301",
+      "weekday": 0,
+      "specific_date": null,
+      "period_start": 4,
+      "period_end": 5,
+      "reason": "Library event"
+    },
+    {
+      "room_code": "ENG-LAB-2",
+      "weekday": 4,
+      "specific_date": null,
+      "period_start": 2,
+      "period_end": 4,
+      "reason": "Robotics competition"
+    },
+    {
+      "room_code": "MAIN-101",
+      "weekday": 2,
+      "specific_date": null,
+      "period_start": 0,
+      "period_end": 1,
+      "reason": "University ceremony"
+    },
+    {
+      "room_code": "SCI-101",
+      "weekday": null,
+      "specific_date": "2026-12-02",
+      "period_start": null,
+      "period_end": null,
+      "reason": "National holiday"
+    }
+  ]
+}

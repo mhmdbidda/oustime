@@ -6,6 +6,7 @@ import {
   Building2,
   Check,
   ChevronDown,
+  Database,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -61,6 +62,7 @@ type AppShellProps = {
 
 const navItems = [
   { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard },
+  { href: '/data', key: 'data', icon: Database },
   { href: '/settings', key: 'settings', icon: Settings2 },
 ] as const;
 
@@ -292,7 +294,11 @@ export function AppShell({
   const common = useTranslations('Common');
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const title = pathname.startsWith('/settings') ? common('settings') : common('dashboard');
+  const title = pathname.startsWith('/settings')
+    ? common('settings')
+    : pathname.startsWith('/data')
+      ? common('data')
+      : common('dashboard');
 
   return (
     <div className="min-h-dvh bg-muted/20">
