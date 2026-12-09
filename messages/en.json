@@ -1,0 +1,557 @@
+{
+  "Meta": {
+    "title": "Smart Scheduler — University Timetables & Exams",
+    "description": "Generate clash-free university timetables and exam schedules with a deterministic graph-coloring engine."
+  },
+  "Common": {
+    "appName": "Smart Scheduler",
+    "tagline": "University scheduling, solved.",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "close": "Close",
+    "back": "Back",
+    "next": "Next",
+    "actions": "Actions",
+    "copied": "Copied to clipboard",
+    "copy": "Copy",
+    "copyLink": "Copy link",
+    "or": "or",
+    "required": "Required",
+    "optional": "Optional",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System",
+    "english": "English",
+    "arabic": "العربية",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "dashboard": "Dashboard",
+    "settings": "Settings",
+    "home": "Home",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "status": "Status",
+    "role": "Role",
+    "email": "Email",
+    "name": "Name",
+    "pending": "Pending",
+    "ready": "Ready",
+    "notStarted": "Not started",
+    "viewAll": "View all",
+    "unknownUser": "Unknown user",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "Navigation": {
+    "features": "Features",
+    "howItWorks": "How it works",
+    "signIn": "Sign in",
+    "getStarted": "Get started",
+    "backHome": "Back to home"
+  },
+  "Landing": {
+    "badge": "Built for universities",
+    "titleLine1": "Clash-free schedules,",
+    "titleHighlight": "in minutes.",
+    "description": "Smart Scheduler turns your courses, doctors, rooms, and student groups into a valid weekly timetable and exam calendar — with every constraint explained.",
+    "primaryCta": "Start scheduling",
+    "secondaryCta": "Explore the engine",
+    "stats": {
+      "sessions": "1,000+ sessions supported",
+      "algorithms": "3 scheduling algorithms",
+      "languages": "Arabic & English, full RTL"
+    },
+    "featuresTitle": "Everything a scheduling office needs",
+    "featuresDescription": "A deterministic engine at the core, with the workspace, controls, and exports around it.",
+    "features": {
+      "graph": {
+        "title": "Conflict graph",
+        "description": "Every session is a node; shared doctors, groups, and students become edges that must not share a color."
+      },
+      "algorithms": {
+        "title": "Deterministic solvers",
+        "description": "Welsh–Powell, DSATUR, and backtracking with forward checking — reproducible with a seed."
+      },
+      "constraints": {
+        "title": "Hard and soft constraints",
+        "description": "Enforce availability and locked sessions, then optimize gaps, late slots, and walking distance."
+      },
+      "rooms": {
+        "title": "Room matching",
+        "description": "Assign halls and labs by capacity, room type, and availability after slots are chosen."
+      },
+      "exam": {
+        "title": "Exam mode",
+        "description": "Date-range exams with one exam per student per slot, daily limits, and invigilation."
+      },
+      "rtl": {
+        "title": "Arabic-first RTL",
+        "description": "A fully translated interface with logical layout, Cairo typography, and English fallback."
+      }
+    },
+    "howTitle": "From data to a publishable schedule",
+    "howDescription": "The engine is the source of truth. AI can explain and assist, but never invents a placement.",
+    "steps": {
+      "import": {
+        "title": "Import your data",
+        "description": "Add buildings, rooms, doctors, groups, courses, and sessions — manually or from a spreadsheet."
+      },
+      "generate": {
+        "title": "Generate and inspect",
+        "description": "Pick an algorithm, run in a worker, and watch conflicts resolve without freezing the interface."
+      },
+      "publish": {
+        "title": "Edit, publish, export",
+        "description": "Drag to adjust with instant validation, lock what works, then share PDF, Excel, CSV, or iCal."
+      }
+    },
+    "preview": {
+      "title": "Your week, resolved",
+      "description": "A weekly grid colored by course type, with room assignments and conflict explanations.",
+      "day": "Day",
+      "period": "Period",
+      "empty": "No sessions placed yet"
+    },
+    "footer": "Built with Next.js, Supabase, and a deterministic scheduling engine."
+  },
+  "Auth": {
+    "layout": {
+      "tagline": "Clash-free timetables and exams for your university.",
+      "point1": "Deterministic, explainable schedules",
+      "point2": "Role-based collaboration",
+      "point3": "Arabic and English, RTL-ready"
+    },
+    "login": {
+      "title": "Welcome back",
+      "description": "Sign in to manage your organization's schedules.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@university.edu",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "Your password",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "noAccount": "Don't have an account?",
+      "signUp": "Create one",
+      "forgotPassword": "Forgot password?",
+      "google": "Continue with Google"
+    },
+    "signup": {
+      "title": "Create your account",
+      "description": "Start building your university's schedule in minutes.",
+      "fullNameLabel": "Full name",
+      "fullNamePlaceholder": "Dr. Layla Hassan",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@university.edu",
+      "passwordLabel": "Password",
+      "passwordPlaceholder": "At least 8 characters",
+      "passwordHint": "Use 8 or more characters.",
+      "submit": "Create account",
+      "submitting": "Creating account…",
+      "hasAccount": "Already have an account?",
+      "signIn": "Sign in",
+      "checkEmailTitle": "Check your email",
+      "checkEmailDescription": "We sent a confirmation link to {email}. Open it to finish creating your account.",
+      "backToLogin": "Back to sign in",
+      "google": "Sign up with Google"
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "description": "Enter your email and we will send you a secure reset link.",
+      "emailLabel": "Email",
+      "emailPlaceholder": "you@university.edu",
+      "submit": "Send reset link",
+      "submitting": "Sending…",
+      "backToLogin": "Back to sign in",
+      "sentTitle": "Check your email",
+      "sentDescription": "If an account exists for {email}, a password reset link is on its way.",
+      "resend": "Send another link"
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "description": "Your new password must be at least 8 characters long.",
+      "passwordLabel": "New password",
+      "confirmLabel": "Confirm new password",
+      "passwordPlaceholder": "At least 8 characters",
+      "confirmPlaceholder": "Repeat your new password",
+      "submit": "Update password",
+      "submitting": "Updating…",
+      "successTitle": "Password updated",
+      "successDescription": "You can now use your new password to sign in.",
+      "continue": "Continue to dashboard",
+      "invalidTitle": "This reset link is no longer valid",
+      "invalidDescription": "Request a new reset link to choose a new password.",
+      "requestNew": "Request a new link"
+    },
+    "onboarding": {
+      "title": "Create your organization",
+      "description": "This workspace holds your buildings, doctors, courses, and schedules. You can invite your team next.",
+      "signedInAs": "Signed in as {email}",
+      "nameLabel": "Organization name",
+      "namePlaceholder": "King Fahd University",
+      "nameArLabel": "Organization name (Arabic)",
+      "nameArPlaceholder": "جامعة الملك فهد",
+      "slugLabel": "Workspace slug",
+      "slugPlaceholder": "kfu",
+      "slugHint": "Lowercase letters, numbers, and hyphens. Used to identify your workspace.",
+      "localeLabel": "Default language",
+      "submit": "Create organization",
+      "submitting": "Creating workspace…",
+      "steps": "Organization details",
+      "signOut": "Sign out"
+    },
+    "invite": {
+      "title": "Join {organization}",
+      "description": "You have been invited to collaborate as {role}.",
+      "unknownOrganization": "a workspace",
+      "accept": "Accept invitation",
+      "accepting": "Joining…",
+      "signInToAccept": "Sign in to accept",
+      "createAccount": "Create an account",
+      "invalidTitle": "This invitation is not available",
+      "invalidDescription": "The link may have expired, been revoked, or already been used.",
+      "backToLogin": "Back to sign in",
+      "alreadyMember": "You are already a member of this organization.",
+      "goToDashboard": "Go to dashboard",
+      "roleLabel": "Role",
+      "emailLabel": "Invited email",
+      "expiresLabel": "Expires"
+    },
+    "errors": {
+      "invalidCredentials": "The email or password is incorrect.",
+      "invalidInput": "Please check the form and try again.",
+      "emailNotConfirmed": "Confirm your email address before signing in.",
+      "emailExists": "An account with this email already exists.",
+      "weakPassword": "That password is too weak. Use at least 8 characters.",
+      "rateLimited": "Too many attempts. Please wait a moment and try again.",
+      "generic": "Something went wrong. Please try again.",
+      "notConfigured": "Supabase is not configured yet. Add your project credentials to .env.local.",
+      "invalidInvite": "This invitation link is invalid.",
+      "inviteExpired": "This invitation has expired.",
+      "inviteRevoked": "This invitation has been revoked.",
+      "alreadyMember": "You are already a member of this organization.",
+      "unauthorized": "You do not have permission to do that.",
+      "lastAdmin": "An organization must keep at least one administrator.",
+      "cannotRemoveSelf": "You cannot remove yourself from the organization.",
+      "notFound": "We could not find what you were looking for.",
+      "inviteExists": "A pending invitation already exists for this email.",
+      "googleFailed": "Google sign-in could not be started. Please try again.",
+      "passwordUpdateFailed": "We could not update your password. Request a new reset link.",
+      "sessionExpired": "Your session has expired. Please sign in again.",
+      "slugTaken": "That workspace slug is already taken.",
+      "emailInvalid": "Enter a valid email address.",
+      "organizationExists": "An organization with this slug already exists.",
+      "invalidLink": "This link is invalid or has expired.",
+      "notAuthenticated": "You need to sign in to continue.",
+      "inviteEmailMismatch": "This invitation was sent to a different email address.",
+      "inviteUsed": "This invitation has already been used.",
+      "missingFields": "Please fill in all required fields.",
+      "duplicate": "That value is already in use."
+    },
+    "success": {
+      "resetSent": "If the account exists, a reset email has been sent.",
+      "passwordUpdated": "Your password has been updated.",
+      "inviteAccepted": "You have joined the organization."
+    }
+  },
+  "Validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid email address.",
+    "passwordMin": "Password must be at least 8 characters.",
+    "passwordMax": "Password must be at most 72 characters.",
+    "passwordMismatch": "Passwords do not match.",
+    "nameMin": "Name must be at least 2 characters.",
+    "nameMax": "Name must be at most 120 characters.",
+    "slug": "Use 3–50 lowercase letters, numbers, or hyphens.",
+    "role": "Choose a valid role.",
+    "orgNameMin": "Organization name must be at least 2 characters.",
+    "orgNameMax": "Organization name must be at most 160 characters.",
+    "selectRole": "Select a role.",
+    "generic": "Please check this field."
+  },
+  "Roles": {
+    "admin": "Administrator",
+    "scheduler": "Scheduler",
+    "viewer": "Viewer"
+  },
+  "RoleDescriptions": {
+    "admin": "Full access, including members and organization settings.",
+    "scheduler": "Create and edit data, schedules, and invitations.",
+    "viewer": "Read-only access to schedules and reports."
+  },
+  "Dashboard": {
+    "welcome": "Welcome back, {name}",
+    "welcomeNoName": "Welcome to your workspace",
+    "subtitle": "Here is the current state of {organization}.",
+    "roleLabel": "Your role",
+    "organizationLabel": "Organization",
+    "setupTitle": "Get your workspace ready",
+    "setupDescription": "A healthy schedule starts with complete data and a clear team.",
+    "setupProgress": "{completed} of {total} complete",
+    "stepStatus": {
+      "complete": "Complete",
+      "incomplete": "To do"
+    },
+    "steps": {
+      "organization": {
+        "title": "Organization created",
+        "description": "Your workspace is ready with default time and exam settings."
+      },
+      "team": {
+        "title": "Invite your team",
+        "description": "Add schedulers and viewers so the right people can collaborate."
+      },
+      "data": {
+        "title": "Add academic data",
+        "description": "Buildings, rooms, doctors, groups, courses, and sessions."
+      },
+      "schedule": {
+        "title": "Generate a timetable",
+        "description": "Run a deterministic solver and review the result."
+      },
+      "publish": {
+        "title": "Publish and share",
+        "description": "Lock the schedule, publish a version, and export it."
+      }
+    },
+    "stepActions": {
+      "organization": "View organization",
+      "team": "Invite members",
+      "data": "Pending",
+      "schedule": "Pending",
+      "publish": "Pending"
+    },
+    "stats": {
+      "title": "Data overview",
+      "description": "Live counts from your organization.",
+      "doctors": "Doctors",
+      "rooms": "Rooms",
+      "buildings": "Buildings",
+      "groups": "Student groups",
+      "courses": "Courses",
+      "sessions": "Sessions",
+      "schedules": "Schedules",
+      "members": "Members"
+    },
+    "latestSchedules": {
+      "title": "Latest schedules",
+      "description": "Draft, published, and archived versions.",
+      "emptyTitle": "No schedules yet",
+      "emptyDescription": "Once you generate a timetable, the latest versions will appear here.",
+      "version": "Version {version}",
+      "published": "Published",
+      "draft": "Draft",
+      "archived": "Archived",
+      "modes": {
+        "timetable": "Timetable",
+        "exam": "Exam schedule"
+      },
+      "created": "Created {date}"
+    },
+    "quickActions": {
+      "title": "Quick actions",
+      "description": "What you can do in this workspace right now.",
+      "invite": "Invite your team",
+      "inviteDescription": "Add an administrator, scheduler, or viewer.",
+      "settings": "Organization settings",
+      "settingsDescription": "Update your profile, workspace, and preferences."
+    },
+    "conflictHealth": {
+      "title": "Conflict health",
+      "description": "Hard conflicts found in the latest schedule.",
+      "emptyTitle": "Nothing to check yet",
+      "emptyDescription": "Conflict health appears after your first schedule is generated."
+    },
+    "unconfigured": {
+      "title": "Connect Supabase to see live data",
+      "description": "This deployment is running without Supabase credentials. Add them to .env.local and restart."
+    },
+    "loadError": "We could not load your dashboard data.",
+    "errorTitle": "Dashboard unavailable",
+    "greeting": "Dashboard"
+  },
+  "Settings": {
+    "title": "Settings",
+    "description": "Manage your account, workspace, team, and preferences.",
+    "tabs": {
+      "profile": "Profile",
+      "organization": "Organization",
+      "members": "Members",
+      "language": "Language",
+      "appearance": "Appearance"
+    },
+    "profile": {
+      "title": "Your profile",
+      "description": "How your name appears to teammates.",
+      "fullName": "Full name",
+      "fullNamePlaceholder": "Your full name",
+      "email": "Email",
+      "emailHint": "Contact support to change your sign-in email.",
+      "role": "Role in this organization",
+      "save": "Save profile",
+      "saved": "Profile updated."
+    },
+    "organization": {
+      "title": "Organization",
+      "description": "Workspace identity and default language.",
+      "name": "Organization name",
+      "namePlaceholder": "University name",
+      "nameAr": "Organization name (Arabic)",
+      "nameArPlaceholder": "اسم الجامعة",
+      "slug": "Workspace slug",
+      "slugHint": "Lowercase letters, numbers, and hyphens.",
+      "locale": "Default language",
+      "save": "Save organization",
+      "saved": "Organization updated.",
+      "adminOnly": "Only administrators can edit organization details."
+    },
+    "members": {
+      "title": "Members",
+      "description": "Invite teammates and control what they can do.",
+      "inviteTitle": "Invite a member",
+      "inviteDescription": "We create a secure invitation link you can share directly.",
+      "email": "Email address",
+      "emailPlaceholder": "colleague@university.edu",
+      "role": "Role",
+      "invite": "Create invitation",
+      "inviting": "Creating invitation…",
+      "inviteCreated": "Invitation created. Copy the link below and share it.",
+      "tableTitle": "Team",
+      "tableDescription": "Everyone with access to this workspace.",
+      "member": "Member",
+      "joined": "Joined",
+      "actions": "Actions",
+      "you": "You",
+      "changeRole": "Change role",
+      "remove": "Remove from organization",
+      "removeTitle": "Remove {name}?",
+      "removeDescription": "They will lose access to this workspace immediately. Their account stays intact.",
+      "removeConfirm": "Remove member",
+      "cancel": "Cancel",
+      "removing": "Removing…",
+      "emptyTitle": "It's just you so far",
+      "emptyDescription": "Invite a scheduler or viewer to collaborate.",
+      "pendingTitle": "Pending invitations",
+      "pendingDescription": "Share these links with your teammates.",
+      "pendingEmpty": "No pending invitations.",
+      "expires": "Expires {date}",
+      "copyLink": "Copy invite link",
+      "revoke": "Revoke",
+      "revokeTitle": "Revoke this invitation?",
+      "revokeDescription": "The link will stop working immediately. You can always create a new one.",
+      "revokeConfirm": "Revoke invitation",
+      "revoking": "Revoking…",
+      "linkCopied": "Invitation link copied.",
+      "adminOnly": "Only administrators can manage members.",
+      "roleUpdated": "Role updated.",
+      "memberRemoved": "Member removed.",
+      "inviteRevoked": "Invitation revoked.",
+      "inviteNotConfigured": "Add NEXT_PUBLIC_SITE_URL to generate shareable invitation links.",
+      "linkLabel": "Invitation link",
+      "inviteRoleAdminHint": "Administrators can invite any role.",
+      "inviteRoleSchedulerHint": "Schedulers can invite schedulers and viewers.",
+      "onlyAdminsRevoke": "Only administrators can revoke invitations."
+    },
+    "language": {
+      "title": "Language",
+      "description": "Choose the interface language. Arabic switches the whole app to RTL.",
+      "english": "English",
+      "englishDescription": "Left-to-right interface with Inter typography.",
+      "arabic": "العربية",
+      "arabicDescription": "واجهة من اليمين إلى اليسار بخط القاهرة.",
+      "saved": "Language preference saved."
+    },
+    "appearance": {
+      "title": "Appearance",
+      "description": "Choose how Smart Scheduler looks on this device.",
+      "light": "Light",
+      "lightDescription": "Bright surfaces for daylight work.",
+      "dark": "Dark",
+      "darkDescription": "Lower contrast for evening use.",
+      "system": "System",
+      "systemDescription": "Follow your operating system setting.",
+      "saved": "Appearance preference saved."
+    },
+    "unconfigured": "Supabase is not configured, so profile data is unavailable.",
+    "loadError": "We could not load this workspace's members.",
+    "notFoundTitle": "Organization not found",
+    "notFoundDescription": "Your account is not linked to an organization. Create one to continue."
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "description": "An unexpected error interrupted this page. Your data is safe.",
+    "retry": "Try again",
+    "home": "Back to home",
+    "notFoundTitle": "Page not found",
+    "notFoundDescription": "The page you are looking for does not exist or has moved.",
+    "supabaseTitle": "Connect your Supabase project",
+    "supabaseDescription": "Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local, run the migrations, then restart the app.",
+    "supabaseDocs": "See README.md for setup steps.",
+    "loadFailed": "We could not load this page.",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "Your role does not allow this action."
+  },
+  "Theme": {
+    "toggle": "Toggle theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "LocaleSwitcher": {
+    "label": "Change language",
+    "en": "English",
+    "ar": "العربية"
+  },
+  "UserMenu": {
+    "label": "Account menu",
+    "profile": "Profile settings",
+    "signOut": "Sign out"
+  },
+  "AppShell": {
+    "workspace": "Workspace",
+    "navigation": "Main navigation",
+    "skipToContent": "Skip to content",
+    "phaseNotice": "Data management and scheduling arrive in the next build phase.",
+    "comingSoon": "Coming soon",
+    "switchWorkspace": "Switch workspace",
+    "currentWorkspace": "Current workspace",
+    "workspaceMenu": "Workspace menu",
+    "signedInAs": "Signed in as {email}"
+  },
+  "InviteBanner": {
+    "title": "Supabase is not connected",
+    "description": "Authentication and data need project credentials.",
+    "action": "Read setup"
+  },
+  "Health": {
+    "ok": "Operational",
+    "degraded": "Degraded",
+    "down": "Unavailable"
+  },
+  "Language": {
+    "en": "English",
+    "ar": "Arabic"
+  },
+  "Days": {
+    "sun": "Sunday",
+    "mon": "Monday",
+    "tue": "Tuesday",
+    "wed": "Wednesday",
+    "thu": "Thursday",
+    "fri": "Friday",
+    "sat": "Saturday"
+  },
+  "DaysShort": {
+    "sun": "Sun",
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat"
+  }
+}
