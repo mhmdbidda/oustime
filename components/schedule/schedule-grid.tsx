@@ -5,6 +5,7 @@ import {
   type ScheduleViewKind,
 } from '@/lib/schedule/views';
 import { cn } from '@/lib/utils';
+import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
 import type { SessionKind } from '@/lib/scheduler/types';
 
 const kindStyles: Record<SessionKind, { card: string; dot: string }> = {
@@ -32,10 +33,19 @@ interface EntryCardProps {
   showDoctor: boolean;
   showRoom: boolean;
   showGroups: boolean;
+  explainScheduleId?: string;
 }
 
-function EntryCard({ entry, kindLabel, showDoctor, showRoom, showGroups }: EntryCardProps) {
+function EntryCard({
+  entry,
+  kindLabel,
+  showDoctor,
+  showRoom,
+  showGroups,
+  explainScheduleId,
+}: EntryCardProps) {
   const style = kindStyles[entry.kind];
+  const sessionLabel = [entry.courseCode, entry.courseName].filter(Boolean).join(' · ');
   return (
     <div
       className={cn(
@@ -43,11 +53,20 @@ function EntryCard({ entry, kindLabel, showDoctor, showRoom, showGroups }: Entry
         style.card,
       )}
     >
-      <p className="flex items-center gap-1.5 text-xs font-semibold">
-        <span className={cn('size-2 shrink-0 rounded-full', style.dot)} aria-hidden />
-        <span dir="ltr">{entry.courseCode}</span>
-        <span className="sr-only">({kindLabel})</span>
-      </p>
+      <div className="flex items-start justify-between gap-1">
+        <p className="flex items-center gap-1.5 text-xs font-semibold">
+          <span className={cn('size-2 shrink-0 rounded-full', style.dot)} aria-hidden />
+          <span dir="ltr">{entry.courseCode}</span>
+          <span className="sr-only">({kindLabel})</span>
+        </p>
+        {explainScheduleId ? (
+          <ScheduleExplainButton
+            scheduleId={explainScheduleId}
+            sessionId={entry.sessionId}
+            sessionLabel={sessionLabel || entry.sessionId}
+          />
+        ) : null}
+      </div>
       {entry.courseName ? (
         <p className="mt-0.5 truncate text-xs font-medium text-foreground" title={entry.courseName}>
           {entry.courseName}
@@ -59,7 +78,11 @@ function EntryCard({ entry, kindLabel, showDoctor, showRoom, showGroups }: Entry
         </p>
       ) : null}
       {showRoom && entry.roomLabel ? (
-        <p className="truncate text-[11px] text-muted-foreground" title={entry.roomLabel} dir="auto">
+        <p
+          className="truncate text-[11px] text-muted-foreground"
+          title={entry.roomLabel}
+          dir="auto"
+        >
           {entry.roomLabel}
         </p>
       ) : null}
@@ -83,6 +106,7 @@ interface ScheduleGridProps {
   periodLabels: string[];
   view: ScheduleViewKind;
   kindLabels: Record<SessionKind, string>;
+  explainScheduleId?: string;
 }
 
 export function ScheduleGrid({
@@ -93,6 +117,7 @@ export function ScheduleGrid({
   periodLabels,
   view,
   kindLabels,
+  explainScheduleId,
 }: ScheduleGridProps) {
   const mergeDurations = view === 'group' || view === 'doctor' || view === 'room';
   const grid = buildGrid(entries, days, periodsPerDay, mergeDurations);
@@ -105,7 +130,10 @@ export function ScheduleGrid({
       <table className="w-full min-w-[680px] border-collapse text-sm print:min-w-0">
         <thead>
           <tr className="bg-muted/40">
-            <th scope="col" className="w-28 border-b border-e px-3 py-2 text-start font-medium text-muted-foreground">
+            <th
+              scope="col"
+              className="w-28 border-b border-e px-3 py-2 text-start font-medium text-muted-foreground"
+            >
               <span className="sr-only">—</span>
             </th>
             {days.map((day) => (
@@ -152,6 +180,7 @@ export function ScheduleGrid({
                           showDoctor={showDoctor}
                           showRoom={showRoom}
                           showGroups={showGroups}
+                          explainScheduleId={explainScheduleId}
                         />
                       ))}
                     </div>
@@ -172,9 +201,17 @@ interface ExamCalendarProps {
   dayLabels: Record<number, string>;
   periodLabels: string[];
   kindLabels: Record<SessionKind, string>;
+  explainScheduleId?: string;
 }
 
-export function ExamCalendar({ entries, days, dayLabels, periodLabels, kindLabels }: ExamCalendarProps) {
+export function ExamCalendar({
+  entries,
+  days,
+  dayLabels,
+  periodLabels,
+  kindLabels,
+  explainScheduleId,
+}: ExamCalendarProps) {
   const sorted = sortEntriesForCalendar(entries);
   const byDay = new Map<number, ScheduleViewEntry[]>();
   for (const day of days) byDay.set(day, []);
@@ -189,7 +226,10 @@ export function ExamCalendar({ entries, days, dayLabels, periodLabels, kindLabel
       {days.map((day) => {
         const dayEntries = byDay.get(day) ?? [];
         return (
-          <section key={day} className="rounded-xl border bg-background p-4 print:break-inside-avoid">
+          <section
+            key={day}
+            className="rounded-xl border bg-background p-4 print:break-inside-avoid"
+          >
             <h3 className="text-sm font-semibold" dir="auto">
               {dayLabels[day] ?? String(day)}
             </h3>
@@ -198,7 +238,10 @@ export function ExamCalendar({ entries, days, dayLabels, periodLabels, kindLabel
             ) : (
               <ul className="mt-3 divide-y">
                 {dayEntries.map((entry) => (
-                  <li key={entry.sessionId} className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between">
+                  <li
+                    key={entry.sessionId}
+                    className="flex flex-col gap-2 py-2.5 first:pt-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between"
+                  >
                     <div className="min-w-0 space-y-1">
                       <p className="text-sm font-medium tabular-nums" dir="ltr">
                         {periodLabels[entry.period] ?? String(entry.period + 1)}
@@ -214,6 +257,7 @@ export function ExamCalendar({ entries, days, dayLabels, periodLabels, kindLabel
                         showDoctor
                         showRoom
                         showGroups
+                        explainScheduleId={explainScheduleId}
                       />
                     </div>
                   </li>

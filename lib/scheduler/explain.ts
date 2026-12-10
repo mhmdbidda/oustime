@@ -1,4 +1,10 @@
-import { hardBlocksForStart, occupiedPeriods, type SolverContext } from './context';
+import {
+  buildContext,
+  hardBlocksForStart,
+  occupiedPeriods,
+  resolveSoftWeights,
+  type SolverContext,
+} from './context';
 import { intervalsOverlap } from './graph';
 import { roomBlockedByUnavailability, roomShapeRejections } from './rooms';
 import type {
@@ -7,9 +13,12 @@ import type {
   ConflictNeighborExplanation,
   ConstraintHit,
   PlacementExplanation,
+  PlacementInput,
   RoomExplanation,
   SchedulerConstraint,
+  SchedulerInput,
   SlotAlternativeExplanation,
+  SlotDescriptor,
   SoftWeights,
 } from './types';
 
@@ -19,6 +28,89 @@ export interface SessionExplanationData {
   constraintHits: ConstraintHit[];
   alternatives: SlotAlternativeExplanation[];
   room?: RoomExplanation;
+}
+
+/**
+ * Explanation for one session against a fixed set of placements (the
+ * Phase 6 "Explain Why" payload). `chosenSlot` is null when the session
+ * has no placement; every slot then appears in `blockedSlots`.
+ */
+export interface ExplainedSession extends SessionExplanationData {
+  sessionId: string;
+  scheduled: boolean;
+  chosenSlot: SlotDescriptor | null;
+}
+
+export interface ExplainSessionOptions {
+  softWeights?: Partial<SoftWeights>;
+}
+
+/**
+ * Recompute the engine explanation for one session on demand.
+ *
+ * Explanations are not persisted with a schedule (they are large), so
+ * callers pass the current placements — stored entries for a saved
+ * schedule, or the editor's live entries — plus the same scheduler
+ * input the placements were produced from, and this rebuilds the
+ * solver context and evaluates the session against those placements.
+ * Returns null when the session is not part of the input. Placements
+ * referencing unknown sessions/slots are ignored.
+ */
+export function explainSessionPlacement(
+  input: SchedulerInput,
+  placements: readonly PlacementInput[],
+  sessionId: string,
+  options: ExplainSessionOptions = {},
+): ExplainedSession | null {
+  const ctx = buildContext(input);
+  const index = ctx.sessionIndexById.get(sessionId);
+  if (index === undefined) return null;
+
+  const assignment: (number | null)[] = new Array<number | null>(ctx.sessions.length).fill(null);
+  const roomBySession = new Map<number, string | null>();
+  for (const placement of placements) {
+    const placementIndex = ctx.sessionIndexById.get(placement.sessionId);
+    if (placementIndex === undefined) continue;
+    const start = ctx.slotIndexByKey.get(`${placement.day}:${placement.period}`);
+    if (start === undefined) continue;
+    assignment[placementIndex] = start;
+    roomBySession.set(placementIndex, placement.roomId ?? null);
+  }
+
+  const softWeights = resolveSoftWeights(options.softWeights, input.periodsPerDay);
+  const builder = new ExplanationBuilder(
+    ctx,
+    assignment,
+    ctx.roomsProvided ? roomBySession : null,
+    softWeights,
+  );
+
+  const chosenStart = assignment[index] ?? null;
+  if (chosenStart !== null) {
+    const data = builder.buildPlacement(index, chosenStart);
+    return {
+      sessionId,
+      scheduled: true,
+      chosenSlot: data.chosenSlot,
+      blockedSlots: data.blockedSlots,
+      conflictingNeighbors: data.conflictingNeighbors,
+      constraintHits: data.constraintHits,
+      alternatives: data.alternatives,
+      ...(data.room ? { room: data.room } : {}),
+    };
+  }
+
+  const data = builder.build(index, null, null);
+  return {
+    sessionId,
+    scheduled: false,
+    chosenSlot: null,
+    blockedSlots: data.blockedSlots,
+    conflictingNeighbors: data.conflictingNeighbors,
+    constraintHits: data.constraintHits,
+    alternatives: data.alternatives,
+    ...(data.room ? { room: data.room } : {}),
+  };
 }
 
 interface DayEntry {

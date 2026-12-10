@@ -14,11 +14,7 @@ import {
   type ScheduleEditorEntry,
 } from '@/lib/schedule/editor';
 import { examDateIso } from '@/lib/schedule/views';
-import {
-  validateSchedule,
-  type SchedulerInput,
-  type SessionKind,
-} from '@/lib/scheduler';
+import { validateSchedule, type SchedulerInput, type SessionKind } from '@/lib/scheduler';
 import type { Database, Schedule } from '@/types/database';
 import type { Locale } from '@/i18n/routing';
 
@@ -30,7 +26,9 @@ export interface EditorSessionInfo {
   courseName: string;
   kind: SessionKind;
   durationPeriods: number;
+  doctorId: string | null;
   doctorName: string;
+  groupIds: string[];
   groupsLabel: string;
   expectedStudents: number | null;
 }
@@ -51,6 +49,9 @@ export interface ScheduleEditorData {
   unscheduled: Array<{ sessionId: string; label: string; reasons: string[] }>;
   sessions: EditorSessionInfo[];
   rooms: EditorRoomInfo[];
+  /** id -> localized label maps for the Explain Why panel. */
+  doctorLabels: Record<string, string>;
+  groupLabels: Record<string, string>;
   input: SchedulerInput;
   validation: EditorValidationSummary;
   run: StoredRunSummary;
@@ -62,9 +63,7 @@ export interface ScheduleEditorData {
 }
 
 export type ScheduleEditorResult =
-  | { status: 'ok'; data: ScheduleEditorData }
-  | { status: 'not_found' }
-  | { status: 'error' };
+  { status: 'ok'; data: ScheduleEditorData } | { status: 'not_found' } | { status: 'error' };
 
 export interface EditorLabels {
   weekdayName: (day: number) => string;
@@ -115,9 +114,7 @@ export async function getScheduleVersions(
   organizationId: string,
   scheduleId: string,
 ): Promise<
-  | { status: 'ok'; data: ScheduleVersionSummary }
-  | { status: 'not_found' }
-  | { status: 'error' }
+  { status: 'ok'; data: ScheduleVersionSummary } | { status: 'not_found' } | { status: 'error' }
 > {
   const supabase = await createClient();
   const { data: schedule, error } = await supabase
@@ -215,7 +212,12 @@ export async function getScheduleEditorData(
       .limit(100),
   ]);
 
-  if (source.status === 'error' || entryResult.status === 'error' || runResult.error || versionsResult.error) {
+  if (
+    source.status === 'error' ||
+    entryResult.status === 'error' ||
+    runResult.error ||
+    versionsResult.error
+  ) {
     return { status: 'error' };
   }
 
@@ -224,7 +226,8 @@ export async function getScheduleEditorData(
   const input = applyEntryLocks(mapped.input, entries);
   const validation = summarizeValidation(validateSchedule(input, placementsFromEntries(entries)));
   const run = parseRunStats(
-    (runResult.data?.stats ?? null) as Database['public']['Tables']['scheduler_runs']['Row']['stats'] | null,
+    (runResult.data?.stats ?? null) as
+      Database['public']['Tables']['scheduler_runs']['Row']['stats'] | null,
   );
 
   const sessionRows = new Map<string, SessionRow>(
@@ -254,12 +257,12 @@ export async function getScheduleEditorData(
       {
         id: session.id,
         courseCode: course?.code ?? '',
-        courseName: course
-          ? localizedName(locale, course.name, course.name_ar)
-          : row.course_id,
+        courseName: course ? localizedName(locale, course.name, course.name_ar) : row.course_id,
         kind: row.kind,
         durationPeriods: row.duration_periods,
+        doctorId: row.doctor_id,
         doctorName: doctor ? localizedName(locale, doctor.full_name, doctor.full_name_ar) : '',
+        groupIds: [...session.groupIds],
         groupsLabel: groupLabel,
         expectedStudents: session.expectedStudents ?? null,
       },
@@ -316,6 +319,17 @@ export async function getScheduleEditorData(
     labels.periodLabel(period),
   );
 
+  const doctorLabels: Record<string, string> = {};
+  for (const doctor of source.source.doctors) {
+    doctorLabels[doctor.id] =
+      localizedName(locale, doctor.full_name, doctor.full_name_ar) || doctor.id;
+  }
+  const groupLabels: Record<string, string> = {};
+  for (const group of source.source.groups) {
+    const name = localizedName(locale, group.name, group.name_ar);
+    groupLabels[group.id] = [group.code, name].filter(Boolean).join(' · ') || group.id;
+  }
+
   return {
     status: 'ok',
     data: {
@@ -324,6 +338,8 @@ export async function getScheduleEditorData(
       unscheduled,
       sessions,
       rooms,
+      doctorLabels,
+      groupLabels,
       input,
       validation,
       run,

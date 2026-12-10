@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
+  BarChart3,
   Building2,
   CalendarCog,
   CalendarDays,
@@ -69,6 +70,7 @@ const navItems = [
   { href: '/generate', key: 'generate', icon: CalendarCog },
   { href: '/constraints', key: 'constraints', icon: SlidersHorizontal },
   { href: '/schedules', key: 'schedules', icon: CalendarDays },
+  { href: '/benchmark', key: 'benchmark', icon: BarChart3 },
   { href: '/settings', key: 'settings', icon: Settings2 },
 ] as const;
 
@@ -107,9 +109,7 @@ function WorkspaceSwitcher({
   );
 
   if (organizations.length <= 1) {
-    return (
-      <div className="flex items-center rounded-lg border bg-muted/30 p-2.5">{content}</div>
-    );
+    return <div className="flex items-center rounded-lg border bg-muted/30 p-2.5">{content}</div>;
   }
 
   function handleSwitch(organizationId: string) {
@@ -290,27 +290,24 @@ function SidebarBody({
   );
 }
 
-export function AppShell({
-  organizations,
-  activeOrganizationId,
-  user,
-  children,
-}: AppShellProps) {
+export function AppShell({ organizations, activeOrganizationId, user, children }: AppShellProps) {
   const t = useTranslations('AppShell');
   const common = useTranslations('Common');
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const title = pathname.startsWith('/settings')
     ? common('settings')
-    : pathname.startsWith('/generate')
-      ? common('generate')
-      : pathname.startsWith('/constraints')
-        ? common('constraints')
-        : pathname.startsWith('/schedules')
-          ? common('schedules')
-          : pathname.startsWith('/data')
-            ? common('data')
-            : common('dashboard');
+    : pathname.startsWith('/benchmark')
+      ? common('benchmark')
+      : pathname.startsWith('/generate')
+        ? common('generate')
+        : pathname.startsWith('/constraints')
+          ? common('constraints')
+          : pathname.startsWith('/schedules')
+            ? common('schedules')
+            : pathname.startsWith('/data')
+              ? common('data')
+              : common('dashboard');
 
   return (
     <div className="min-h-dvh bg-muted/20">
@@ -321,12 +318,9 @@ export function AppShell({
         {t('skipToContent')}
       </a>
 
-      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 border-e bg-background print:hidden lg:flex lg:flex-col">
+      <aside className="fixed inset-y-0 start-0 z-30 hidden w-64 border-e bg-background lg:flex lg:flex-col print:hidden">
         <div className="flex-1 overflow-y-auto p-4">
-          <SidebarBody
-            organizations={organizations}
-            activeOrganizationId={activeOrganizationId}
-          />
+          <SidebarBody organizations={organizations} activeOrganizationId={activeOrganizationId} />
         </div>
       </aside>
 

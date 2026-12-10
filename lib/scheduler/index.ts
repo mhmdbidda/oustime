@@ -21,3 +21,9 @@ export { optimizeAssignments, type OptimizeOptions, type OptimizeOutcome } from 
 export { assignRooms, repairUnroomedSessions } from './rooms';
 export { generateSyntheticInput, type SyntheticGenerationOptions } from './generate';
 export { solveSchedule, resolveAffected } from './engine';
+export {
+  explainSessionPlacement,
+  type ExplainedSession,
+  type ExplainSessionOptions,
+  type SessionExplanationData,
+} from './explain';

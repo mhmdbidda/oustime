@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { CalendarRange, ShieldAlert } from 'lucide-react';
+import { CalendarRange, Network, ShieldAlert } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ExportToolbar } from '@/components/schedule/export-toolbar';
+import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
 import { ExamCalendar, ScheduleGrid } from '@/components/schedule/schedule-grid';
 import { Link } from '@/i18n/navigation';
 import { requireSession } from '@/lib/auth/session';
@@ -61,6 +62,7 @@ export default async function ScheduleDetailPage({
   const query = await searchParams;
   setRequestLocale(locale);
   const t = await getTranslations('Schedules');
+  const tGraph = await getTranslations('ConflictGraph');
   const tExports = await getTranslations('Exports');
   const common = await getTranslations('Common');
   const daysT = await getTranslations('Days');
@@ -128,7 +130,7 @@ export default async function ScheduleDetailPage({
   const requestedView: ScheduleViewKind =
     query.view && isScheduleViewKind(query.view) && allowedViews.includes(query.view)
       ? query.view
-      : allowedViews[0] ?? 'group';
+      : (allowedViews[0] ?? 'group');
   const options = detail.focusOptions[requestedView];
   const focusId = resolveFocus(detail.entries, requestedView, options, query.focus);
   const focusOption = options.find((option) => option.id === focusId);
@@ -154,11 +156,7 @@ export default async function ScheduleDetailPage({
   }));
 
   const viewLabel = t(`views.${requestedView}`);
-  const fileBaseParts = [
-    schedule.name,
-    requestedView,
-    focusOption?.label ?? '',
-  ]
+  const fileBaseParts = [schedule.name, requestedView, focusOption?.label ?? '']
     .join(' ')
     .trim()
     .replace(/[^\p{L}\p{N}_-]+/gu, '-')
@@ -176,7 +174,9 @@ export default async function ScheduleDetailPage({
   };
 
   const runStats: Array<{ label: string; value: string }> = [
-    ...(detail.run.score !== null ? [{ label: t('runScore'), value: detail.run.score.toFixed(3) }] : []),
+    ...(detail.run.score !== null
+      ? [{ label: t('runScore'), value: detail.run.score.toFixed(3) }]
+      : []),
     ...(detail.run.resolvedAlgorithm
       ? [{ label: t('runAlgorithm'), value: detail.run.resolvedAlgorithm }]
       : []),
@@ -215,11 +215,25 @@ export default async function ScheduleDetailPage({
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <Badge variant={schedule.status === 'published' ? 'success' : schedule.status === 'draft' ? 'secondary' : 'outline'}>
+            <Badge
+              variant={
+                schedule.status === 'published'
+                  ? 'success'
+                  : schedule.status === 'draft'
+                    ? 'secondary'
+                    : 'outline'
+              }
+            >
               {t(`status.${schedule.status}`)}
             </Badge>
             <Button variant="outline" size="sm" asChild>
               <Link href={`/schedules/${schedule.id}/versions`}>{t('versions')}</Link>
+            </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/schedules/${schedule.id}/graph`}>
+                <Network className="me-1.5 size-4" />
+                {tGraph('title')}
+              </Link>
             </Button>
             {canEditData(context.role) ? (
               <Button size="sm" asChild>
@@ -233,13 +247,18 @@ export default async function ScheduleDetailPage({
       <form
         method="get"
         action={localePath(locale, `/schedules/${schedule.id}`)}
-        className="grid gap-3 rounded-xl border bg-background p-4 print:hidden sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+        className="grid gap-3 rounded-xl border bg-background p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end print:hidden"
       >
         <div className="space-y-1.5">
           <label htmlFor="schedule-view" className="text-sm font-medium">
             {t('viewForLabel')}
           </label>
-          <select id="schedule-view" name="view" className={selectClass} defaultValue={requestedView}>
+          <select
+            id="schedule-view"
+            name="view"
+            className={selectClass}
+            defaultValue={requestedView}
+          >
             {allowedViews.map((view) => (
               <option key={view} value={view}>
                 {t(`views.${view}`)}
@@ -251,7 +270,12 @@ export default async function ScheduleDetailPage({
           <label htmlFor="schedule-focus" className="text-sm font-medium">
             {t('focusLabel')}
           </label>
-          <select id="schedule-focus" name="focus" className={selectClass} defaultValue={focusId ?? ''}>
+          <select
+            id="schedule-focus"
+            name="focus"
+            className={selectClass}
+            defaultValue={focusId ?? ''}
+          >
             {options.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.label}
@@ -281,7 +305,9 @@ export default async function ScheduleDetailPage({
             {kindLabels[kind]}
           </Badge>
         ))}
-        <span className="ms-auto hidden text-xs text-muted-foreground lg:block">{t('printHint')}</span>
+        <span className="ms-auto hidden text-xs text-muted-foreground lg:block">
+          {t('printHint')}
+        </span>
       </div>
 
       {visibleEntries.length === 0 ? (
@@ -297,6 +323,7 @@ export default async function ScheduleDetailPage({
           dayLabels={detail.dayLabels}
           periodLabels={detail.periodLabels}
           kindLabels={kindLabels}
+          explainScheduleId={schedule.id}
         />
       ) : (
         <ScheduleGrid
@@ -307,6 +334,7 @@ export default async function ScheduleDetailPage({
           periodLabels={detail.periodLabels}
           view={requestedView}
           kindLabels={kindLabels}
+          explainScheduleId={schedule.id}
         />
       )}
 
@@ -339,7 +367,11 @@ export default async function ScheduleDetailPage({
                 {runStats.map((stat) => (
                   <div key={stat.label} className="rounded-lg border bg-muted/20 p-3">
                     <dt className="text-xs text-muted-foreground">{stat.label}</dt>
-                    <dd className="mt-1 truncate text-base font-semibold tabular-nums" title={stat.value} dir="auto">
+                    <dd
+                      className="mt-1 truncate text-base font-semibold tabular-nums"
+                      title={stat.value}
+                      dir="auto"
+                    >
                       {stat.value}
                     </dd>
                   </div>
@@ -367,9 +399,19 @@ export default async function ScheduleDetailPage({
             ) : (
               <ul className="max-h-72 divide-y overflow-auto">
                 {detail.unscheduled.map((entry) => (
-                  <li key={entry.sessionId} className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0">
-                    <span className="text-sm font-medium" dir="auto">
-                      {entry.label}
+                  <li
+                    key={entry.sessionId}
+                    className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0"
+                  >
+                    <span className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-medium" dir="auto">
+                        {entry.label}
+                      </span>
+                      <ScheduleExplainButton
+                        scheduleId={schedule.id}
+                        sessionId={entry.sessionId}
+                        sessionLabel={entry.label}
+                      />
                     </span>
                     <span className="flex flex-wrap gap-1">
                       {entry.reasons.map((reason) => {

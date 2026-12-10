@@ -16,6 +16,13 @@ export interface SyntheticGenerationOptions {
   roomCount?: number;
   courseCount?: number;
   seed?: number;
+  /**
+   * When `false`, the instance is slots-only: no rooms, buildings, or room
+   * unavailability are returned (pure graph coloring). Defaults to `true`.
+   * Combine with a smaller `groupCount`/`doctorCount` (and/or fewer
+   * periods per day) to get a denser conflict graph.
+   */
+  includeRooms?: boolean;
 }
 
 function clampCount(value: number, min: number, max: number): number {
@@ -42,8 +49,12 @@ export function generateSyntheticInput(
   const groupCount = options.groupCount ?? clampCount(sessionCount / 12, 5, 80);
   const doctorCount = options.doctorCount ?? clampCount(sessionCount / 12, 5, 80);
   const courseCount = options.courseCount ?? clampCount(sessionCount / 8, 8, 150);
-  const roomCount = options.roomCount ?? clampCount(sessionCount / 20, 8, 60);
-  const buildingCount = clampCount(roomCount / 8, 2, 6);
+  // Enough rooms (and enough lab rooms, with capacities that can hold the
+  // generated cohorts) that nearly every session can be scheduled in the
+  // normal with-rooms mode; room scarcity must not mask the slot algorithms.
+  const roomCount = Math.max(0, options.roomCount ?? clampCount(sessionCount / 12, 12, 90));
+  const buildingCount = clampCount(roomCount / 8, 2, 8);
+  const includeRooms = options.includeRooms ?? true;
 
   const buildings = Array.from({ length: buildingCount }, (_, i) => ({
     id: `building-${i + 1}`,
@@ -51,12 +62,17 @@ export function generateSyntheticInput(
     longitude: 31 + i * 0.003 + rng.next() * 0.001,
   }));
 
+  const labCount =
+    roomCount === 0 ? 0 : Math.min(roomCount, Math.max(1, Math.round(roomCount * 0.4)));
+  const labIndices = new Set<number>();
+  while (labIndices.size < labCount) labIndices.add(rng.int(roomCount));
+
   const rooms = Array.from({ length: roomCount }, (_, i) => {
-    const isLab = rng.next() < 0.35;
+    const isLab = labIndices.has(i);
     return {
       id: `room-${i + 1}`,
-      capacity: isLab ? 30 + rng.int(31) : 40 + rng.int(81),
-      type: (isLab ? 'lab' : rng.next() < 0.8 ? 'hall' : 'seminar') as 'hall' | 'lab' | 'seminar',
+      capacity: isLab ? 40 + rng.int(61) : 40 + rng.int(91),
+      type: (isLab ? 'lab' : rng.next() < 0.85 ? 'hall' : 'seminar') as 'hall' | 'lab' | 'seminar',
       buildingId: `building-${1 + rng.int(buildingCount)}`,
     };
   });
@@ -186,10 +202,10 @@ export function generateSyntheticInput(
     sessions,
     doctors,
     groups,
-    rooms,
-    buildings,
+    rooms: includeRooms ? rooms : [],
+    buildings: includeRooms ? buildings : [],
     doctorUnavailability,
-    roomUnavailability,
+    roomUnavailability: includeRooms ? roomUnavailability : [],
     constraints,
   };
 }

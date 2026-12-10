@@ -7,6 +7,7 @@ import {
   History,
   Lock,
   LockOpen,
+  Network,
   Radio,
   RefreshCw,
   RotateCcw,
@@ -46,6 +47,8 @@ import {
   type ScheduleHistory,
 } from '@/lib/schedule/history';
 import { validateSchedule } from '@/lib/scheduler';
+import { buildExplainPanelData, type ExplanationLabels } from '@/lib/schedule/explain';
+import { ExplainSessionButton } from '@/components/schedule/explain-panel';
 import type { SessionKind } from '@/lib/scheduler/types';
 import type { ScheduleEditorData } from '@/lib/supabase/queries/schedule-editor';
 import { createClient } from '@/lib/supabase/client';
@@ -87,6 +90,7 @@ function deleteFeedbackClass(feedback: Feedback | undefined): string {
 
 export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   const t = useTranslations('ScheduleEditor');
+  const tGraph = useTranslations('ConflictGraph');
   const kinds = useTranslations('Schedules.kinds');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -124,9 +128,48 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   // toggles and realtime updates change locks locally, so re-apply them here
   // before validating drops; otherwise an unlocked session would still carry
   // its old pinned slot and every move would be rejected by the engine.
-  const effectiveInput = useMemo(
-    () => applyEntryLocks(data.input, entries),
-    [data.input, entries],
+  const effectiveInput = useMemo(() => applyEntryLocks(data.input, entries), [data.input, entries]);
+
+  // Explain Why recomputes locally against the editor's live entries.
+  const explainLabels = useMemo<ExplanationLabels>(
+    () => ({
+      sessions: Object.fromEntries(
+        data.sessions.map((session) => [
+          session.id,
+          [session.courseCode, session.courseName].filter(Boolean).join(' · ') || session.id,
+        ]),
+      ),
+      rooms: Object.fromEntries(
+        data.rooms.map((room) => [
+          room.id,
+          [room.code, room.name].filter(Boolean).join(' · ') || room.id,
+        ]),
+      ),
+      doctors: data.doctorLabels ?? {},
+      groups: data.groupLabels ?? {},
+    }),
+    [data.doctorLabels, data.groupLabels, data.rooms, data.sessions],
+  );
+
+  const loadExplanation = useCallback(
+    (sessionId: string, sessionLabel: string) => async () => {
+      const panel = buildExplainPanelData(
+        effectiveInput,
+        placementsFromEntries(entries),
+        sessionId,
+        {
+          sessionLabel,
+          dayLabels: data.dayLabels,
+          periodLabels: data.periodLabels,
+          labels: explainLabels,
+          unscheduledReasons: data.unscheduled.find((entry) => entry.sessionId === sessionId)
+            ?.reasons,
+        },
+      );
+      if (!panel) throw new Error('session_not_found');
+      return panel;
+    },
+    [data.dayLabels, data.periodLabels, data.unscheduled, effectiveInput, entries, explainLabels],
   );
   const depth = historyDepth(history);
 
@@ -460,6 +503,12 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                 {t('versions')}
               </Link>
             </Button>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/schedules/${data.schedule.id}/graph`}>
+                <Network className="me-1.5 size-4" />
+                {tGraph('title')}
+              </Link>
+            </Button>
           </div>
         </div>
       </div>
@@ -477,7 +526,12 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
           {t('historyDepth', { undo: depth.undo, redo: depth.redo })}
         </span>
         <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden />
-        <Button variant="outline" size="sm" onClick={() => void refreshFromServer({ manual: true })} disabled={syncing}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => void refreshFromServer({ manual: true })}
+          disabled={syncing}
+        >
           <RefreshCw className={cn('me-1.5 size-4', syncing && 'animate-spin')} />
           {t('refresh')}
         </Button>
@@ -491,7 +545,9 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               ? t('hardViolations', { count: validation.hardCount })
               : t('noConflicts')}
           </Badge>
-          <Badge variant="secondary">{t('softScore', { score: validation.score.toFixed(2) })}</Badge>
+          <Badge variant="secondary">
+            {t('softScore', { score: validation.score.toFixed(2) })}
+          </Badge>
           {busy || syncing ? (
             <span className="text-xs text-muted-foreground">{t('saving')}</span>
           ) : (
@@ -598,32 +654,58 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                       {kinds(session.kind)}
                                     </span>
                                   </p>
-                                  <button
-                                    type="button"
-                                    className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-background/70 hover:text-foreground"
-                                    onClick={() => toggleLock(entry)}
-                                    disabled={busy}
-                                    aria-label={entry.locked ? t('unlock') : t('lock')}
-                                    title={entry.locked ? t('unlock') : t('lock')}
-                                  >
-                                    {entry.locked ? (
-                                      <Lock className="size-3.5" />
-                                    ) : (
-                                      <LockOpen className="size-3.5" />
-                                    )}
-                                  </button>
+                                  <span className="flex shrink-0 items-start gap-0.5">
+                                    <ExplainSessionButton
+                                      sessionId={entry.sessionId}
+                                      sessionLabel={
+                                        [session.courseCode, session.courseName]
+                                          .filter(Boolean)
+                                          .join(' · ') || session.id
+                                      }
+                                      load={loadExplanation(
+                                        entry.sessionId,
+                                        [session.courseCode, session.courseName]
+                                          .filter(Boolean)
+                                          .join(' · ') || session.id,
+                                      )}
+                                    />
+                                    <button
+                                      type="button"
+                                      className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-background/70 hover:text-foreground"
+                                      onClick={() => toggleLock(entry)}
+                                      disabled={busy}
+                                      aria-label={entry.locked ? t('unlock') : t('lock')}
+                                      title={entry.locked ? t('unlock') : t('lock')}
+                                    >
+                                      {entry.locked ? (
+                                        <Lock className="size-3.5" />
+                                      ) : (
+                                        <LockOpen className="size-3.5" />
+                                      )}
+                                    </button>
+                                  </span>
                                 </div>
-                                <p className="truncate text-xs font-medium" title={session.courseName} dir="auto">
+                                <p
+                                  className="truncate text-xs font-medium"
+                                  title={session.courseName}
+                                  dir="auto"
+                                >
                                   {session.courseName}
                                 </p>
-                                <p className="truncate text-[11px] text-muted-foreground" dir="auto">
+                                <p
+                                  className="truncate text-[11px] text-muted-foreground"
+                                  dir="auto"
+                                >
                                   {room ? `${room.code} · ${room.name}` : t('noRoom')}
                                   {session.durationPeriods > 1
                                     ? ` · ×${session.durationPeriods}`
                                     : ''}
                                 </p>
                                 {session.groupsLabel ? (
-                                  <p className="truncate text-[11px] text-muted-foreground" title={session.groupsLabel}>
+                                  <p
+                                    className="truncate text-[11px] text-muted-foreground"
+                                    title={session.groupsLabel}
+                                  >
                                     {session.groupsLabel}
                                   </p>
                                 ) : null}
@@ -727,9 +809,23 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                       kindStyles[session.kind],
                     )}
                   >
-                    <p className="font-semibold" dir="ltr">
-                      {session.courseCode}
-                    </p>
+                    <div className="flex items-start justify-between gap-1">
+                      <p className="font-semibold" dir="ltr">
+                        {session.courseCode}
+                      </p>
+                      <ExplainSessionButton
+                        sessionId={session.id}
+                        sessionLabel={
+                          [session.courseCode, session.courseName].filter(Boolean).join(' · ') ||
+                          session.id
+                        }
+                        load={loadExplanation(
+                          session.id,
+                          [session.courseCode, session.courseName].filter(Boolean).join(' · ') ||
+                            session.id,
+                        )}
+                      />
+                    </div>
                     <p className="truncate font-medium" dir="auto">
                       {session.courseName}
                     </p>
@@ -751,7 +847,9 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{t('reoptimizeTitle')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('reoptimizeDescription', { locked: lockedCount })}</AlertDialogDescription>
+            <AlertDialogDescription>
+              {t('reoptimizeDescription', { locked: lockedCount })}
+            </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>{t('cancel')}</AlertDialogCancel>
