@@ -777,7 +777,9 @@ export type Database = {
           day: number;
           period: number;
           room_id: string | null;
+          locked: boolean;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -787,7 +789,9 @@ export type Database = {
           day: number;
           period: number;
           room_id?: string | null;
+          locked?: boolean;
           created_at?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -797,7 +801,9 @@ export type Database = {
           day?: number;
           period?: number;
           room_id?: string | null;
+          locked?: boolean;
           created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };
@@ -940,6 +946,31 @@ export type Database = {
           p_organization_id: string;
         };
         Returns: Json;
+      };
+      replace_schedule_entries: {
+        Args: {
+          p_schedule_id: string;
+          p_entries: Json;
+        };
+        Returns: undefined;
+      };
+      create_schedule_version: {
+        Args: {
+          p_schedule_id: string;
+          p_name?: string | null;
+        };
+        Returns: string;
+      };
+      publish_schedule: {
+        Args: {
+          p_schedule_id: string;
+          p_publish?: boolean;
+        };
+        Returns: string | null;
+      };
+      get_public_schedule: {
+        Args: { p_token: string };
+        Returns: Json | null;
       };
     };
     Enums: {

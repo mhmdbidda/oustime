@@ -501,6 +501,85 @@ describe('constraint mapping', () => {
     expect(mapped.warnings.filter((warning) => warning.id === 'k4')).toHaveLength(0);
   });
 
+  it('applies room_type_required rules to the most specific matching sessions', () => {
+    const source = baseSource({
+      courses: [course(), course({ id: 'c2', code: 'CS102' })],
+      sessions: [
+        session({ id: 's1', course_id: 'c1', required_room_type: null }),
+        session({ id: 's2', course_id: 'c1', required_room_type: null }),
+        session({ id: 's3', course_id: 'c2', required_room_type: null }),
+      ],
+      sessionGroups: [
+        { session_id: 's1', group_id: 'g1', organization_id: ORG },
+        { session_id: 's2', group_id: 'g1', organization_id: ORG },
+        { session_id: 's3', group_id: 'g1', organization_id: ORG },
+      ],
+      constraints: [
+        constraint({
+          id: 'k1',
+          constraint_type: 'room_type_required',
+          scope: 'organization',
+          nature: 'hard',
+          params: { roomType: 'hall' },
+        }),
+        constraint({
+          id: 'k2',
+          constraint_type: 'room_type_required',
+          scope: 'kind',
+          nature: 'hard',
+          params: { kind: 'lab', roomType: 'lab' },
+        }),
+        constraint({
+          id: 'k3',
+          constraint_type: 'room_type_required',
+          scope: 'course',
+          nature: 'hard',
+          params: { courseId: 'c1', roomType: 'seminar' },
+        }),
+        constraint({
+          id: 'k4',
+          constraint_type: 'room_type_required',
+          scope: 'session',
+          nature: 'hard',
+          params: { sessionId: 's2', roomType: 'online' },
+        }),
+      ],
+    });
+
+    const mapped = mapSourceToSchedulerInput(source, { mode: 'timetable' });
+    expect(mapped.warnings).toEqual([]);
+    expect(mapped.input.constraints).toEqual([]);
+    expect(mapped.input.sessions.map((entry) => entry.requiredRoomType)).toEqual([
+      'seminar',
+      'online',
+      'hall',
+    ]);
+  });
+
+  it('warns on invalid room_type_required rules instead of failing', () => {
+    const source = baseSource({
+      constraints: [
+        constraint({
+          id: 'k1',
+          constraint_type: 'room_type_required',
+          scope: 'course',
+          params: { courseId: 'missing', roomType: 'lab' },
+        }),
+        constraint({
+          id: 'k2',
+          constraint_type: 'room_type_required',
+          scope: 'organization',
+          params: { roomType: 'teleporter' },
+        }),
+      ],
+    });
+    const mapped = mapSourceToSchedulerInput(source, { mode: 'timetable' });
+    expect(mapped.warnings).toEqual([
+      { code: 'invalidConstraint', id: 'k1' },
+      { code: 'invalidConstraint', id: 'k2' },
+    ]);
+  });
+
   it('maps doctor preferences as soft doctor-scoped constraints', () => {
     const preference: DbDoctorPreference = {
       id: 'p1',

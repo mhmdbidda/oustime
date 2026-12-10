@@ -318,6 +318,113 @@ function mapUnavailability(
 
 type ScopeKind = 'doctor' | 'group' | 'student';
 
+const ROOM_TYPES: readonly RoomType[] = ['hall', 'lab', 'seminar', 'online'];
+const SESSION_KINDS: readonly SessionKind[] = ['lecture', 'lab', 'section', 'exam'];
+
+function normalizeConstraintType(value: string): string {
+  return value.trim().toLowerCase().replace(/-/g, '_');
+}
+
+interface RoomTypeRule {
+  id: string;
+  roomType: RoomType;
+  scope: 'organization' | 'kind' | 'course' | 'session';
+  target: string | null;
+  priority: number;
+}
+
+/**
+ * `room_type_required` constraints are not part of the engine's constraint
+ * union: they translate to `SchedulerSessionInput.requiredRoomType` for the
+ * matching sessions (organization-wide, per session kind, per course, or
+ * per session). The most specific matching rule wins; equal specificity is
+ * resolved in favour of the later row. Documented in README.
+ */
+function resolveRoomTypeRules(
+  source: GenerationSourceRows,
+  warnings: MapperWarning[],
+): RoomTypeRule[] {
+  const courseIds = new Set(source.courses.map((course) => course.id));
+  const sessionIds = new Set(source.sessions.map((session) => session.id));
+  const rules: RoomTypeRule[] = [];
+
+  for (const row of source.constraints) {
+    if (!row.active) continue;
+    const type = normalizeConstraintType(row.constraint_type);
+    if (type !== 'room_type_required' && type !== 'required_room_type') continue;
+
+    const params = toRecord(row.params);
+    const rawRoomType = paramString(params, ['roomType', 'room_type', 'requiredRoomType']);
+    const roomType = ROOM_TYPES.find((candidate) => candidate === rawRoomType);
+    if (!roomType) {
+      warnings.push({ code: 'invalidConstraint', id: row.id });
+      continue;
+    }
+
+    const rawScope = (paramString(params, ['scope']) ?? row.scope ?? 'organization').toLowerCase();
+    if (rawScope === 'organization' || rawScope === 'all' || rawScope === '') {
+      rules.push({ id: row.id, roomType, scope: 'organization', target: null, priority: 0 });
+      continue;
+    }
+
+    if (rawScope === 'kind' || rawScope === 'session_kind' || rawScope === 'kind_scope') {
+      const rawKind = paramString(params, ['kind', 'sessionKind', 'session_kind']);
+      const kind = SESSION_KINDS.find((candidate) => candidate === rawKind);
+      if (!kind) {
+        warnings.push({ code: 'invalidConstraint', id: row.id });
+        continue;
+      }
+      rules.push({ id: row.id, roomType, scope: 'kind', target: kind, priority: 1 });
+      continue;
+    }
+
+    if (rawScope === 'course') {
+      const courseId = paramString(params, ['courseId', 'course_id', 'scopeId', 'scope_id', 'targetId']);
+      if (!courseId || !courseIds.has(courseId)) {
+        warnings.push({ code: 'invalidConstraint', id: row.id });
+        continue;
+      }
+      rules.push({ id: row.id, roomType, scope: 'course', target: courseId, priority: 2 });
+      continue;
+    }
+
+    if (rawScope === 'session') {
+      const sessionId = paramString(params, ['sessionId', 'session_id', 'scopeId', 'scope_id', 'targetId']);
+      if (!sessionId || !sessionIds.has(sessionId)) {
+        warnings.push({ code: 'invalidConstraint', id: row.id });
+        continue;
+      }
+      rules.push({ id: row.id, roomType, scope: 'session', target: sessionId, priority: 3 });
+      continue;
+    }
+
+    warnings.push({ code: 'invalidConstraint', id: row.id });
+  }
+
+  return rules;
+}
+
+function resolveRequiredRoomType(
+  base: RoomType | null,
+  session: DbSession,
+  rules: readonly RoomTypeRule[],
+): RoomType | null {
+  let required = base;
+  let bestPriority = -1;
+  for (const rule of rules) {
+    const matches =
+      rule.scope === 'organization' ||
+      (rule.scope === 'kind' && rule.target === session.kind) ||
+      (rule.scope === 'course' && rule.target === session.course_id) ||
+      (rule.scope === 'session' && rule.target === session.id);
+    if (matches && rule.priority >= bestPriority) {
+      required = rule.roomType;
+      bestPriority = rule.priority;
+    }
+  }
+  return required;
+}
+
 interface ConstraintLike {
   id: string;
   type: string;
@@ -364,7 +471,7 @@ function convertConstraint(
   ids: ScopeIds,
   warnings: MapperWarning[],
 ): SchedulerConstraint | null {
-  const type = like.type.trim().toLowerCase().replace(/-/g, '_');
+  const type = normalizeConstraintType(like.type);
   const params = like.params;
   const nature = like.nature;
   const weight = Number.isFinite(like.weight) ? like.weight : 1;
@@ -570,6 +677,7 @@ export function mapSourceToSchedulerInput(
     options.mode === 'exam' ? session.kind === 'exam' : session.kind !== 'exam',
   );
 
+  const roomTypeRules = resolveRoomTypeRules(source, warnings);
   const sessionLabels: SessionLabel[] = [];
   const sessions = includedSessions.map((session) => {
     const groupIds = sessionGroupsBySession.get(session.id) ?? [];
@@ -626,9 +734,11 @@ export function mapSourceToSchedulerInput(
       kind: session.kind,
       durationPeriods: session.duration_periods,
       expectedStudents,
-      requiredRoomType:
-        session.required_room_type ??
-        (course?.requires_lab ? ('lab' as RoomType) : null),
+      requiredRoomType: resolveRequiredRoomType(
+        session.required_room_type ?? (course?.requires_lab ? ('lab' as RoomType) : null),
+        session,
+        roomTypeRules,
+      ),
       fixedSlot,
       lockedSlot,
       locked: session.locked || lockedSlot !== null,
@@ -672,6 +782,10 @@ export function mapSourceToSchedulerInput(
   const constraints: SchedulerConstraint[] = [];
   for (const row of source.constraints) {
     if (!row.active) continue;
+    const normalizedType = normalizeConstraintType(row.constraint_type);
+    if (normalizedType === 'room_type_required' || normalizedType === 'required_room_type') {
+      continue; // applied to sessions above
+    }
     const converted = convertConstraint(
       {
         id: row.id,

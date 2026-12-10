@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   Settings2,
+  SlidersHorizontal,
   Sparkles,
 } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -66,6 +67,7 @@ const navItems = [
   { href: '/dashboard', key: 'dashboard', icon: LayoutDashboard },
   { href: '/data', key: 'data', icon: Database },
   { href: '/generate', key: 'generate', icon: CalendarCog },
+  { href: '/constraints', key: 'constraints', icon: SlidersHorizontal },
   { href: '/schedules', key: 'schedules', icon: CalendarDays },
   { href: '/settings', key: 'settings', icon: Settings2 },
 ] as const;
@@ -302,11 +304,13 @@ export function AppShell({
     ? common('settings')
     : pathname.startsWith('/generate')
       ? common('generate')
-      : pathname.startsWith('/schedules')
-        ? common('schedules')
-        : pathname.startsWith('/data')
-          ? common('data')
-          : common('dashboard');
+      : pathname.startsWith('/constraints')
+        ? common('constraints')
+        : pathname.startsWith('/schedules')
+          ? common('schedules')
+          : pathname.startsWith('/data')
+            ? common('data')
+            : common('dashboard');
 
   return (
     <div className="min-h-dvh bg-muted/20">

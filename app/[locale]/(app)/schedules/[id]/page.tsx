@@ -13,6 +13,7 @@ import { ExamCalendar, ScheduleGrid } from '@/components/schedule/schedule-grid'
 import { Link } from '@/i18n/navigation';
 import { requireSession } from '@/lib/auth/session';
 import { env } from '@/lib/env';
+import { canEditData } from '@/lib/permissions';
 import { getScheduleDetail } from '@/lib/supabase/queries/generation';
 import {
   filterEntriesForView,
@@ -213,9 +214,19 @@ export default async function ScheduleDetailPage({
               · {t('entriesCount', { count: detail.entries.length })}
             </p>
           </div>
-          <Badge variant={schedule.status === 'published' ? 'success' : schedule.status === 'draft' ? 'secondary' : 'outline'}>
-            {t(`status.${schedule.status}`)}
-          </Badge>
+          <div className="flex flex-wrap items-center gap-2 print:hidden">
+            <Badge variant={schedule.status === 'published' ? 'success' : schedule.status === 'draft' ? 'secondary' : 'outline'}>
+              {t(`status.${schedule.status}`)}
+            </Badge>
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/schedules/${schedule.id}/versions`}>{t('versions')}</Link>
+            </Button>
+            {canEditData(context.role) ? (
+              <Button size="sm" asChild>
+                <Link href={`/schedules/${schedule.id}/edit`}>{t('edit')}</Link>
+              </Button>
+            ) : null}
+          </div>
         </div>
       </div>
 
