@@ -1,27 +1,30 @@
 'use client';
 
 import { useMemo, useState, useTransition } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
+  Check,
   CheckCircle2,
   Download,
   FileSpreadsheet,
   Loader2,
   RotateCcw,
+  Sparkles,
   Upload,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
 import { commitImportAction, previewImportAction } from '@/lib/actions/import';
-import {
-  autoMapHeaders,
-} from '@/lib/data/import-normalize';
-import {
-  importTemplateHeaders,
-  importTemplateRows,
-} from '@/lib/data/import-fields';
+import { importCleanupAction, type ImportCleanupActionResult } from '@/lib/actions/ai';
+import type { ImportCleanupSuggestion } from '@/lib/ai/schemas';
+import type { Locale } from '@/i18n/routing';
+import { AiSetupNotice } from '@/components/ai/ai-setup-notice';
+import { useAiErrorMessage } from '@/components/ai/use-ai-error-message';
+import { autoMapHeaders } from '@/lib/data/import-normalize';
+import { importTemplateHeaders, importTemplateRows } from '@/lib/data/import-fields';
 import {
   IMPORT_FILE_SIZE_LIMIT,
   IMPORT_ROW_LIMIT,
@@ -73,12 +76,26 @@ function csvEscape(value: string): string {
   return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 }
 
-export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
+type CleanupSuggestionState = {
+  suggestion: ImportCleanupSuggestion;
+  status: 'pending' | 'accepted' | 'rejected';
+};
+
+export function ImportWizard({
+  entities,
+  aiConfigured = false,
+}: {
+  entities: ImportWizardEntity[];
+  aiConfigured?: boolean;
+}) {
   const t = useTranslations('Data');
   const importT = useTranslations('Data.import');
   const errorT = useTranslations('Data.import.errors');
   const fieldsT = useTranslations('Data.fields');
+  const cleanupT = useTranslations('Ai.importCleanup');
   const common = useTranslations('Common');
+  const aiError = useAiErrorMessage();
+  const locale = useLocale() as Locale;
   const router = useRouter();
 
   const [entity, setEntity] = useState<DataEntity>(entities[0]?.value ?? 'buildings');
@@ -90,6 +107,13 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
   const [commit, setCommit] = useState<ImportCommitResult | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, startBusy] = useTransition();
+  const [cleanupSuggestions, setCleanupSuggestions] = useState<CleanupSuggestionState[]>([]);
+  const [cleanupBusy, setCleanupBusy] = useState(false);
+  const [cleanupErrorCode, setCleanupErrorCode] = useState<string | null>(null);
+  const [cleanupRetryAfterSeconds, setCleanupRetryAfterSeconds] = useState<number | undefined>(
+    undefined,
+  );
+  const [cleanupSampledCount, setCleanupSampledCount] = useState<number | null>(null);
 
   const current = useMemo(
     () => entities.find((item) => item.value === entity) ?? entities[0],
@@ -119,12 +143,18 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
     setPreview(null);
     setCommit(null);
     setNotice(null);
+    setCleanupSuggestions([]);
+    setCleanupErrorCode(null);
+    setCleanupSampledCount(null);
   }
 
   async function handleFile(file: File | undefined) {
     setNotice(null);
     setPreview(null);
     setCommit(null);
+    setCleanupSuggestions([]);
+    setCleanupErrorCode(null);
+    setCleanupSampledCount(null);
 
     if (!file) {
       return;
@@ -197,7 +227,10 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
 
     if (format === 'csv') {
       const csv = aoa.map((row) => row.map(csvEscape).join(',')).join('\n');
-      downloadBlob(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }), `${entity}-template.csv`);
+      downloadBlob(
+        new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }),
+        `${entity}-template.csv`,
+      );
       return;
     }
 
@@ -234,19 +267,102 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
     });
   }
 
+  async function refreshPreviewWithRows(nextRows: ImportSourceRow[]) {
+    const result = await previewImportAction({ entity, mapping, rows: nextRows });
+    setPreview(result);
+  }
+
+  function applyCleanupSuggestions(accepted: ImportCleanupSuggestion[]) {
+    const nextRows = rows.map((row) => ({ ...row }));
+    for (const suggestion of accepted) {
+      const header = mapping[suggestion.field];
+      const row = nextRows[suggestion.rowIndex];
+      if (header && row) {
+        row[header] = suggestion.suggestedValue;
+      }
+    }
+    setRows(nextRows);
+    void refreshPreviewWithRows(nextRows);
+  }
+
+  function runCleanup() {
+    setCleanupErrorCode(null);
+    setCleanupRetryAfterSeconds(undefined);
+    setCleanupBusy(true);
+    void (async () => {
+      const result: ImportCleanupActionResult = await importCleanupAction({
+        entity,
+        mapping,
+        rows,
+        locale,
+      });
+      setCleanupBusy(false);
+      if (!result.ok) {
+        setCleanupErrorCode(result.code);
+        setCleanupRetryAfterSeconds(result.retryAfterSeconds);
+        setCleanupSuggestions([]);
+        return;
+      }
+      setCleanupSampledCount(result.sampledRowCount);
+      setCleanupSuggestions(
+        result.suggestions.map((suggestion) => ({ suggestion, status: 'pending' as const })),
+      );
+    })();
+  }
+
+  function acceptSuggestion(target: CleanupSuggestionState) {
+    const { suggestion } = target;
+    setCleanupSuggestions((current) =>
+      current.map((entry) =>
+        entry.suggestion === suggestion ? { ...entry, status: 'accepted' as const } : entry,
+      ),
+    );
+    applyCleanupSuggestions([suggestion]);
+  }
+
+  function rejectSuggestion(target: CleanupSuggestionState) {
+    setCleanupSuggestions((current) =>
+      current.map((entry) =>
+        entry.suggestion === target.suggestion ? { ...entry, status: 'rejected' as const } : entry,
+      ),
+    );
+  }
+
+  function acceptAllSuggestions() {
+    const pending = cleanupSuggestions.filter((entry) => entry.status === 'pending');
+    if (pending.length === 0) return;
+    setCleanupSuggestions((current) =>
+      current.map((entry) =>
+        entry.status === 'pending' ? { ...entry, status: 'accepted' as const } : entry,
+      ),
+    );
+    applyCleanupSuggestions(pending.map((entry) => entry.suggestion));
+  }
+
+  function rejectAllSuggestions() {
+    setCleanupSuggestions((current) =>
+      current.map((entry) =>
+        entry.status === 'pending' ? { ...entry, status: 'rejected' as const } : entry,
+      ),
+    );
+  }
+
   function downloadErrorReport() {
     if (!preview || preview.status !== 'ok') {
       return;
     }
 
-    const lines = [
-      ['row', 'field', 'value', 'error'].map(csvEscape).join(','),
-    ];
+    const lines = [['row', 'field', 'value', 'error'].map(csvEscape).join(',')];
 
     for (const row of preview.rows) {
       for (const error of row.errors) {
         lines.push(
-          [String(row.index + 2), fieldLabel(error.field), error.value ?? '', errorLabel(error.code)]
+          [
+            String(row.index + 2),
+            fieldLabel(error.field),
+            error.value ?? '',
+            errorLabel(error.code),
+          ]
             .map(csvEscape)
             .join(','),
         );
@@ -261,21 +377,25 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
 
   const requiredUnmapped =
     current?.fields.filter((field) => field.required && !mapping[field.key]) ?? [];
-  const canPreview = headers.length > 0 && rows.length > 0 && requiredUnmapped.length === 0 && !busy;
+  const canPreview =
+    headers.length > 0 && rows.length > 0 && requiredUnmapped.length === 0 && !busy;
   const previewOk = preview?.status === 'ok' ? preview : null;
   const commitOk = commit?.status === 'ok' ? commit : null;
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-        {[importT('stepEntity'), importT('stepFile'), importT('stepMap'), importT('stepPreview')].map(
-          (label, index) => (
-            <span key={label} className="flex items-center gap-2">
-              <Badge variant={index === 0 ? 'default' : 'outline'}>{label}</Badge>
-              {index < 3 ? <span aria-hidden>→</span> : null}
-            </span>
-          ),
-        )}
+        {[
+          importT('stepEntity'),
+          importT('stepFile'),
+          importT('stepMap'),
+          importT('stepPreview'),
+        ].map((label, index) => (
+          <span key={label} className="flex items-center gap-2">
+            <Badge variant={index === 0 ? 'default' : 'outline'}>{label}</Badge>
+            {index < 3 ? <span aria-hidden>→</span> : null}
+          </span>
+        ))}
       </div>
 
       {notice ? (
@@ -344,11 +464,21 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
               <p className="text-xs text-muted-foreground">{importT('templateDescription')}</p>
             </div>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate('csv')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => downloadTemplate('csv')}
+              >
                 <Download className="size-4" />
                 {importT('downloadCsv')}
               </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate('xlsx')}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => downloadTemplate('xlsx')}
+              >
                 <Download className="size-4" />
                 {importT('downloadExcel')}
               </Button>
@@ -388,9 +518,11 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
                     className={selectClass}
                     value={mapping[field.key] ?? ''}
                     disabled={busy}
-                    onChange={(event) =>
-                      setMapping((prev) => ({ ...prev, [field.key]: event.target.value }))
-                    }
+                    onChange={(event) => {
+                      setMapping((prev) => ({ ...prev, [field.key]: event.target.value }));
+                      setCleanupSuggestions([]);
+                      setCleanupSampledCount(null);
+                    }}
                   >
                     <option value="">{importT('notMapped')}</option>
                     {headers.map((header) => (
@@ -414,11 +546,179 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
                 {busy ? <Loader2 className="size-4 animate-spin" /> : <Upload className="size-4" />}
                 {busy ? importT('previewing') : importT('preview')}
               </Button>
-              <Button type="button" variant="outline" disabled={busy} onClick={() => resetAll(entity)}>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => resetAll(entity)}
+              >
                 <RotateCcw className="size-4" />
                 {importT('startOver')}
               </Button>
             </div>
+          </CardContent>
+        </Card>
+      ) : null}
+
+      {headers.length > 0 && current ? (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Sparkles className="size-5 text-primary" />
+              {cleanupT('title')}
+            </CardTitle>
+            <CardDescription>{cleanupT('description')}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {!aiConfigured ? <AiSetupNotice /> : null}
+
+            {cleanupErrorCode ? (
+              <p className="flex items-center gap-2 text-sm text-destructive" role="alert">
+                <AlertTriangle className="size-4 shrink-0" />
+                {aiError(cleanupErrorCode, cleanupRetryAfterSeconds)}
+              </p>
+            ) : null}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                disabled={!aiConfigured || cleanupBusy || busy || rows.length === 0}
+                onClick={runCleanup}
+              >
+                {cleanupBusy ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : (
+                  <Sparkles className="size-4" />
+                )}
+                {cleanupBusy ? cleanupT('loading') : cleanupT('button')}
+              </Button>
+              {cleanupSampledCount !== null ? (
+                <span className="text-xs text-muted-foreground">
+                  {cleanupT('sampledNote', { count: cleanupSampledCount })}
+                </span>
+              ) : null}
+            </div>
+
+            {cleanupBusy ? (
+              <div className="space-y-2" aria-busy="true">
+                <div className="h-16 animate-pulse rounded-lg bg-muted" />
+                <div className="h-16 animate-pulse rounded-lg bg-muted" />
+              </div>
+            ) : null}
+
+            {cleanupSuggestions.length > 0 ? (
+              <div className="space-y-3">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-medium">{cleanupT('suggestionsTitle')}</p>
+                  <span className="ms-auto flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        cleanupBusy || !cleanupSuggestions.some((e) => e.status === 'pending')
+                      }
+                      onClick={acceptAllSuggestions}
+                    >
+                      <Check className="size-3.5" />
+                      {cleanupT('acceptAll')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={
+                        cleanupBusy || !cleanupSuggestions.some((e) => e.status === 'pending')
+                      }
+                      onClick={rejectAllSuggestions}
+                    >
+                      <X className="size-3.5" />
+                      {cleanupT('rejectAll')}
+                    </Button>
+                  </span>
+                </div>
+                {cleanupSuggestions.some((entry) => entry.status === 'accepted') ? (
+                  <p className="text-xs text-muted-foreground">
+                    {cleanupT('appliedNote', {
+                      count: cleanupSuggestions.filter((entry) => entry.status === 'accepted')
+                        .length,
+                    })}
+                  </p>
+                ) : null}
+                <ul className="space-y-2">
+                  {cleanupSuggestions.map((entry) => {
+                    const { suggestion, status } = entry;
+                    const header = mapping[suggestion.field];
+                    const currentValue = header ? (rows[suggestion.rowIndex]?.[header] ?? '') : '';
+                    return (
+                      <li
+                        key={`${suggestion.rowIndex}-${suggestion.field}-${suggestion.suggestedValue}`}
+                        className="rounded-lg border p-3 text-sm"
+                      >
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant="outline">
+                            {cleanupT(`kinds.${suggestion.kind}` as never)}
+                          </Badge>
+                          <Badge variant="secondary">
+                            {importT('row')} {suggestion.rowIndex + 2} ·{' '}
+                            {fieldLabel(suggestion.field)}
+                          </Badge>
+                          {status === 'accepted' ? (
+                            <Badge variant="success">{cleanupT('accepted')}</Badge>
+                          ) : status === 'rejected' ? (
+                            <Badge variant="destructive">{cleanupT('rejected')}</Badge>
+                          ) : null}
+                        </div>
+                        <p className="mt-1.5 text-xs text-muted-foreground">
+                          {cleanupT('currentValue')}:{' '}
+                          <span dir="auto" className="font-medium text-foreground line-through">
+                            {currentValue || '—'}
+                          </span>
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {cleanupT('suggestedValue')}:{' '}
+                          <span dir="auto" className="font-medium text-foreground">
+                            {suggestion.suggestedValue}
+                          </span>
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground" dir="auto">
+                          {suggestion.reason}
+                        </p>
+                        {status === 'pending' ? (
+                          <div className="mt-2 flex gap-2">
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={cleanupBusy}
+                              onClick={() => acceptSuggestion(entry)}
+                            >
+                              <Check className="size-3.5" />
+                              {cleanupT('accept')}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              disabled={cleanupBusy}
+                              onClick={() => rejectSuggestion(entry)}
+                            >
+                              <X className="size-3.5" />
+                              {cleanupT('reject')}
+                            </Button>
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : !cleanupBusy && cleanupSampledCount !== null && !cleanupErrorCode ? (
+              <div className="rounded-lg border border-dashed p-4 text-sm">
+                <p className="font-medium">{cleanupT('emptyTitle')}</p>
+                <p className="mt-1 text-muted-foreground">{cleanupT('emptyDescription')}</p>
+              </div>
+            ) : null}
           </CardContent>
         </Card>
       ) : null}
@@ -435,7 +735,10 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
                 <CheckCircle2 className="size-3.5" />
                 {importT('validRows', { count: previewOk.validCount })}
               </Badge>
-              <Badge variant={previewOk.invalidCount > 0 ? 'destructive' : 'outline'} className="gap-1">
+              <Badge
+                variant={previewOk.invalidCount > 0 ? 'destructive' : 'outline'}
+                className="gap-1"
+              >
                 <AlertTriangle className="size-3.5" />
                 {importT('invalidRows', { count: previewOk.invalidCount })}
               </Badge>
@@ -483,7 +786,11 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
             ) : null}
 
             <div className="flex flex-wrap gap-2">
-              <Button type="button" disabled={busy || previewOk.validCount === 0} onClick={runCommit}>
+              <Button
+                type="button"
+                disabled={busy || previewOk.validCount === 0}
+                onClick={runCommit}
+              >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : null}
                 {busy ? importT('committing') : importT('commit')}
               </Button>
@@ -527,12 +834,20 @@ export function ImportWizard({ entities }: { entities: ImportWizardEntity[] }) {
         <Alert variant="destructive">
           <AlertTriangle className="size-4" />
           <AlertDescription>
-            {errorLabel((preview?.status === 'error' ? preview.code : commit?.status === 'error' ? commit.code : 'generic') ?? 'generic')}
+            {errorLabel(
+              (preview?.status === 'error'
+                ? preview.code
+                : commit?.status === 'error'
+                  ? commit.code
+                  : 'generic') ?? 'generic',
+            )}
           </AlertDescription>
         </Alert>
       ) : null}
 
-      <p className="text-xs text-muted-foreground">{common('appName')} · {t('title')}</p>
+      <p className="text-xs text-muted-foreground">
+        {common('appName')} · {t('title')}
+      </p>
     </div>
   );
 }

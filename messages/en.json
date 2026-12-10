@@ -50,7 +50,8 @@
     "hidePassword": "Hide password",
     "data": "Data",
     "constraints": "Constraints",
-    "benchmark": "Benchmark"
+    "benchmark": "Benchmark",
+    "assistant": "AI assistant"
   },
   "Navigation": {
     "features": "Features",
@@ -1586,5 +1587,133 @@
     "notesTitle": "How to read this",
     "notesDescription": "The slots-only datasets compress the same sessions onto fewer groups, doctors, and periods, so conflicts are denser and the algorithms separate. On those datasets backtracking can exhaust its node budget and returns its deepest partial assignment; greedy and DSATUR always finish but may leave sessions unscheduled.",
     "doneDescription": "{count} runs finished. Export the CSV to keep the numbers."
+  },
+  "Ai": {
+    "setupTitle": "AI is not set up yet",
+    "setupDescription": "Set NVIDIA_API_KEY, NVIDIA_MODEL=nvidia/nemotron-3-ultra-550b-a55b, and NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1 in the server environment, then restart. Scheduling keeps working without AI — the deterministic engine is the source of truth.",
+    "apply": "Apply",
+    "applying": "Applying…",
+    "applied": "Applied",
+    "dismiss": "Dismiss",
+    "include": "Include",
+    "errors": {
+      "aiNotConfigured": "AI is not configured on this server yet.",
+      "aiRateLimited": "Too many AI requests. Please wait {seconds}s and try again.",
+      "aiUnavailable": "The AI service is unavailable right now. Please try again.",
+      "aiInvalidResponse": "The AI returned an unexpected answer. Please try again.",
+      "aiTimeout": "The AI took too long to respond. Please try again.",
+      "invalidInput": "Please check the input and try again.",
+      "notAuthenticated": "You need to sign in to continue.",
+      "unauthorized": "Your role cannot do that.",
+      "notFound": "We could not find that schedule or session.",
+      "notConfigured": "Supabase is not configured yet.",
+      "conflict": "This change creates a hard conflict.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "nl": {
+      "title": "Describe a rule in words",
+      "description": "Type a rule in Arabic or English, for example “Dr. Ahmed can't teach on Sunday and Monday mornings”. AI turns it into structured constraints — nothing is saved until you confirm.",
+      "label": "Your rule",
+      "placeholder": "Dr. Ahmed can't teach on Sunday and Monday mornings…",
+      "parse": "Turn into constraints",
+      "parsing": "Reading your rule…",
+      "previewTitle": "Preview — nothing saved yet",
+      "confirmSelected": "Save selected constraints",
+      "saving": "Saving…",
+      "savedSummary": "{count} constraints saved.",
+      "saveFailedSome": "{count} constraints could not be saved.",
+      "emptyTitle": "No constraints proposed",
+      "emptyDescription": "Try describing who is affected, which days, and any times of day.",
+      "unresolvedTarget": "We could not match the person or group mentioned. Pick the target manually in the constraints editor.",
+      "validBadge": "Ready to save",
+      "invalidBadge": "Needs attention",
+      "clearPreview": "Clear preview"
+    },
+    "explain": {
+      "button": "Explain with AI",
+      "loading": "Asking AI to explain…",
+      "failed": "We could not generate the AI explanation. Try again."
+    },
+    "advisor": {
+      "button": "Suggest fixes with AI",
+      "loading": "Finding validated fixes…",
+      "title": "Suggested fixes",
+      "description": "Fixes are checked by the scheduling engine before they are offered. Applying a fix re-validates it on the server.",
+      "emptyTitle": "No validated fix found",
+      "emptyDescription": "No slot, room change, or swap places this session without a hard conflict. Try relaxing a constraint or adding capacity, then generate again.",
+      "kinds": {
+        "slot": "Change slot",
+        "room": "Change room",
+        "swap": "Swap sessions"
+      },
+      "impact": {
+        "high": "High impact",
+        "medium": "Medium impact",
+        "low": "Low impact"
+      },
+      "scoreDelta": "Score change {delta}",
+      "deterministicNote": "AI ranking is unavailable; these fixes are ranked by the scheduling engine alone.",
+      "swappedWith": "Swap with {session}",
+      "atSlot": "at {slot}",
+      "inRoom": "in {room}",
+      "noRoom": "no room",
+      "appliedToast": "Fix applied."
+    },
+    "assistant": {
+      "title": "Scheduling assistant",
+      "description": "Ask about loads, rooms, conflicts, or unscheduled sessions in the selected schedule. The assistant uses read-only tools and proposes changes for your approval — it never applies them itself.",
+      "scheduleLabel": "Schedule",
+      "inputLabel": "Your question",
+      "placeholder": "Which doctors are overloaded?",
+      "send": "Send",
+      "sending": "Thinking…",
+      "clearChat": "Clear chat",
+      "emptyTitle": "Ask about this schedule",
+      "emptyDescription": "The assistant reads doctor loads, room usage, conflicts, and unscheduled sessions with read-only tools. Student personal data is never sent to AI.",
+      "examples": {
+        "overload": "Which doctors are overloaded?",
+        "rooms": "Which rooms are barely used?",
+        "unscheduled": "Which sessions could not be placed, and why?",
+        "conflicts": "What conflicts does this schedule have?"
+      },
+      "noScheduleTitle": "No schedules yet",
+      "noScheduleDescription": "Generate a schedule first, then ask the assistant about it.",
+      "toolsUsed": "Tools used",
+      "tools": {
+        "get_doctor_load": "Doctor load",
+        "get_room_usage": "Room usage",
+        "get_conflicts": "Conflicts",
+        "get_unscheduled_sessions": "Unscheduled sessions"
+      },
+      "proposalTitle": "Proposed change",
+      "validBadge": "Engine-validated",
+      "invalidBadge": "Would conflict",
+      "appliedBadge": "Applied"
+    },
+    "importCleanup": {
+      "title": "Clean up with AI",
+      "description": "AI suggests fixes for messy names, duplicates, and Arabic/English mismatches in the mapped rows. Nothing changes until you accept a suggestion.",
+      "button": "Suggest cleanups",
+      "loading": "Looking for cleanups…",
+      "sampledNote": "Checking the first {count} rows.",
+      "suggestionsTitle": "Cleanup suggestions",
+      "currentValue": "Current",
+      "suggestedValue": "Suggested",
+      "accept": "Accept",
+      "reject": "Reject",
+      "acceptAll": "Accept all",
+      "rejectAll": "Reject all",
+      "accepted": "Accepted",
+      "rejected": "Rejected",
+      "kinds": {
+        "messy_name": "Messy name",
+        "duplicate": "Duplicate",
+        "language_mismatch": "Arabic/English mismatch",
+        "other": "Cleanup"
+      },
+      "appliedNote": "{count} suggestions applied. Preview again to validate the rows.",
+      "emptyTitle": "No cleanups suggested",
+      "emptyDescription": "The sampled rows look consistent."
+    }
   }
 }

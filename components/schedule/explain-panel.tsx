@@ -2,8 +2,10 @@
 
 import { useCallback, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Info, RotateCw, ShieldAlert } from 'lucide-react';
+import { Info, Loader2, RotateCw, ShieldAlert, Sparkles } from 'lucide-react';
 import { explainSessionAction } from '@/lib/actions/explain';
+import { explainNarrativeAction, type ExplainNarrativeResult } from '@/lib/actions/ai';
+import { useAiErrorMessage } from '@/components/ai/use-ai-error-message';
 import {
   slotLabelFrom,
   summarizeBlockedSlots,
@@ -25,11 +27,23 @@ import {
 
 export type ExplainLoader = () => Promise<ExplainPanelData>;
 
+export type ExplainNarrativeLoader = () => Promise<ExplainNarrativeResult>;
+
+type AiNarrativeData = Extract<ExplainNarrativeResult, { ok: true }>['data'];
+
+type AiNarrativeState =
+  | { status: 'idle' }
+  | { status: 'loading' }
+  | { status: 'error'; code: string; retryAfterSeconds?: number }
+  | { status: 'ready'; data: AiNarrativeData };
+
 interface ExplainSessionButtonProps {
   sessionId: string;
   sessionLabel: string;
   /** Recompute the explanation on open (server action or local engine). */
   load: ExplainLoader;
+  /** Optional AI narration of the same explanation. */
+  onExplainWithAi?: ExplainNarrativeLoader;
   variant?: 'icon' | 'button';
   className?: string;
 }
@@ -44,15 +58,40 @@ export function ExplainSessionButton({
   sessionId,
   sessionLabel,
   load,
+  onExplainWithAi,
   variant = 'icon',
   className,
 }: ExplainSessionButtonProps) {
   const t = useTranslations('Explain');
+  const tAiExplain = useTranslations('Ai.explain');
   const common = useTranslations('Common');
+  const aiError = useAiErrorMessage();
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<ExplainPanelData | null>(null);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [aiState, setAiState] = useState<AiNarrativeState>({ status: 'idle' });
+
+  const runAiExplain = useCallback(async () => {
+    if (!onExplainWithAi) return;
+    setAiState({ status: 'loading' });
+    try {
+      const result = await onExplainWithAi();
+      if (!result.ok) {
+        setAiState({
+          status: 'error',
+          code: result.code,
+          ...(result.retryAfterSeconds !== undefined
+            ? { retryAfterSeconds: result.retryAfterSeconds }
+            : {}),
+        });
+        return;
+      }
+      setAiState({ status: 'ready', data: result.data });
+    } catch {
+      setAiState({ status: 'error', code: 'generic' });
+    }
+  }, [onExplainWithAi]);
 
   const runLoad = useCallback(async () => {
     setLoading(true);
@@ -161,6 +200,58 @@ export function ExplainSessionButton({
                     })}
                   </p>
                 ) : null}
+
+                {onExplainWithAi ? (
+                  <section className="space-y-2 rounded-lg border bg-muted/20 p-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => void runAiExplain()}
+                      disabled={aiState.status === 'loading'}
+                    >
+                      {aiState.status === 'loading' ? (
+                        <Loader2 className="me-1.5 size-3.5 animate-spin" />
+                      ) : (
+                        <Sparkles className="me-1.5 size-3.5 text-primary" />
+                      )}
+                      {tAiExplain('button')}
+                    </Button>
+                    {aiState.status === 'loading' ? (
+                      <div className="space-y-2" aria-busy="true">
+                        <Skeleton className="h-4 w-2/3" />
+                        <Skeleton className="h-20 w-full" />
+                        <p className="text-xs text-muted-foreground">{tAiExplain('loading')}</p>
+                      </div>
+                    ) : aiState.status === 'error' ? (
+                      <p className="flex items-center gap-2 text-sm text-destructive" role="alert">
+                        <ShieldAlert className="size-4 shrink-0" />
+                        {aiState.code === 'aiNotConfigured'
+                          ? aiError('aiNotConfigured')
+                          : aiError(aiState.code, aiState.retryAfterSeconds)}
+                      </p>
+                    ) : aiState.status === 'ready' ? (
+                      <div className="space-y-1.5">
+                        <p className="text-sm font-semibold" dir="auto">
+                          {aiState.data.title}
+                        </p>
+                        <p className="text-sm" dir="auto">
+                          {aiState.data.summary}
+                        </p>
+                        {aiState.data.bullets.length > 0 ? (
+                          <ul className="list-inside list-disc space-y-0.5 text-sm text-muted-foreground">
+                            {aiState.data.bullets.map((bullet, index) => (
+                              <li key={`${bullet}-${index}`} dir="auto">
+                                {bullet}
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+                    ) : null}
+                  </section>
+                ) : null}
+
                 <ExplanationSections data={data} />
               </>
             )}
@@ -198,11 +289,17 @@ export function ScheduleExplainButton({
     return result.data;
   }, [locale, scheduleId, sessionId]);
 
+  const loadNarrative = useCallback(
+    () => explainNarrativeAction({ scheduleId, sessionId, locale }),
+    [locale, scheduleId, sessionId],
+  );
+
   return (
     <ExplainSessionButton
       sessionId={sessionId}
       sessionLabel={sessionLabel}
       load={load}
+      onExplainWithAi={loadNarrative}
       variant={variant}
       className={className}
     />

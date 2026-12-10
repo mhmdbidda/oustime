@@ -58,6 +58,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { FieldError } from '@/components/field-error';
+import { NaturalLanguageConstraintPanel } from '@/components/ai/nl-constraint-panel';
 
 const selectClass =
   'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
@@ -171,9 +172,11 @@ function paramsSummary(
 export function ConstraintsManager({
   data,
   canEdit,
+  aiConfigured = false,
 }: {
   data: ConstraintEditorData;
   canEdit: boolean;
+  aiConfigured?: boolean;
 }) {
   const t = useTranslations('Constraints');
   const common = useTranslations('Common');
@@ -217,7 +220,9 @@ export function ConstraintsManager({
     setValues((current) => ({
       ...current,
       type,
-      nature: nextMeta.natures.includes(current.nature) ? current.nature : nextMeta.natures[0] ?? 'hard',
+      nature: nextMeta.natures.includes(current.nature)
+        ? current.nature
+        : (nextMeta.natures[0] ?? 'hard'),
       scope: nextMeta.scopes.includes(current.scope) ? current.scope : nextMeta.defaultScope,
       targetId: null,
       weight: current.nature === 'hard' ? 1 : current.weight,
@@ -311,6 +316,10 @@ export function ConstraintsManager({
         </Badge>
       </div>
 
+      {canEdit ? (
+        <NaturalLanguageConstraintPanel canEdit={canEdit} aiConfigured={aiConfigured} />
+      ) : null}
+
       {data.unsupported.length > 0 ? (
         <div className="flex items-start gap-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-4 text-sm">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-amber-600" />
@@ -369,11 +378,12 @@ export function ConstraintsManager({
                         {row.name}
                       </span>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap">
-                      {t(`types.${form.type}`)}
-                    </TableCell>
+                    <TableCell className="whitespace-nowrap">{t(`types.${form.type}`)}</TableCell>
                     <TableCell className="max-w-56">
-                      <span className="block truncate" title={targetLabel(target, form.scope, data, locale)}>
+                      <span
+                        className="block truncate"
+                        title={targetLabel(target, form.scope, data, locale)}
+                      >
                         {t(`scopes.${form.scope}`)}
                         {target ? (
                           <span className="block truncate text-xs text-muted-foreground">
@@ -387,13 +397,16 @@ export function ConstraintsManager({
                         {t(`natures.${row.nature}`)}
                       </Badge>
                       {row.nature === 'soft' ? (
-                        <span className="ms-1 text-xs text-muted-foreground tabular-nums">
+                        <span className="ms-1 text-xs tabular-nums text-muted-foreground">
                           ×{Number(row.weight).toFixed(1)}
                         </span>
                       ) : null}
                     </TableCell>
                     <TableCell className="max-w-64">
-                      <span className="block truncate text-xs text-muted-foreground" title={paramsSummary(row, t)}>
+                      <span
+                        className="block truncate text-xs text-muted-foreground"
+                        title={paramsSummary(row, t)}
+                      >
                         {paramsSummary(row, t) || '—'}
                       </span>
                     </TableCell>
@@ -528,13 +541,11 @@ export function ConstraintsManager({
                   value={values.scope}
                   onChange={(event) => changeScope(event.target.value as ConstraintScope)}
                 >
-                  {CONSTRAINT_SCOPES.filter((scope) => meta.scopes.includes(scope)).map(
-                    (scope) => (
-                      <option key={scope} value={scope}>
-                        {t(`scopes.${scope}`)}
-                      </option>
-                    ),
-                  )}
+                  {CONSTRAINT_SCOPES.filter((scope) => meta.scopes.includes(scope)).map((scope) => (
+                    <option key={scope} value={scope}>
+                      {t(`scopes.${scope}`)}
+                    </option>
+                  ))}
                 </select>
               </div>
 
@@ -613,7 +624,7 @@ export function ConstraintsManager({
                       />
                     </div>
                   </div>
-                  <div className="sm:col-span-2 -mt-2">
+                  <div className="-mt-2 sm:col-span-2">
                     <FieldError message={errors['periodEnd']} />
                     <p className="text-xs text-muted-foreground">{t('form.periodHint')}</p>
                   </div>
@@ -651,7 +662,10 @@ export function ConstraintsManager({
                     step={0.5}
                     value={values.maxHours ?? ''}
                     onChange={(event) =>
-                      update('maxHours', event.target.value === '' ? null : Number(event.target.value))
+                      update(
+                        'maxHours',
+                        event.target.value === '' ? null : Number(event.target.value),
+                      )
                     }
                   />
                   <FieldError message={errors['maxHours']} />
@@ -709,7 +723,10 @@ export function ConstraintsManager({
                     max={10}
                     value={values.maxExams ?? ''}
                     onChange={(event) =>
-                      update('maxExams', event.target.value === '' ? null : Number(event.target.value))
+                      update(
+                        'maxExams',
+                        event.target.value === '' ? null : Number(event.target.value),
+                      )
                     }
                   />
                   <FieldError message={errors['maxExams']} />
@@ -836,11 +853,7 @@ export function ConstraintsManager({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel disabled={deleting}>{common('cancel')}</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              onClick={confirmDelete}
-              disabled={deleting}
-            >
+            <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
               {deleting ? common('saving') : t('delete')}
             </Button>
           </AlertDialogFooter>

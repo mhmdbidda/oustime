@@ -8,6 +8,7 @@ import { EmptyState } from '@/components/empty-state';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ImportWizard, type ImportWizardEntity } from '@/components/data/import-wizard';
 import { Link } from '@/i18n/navigation';
+import { isAiConfigured } from '@/lib/ai/config';
 import { requireSession } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { canEditData } from '@/lib/permissions';
@@ -26,11 +27,7 @@ export async function generateMetadata({
   return { title: t('title') };
 }
 
-export default async function DataImportPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function DataImportPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Data');
@@ -87,7 +84,7 @@ export default async function DataImportPage({
           <AlertDescription>{t('readOnly')}</AlertDescription>
         </Alert>
       ) : (
-        <ImportWizard entities={entities} />
+        <ImportWizard entities={entities} aiConfigured={isAiConfigured()} />
       )}
     </div>
   );

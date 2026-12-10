@@ -1,10 +1,4 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[];
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
   public: {
@@ -971,6 +965,17 @@ export type Database = {
       get_public_schedule: {
         Args: { p_token: string };
         Returns: Json | null;
+      };
+      log_ai_call: {
+        Args: {
+          p_organization_id: string;
+          p_feature: string;
+          p_status: string;
+          p_model: string | null;
+          p_latency_ms: number;
+          p_metadata?: Json;
+        };
+        Returns: undefined;
       };
     };
     Enums: {

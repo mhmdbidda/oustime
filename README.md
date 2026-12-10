@@ -2,24 +2,24 @@
 
 Smart Timetable and Exam Scheduler for universities. The product combines a deterministic scheduling engine with a bilingual workspace for academic data, constraints, publishing, and sharing.
 
-This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). **Phase 3 is complete**: the pure TypeScript scheduling engine (`lib/scheduler`) — conflict-graph builder, Welsh-Powell greedy, DSATUR, backtracking with MRV/forward checking, room assignment with repair, simulated-annealing soft optimization, scoring/validation, per-placement explanations, incremental re-solve, a deterministic synthetic-instance generator, and full unit/performance tests. **Phase 4 is complete**: the database-row mapper (`lib/generation/mapper.ts`), the generator page running the engine in a Web Worker with progress and cancel (server route fallback above 500 sessions or without workers), persistence into `schedules`/`schedule_entries`/`scheduler_runs` with unscheduled reasons, bilingual print-friendly schedule views per group/doctor/room/building plus an exam calendar, and exports (PDF, Excel, CSV, iCal). **Phase 5 is complete**: drag-and-drop schedule editing with instant conflict validation, undo/redo, entry locks, version save/compare/restore/publish with public share links, and Supabase Realtime collaboration. **Phase 6 is complete**: the conflict graph visualizer (canvas + d3-force, colored by slot, with group/doctor/day filters, zoom/pan, and per-node blocked-slot explanations), on-demand Explain Why panels recomputed by the engine from schedule views and the editor, and a benchmark page comparing greedy, DSATUR, and backtracking in a Web Worker with Recharts charts and CSV export.
+This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). **Phase 3 is complete**: the pure TypeScript scheduling engine (`lib/scheduler`) — conflict-graph builder, Welsh-Powell greedy, DSATUR, backtracking with MRV/forward checking, room assignment with repair, simulated-annealing soft optimization, scoring/validation, per-placement explanations, incremental re-solve, a deterministic synthetic-instance generator, and full unit/performance tests. **Phase 4 is complete**: the database-row mapper (`lib/generation/mapper.ts`), the generator page running the engine in a Web Worker with progress and cancel (server route fallback above 500 sessions or without workers), persistence into `schedules`/`schedule_entries`/`scheduler_runs` with unscheduled reasons, bilingual print-friendly schedule views per group/doctor/room/building plus an exam calendar, and exports (PDF, Excel, CSV, iCal). **Phase 5 is complete**: drag-and-drop schedule editing with instant conflict validation, undo/redo, entry locks, version save/compare/restore/publish with public share links, and Supabase Realtime collaboration. **Phase 6 is complete**: the conflict graph visualizer (canvas + d3-force, colored by slot, with group/doctor/day filters, zoom/pan, and per-node blocked-slot explanations), on-demand Explain Why panels recomputed by the engine from schedule views and the editor, and a benchmark page comparing greedy, DSATUR, and backtracking in a Web Worker with Recharts charts and CSV export. **Phase 7 is complete**: server-only NVIDIA NIM assistance (`lib/ai`) — natural-language constraints with a confirm-before-save preview, Explain Why narratives, a conflict-resolution advisor whose suggestions are engine-computed, engine-ranked/validated, and applied only through `validateSchedule`, a scheduling assistant chat over read-only tools, and import-cleanup suggestions, all zod-validated, rate-limited, privacy-filtered, audit-logged, and bilingual.
 
 ---
 
 ## Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Next.js 15 (App Router), React 19, TypeScript strict |
-| Styling | Tailwind CSS v3, shadcn/ui primitives, CSS variables |
-| Backend | Supabase Postgres, Auth, Row Level Security, Storage, Realtime |
-| AI (later phases) | Gemini through `@google/genai`, server-side only |
-| Localization | next-intl, English and Arabic, logical CSS properties |
-| Forms | react-hook-form, zod (shared client/server schemas) |
-| Data fetching | TanStack Query, server components, server actions |
-| Client state | Zustand |
-| Charts / graphs | Recharts (benchmark), d3-force on canvas (conflict graph) |
-| Testing | Vitest + Testing Library, Playwright |
+| Layer           | Technology                                                      |
+| --------------- | --------------------------------------------------------------- |
+| Framework       | Next.js 15 (App Router), React 19, TypeScript strict            |
+| Styling         | Tailwind CSS v3, shadcn/ui primitives, CSS variables            |
+| Backend         | Supabase Postgres, Auth, Row Level Security, Storage, Realtime  |
+| AI              | NVIDIA NIM (OpenAI-compatible HTTP), server-side only (Phase 7) |
+| Localization    | next-intl, English and Arabic, logical CSS properties           |
+| Forms           | react-hook-form, zod (shared client/server schemas)             |
+| Data fetching   | TanStack Query, server components, server actions               |
+| Client state    | Zustand                                                         |
+| Charts / graphs | Recharts (benchmark), d3-force on canvas (conflict graph)       |
+| Testing         | Vitest + Testing Library, Playwright                            |
 
 ---
 
@@ -37,16 +37,17 @@ The production build deliberately does **not** require Supabase credentials. Wit
 
 ### Environment variables
 
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Yes for live features | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes for live features | Public anon key, protected by RLS |
-| `SUPABASE_SERVICE_ROLE_KEY` | Optional | Server-only operations that cannot use RLS |
-| `GEMINI_API_KEY` | Later phases | Server-only Gemini access |
-| `GEMINI_MODEL` | Later phases | Defaults to `gemini-2.5-flash` |
-| `NEXT_PUBLIC_SITE_URL` | Yes in production | Base URL for OAuth redirects and shareable invite links |
+| Variable                        | Required                       | Purpose                                                                                                |
+| ------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_SUPABASE_URL`      | Yes for live features          | Supabase project URL                                                                                   |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Yes for live features          | Public anon key, protected by RLS                                                                      |
+| `SUPABASE_SERVICE_ROLE_KEY`     | Optional                       | Server-only operations that cannot use RLS                                                             |
+| `NVIDIA_API_KEY`                | Optional (Phase 7 AI features) | Server-only NVIDIA NIM key. When missing, AI panels show setup notice; rest of app works unchanged     |
+| `NVIDIA_MODEL`                  | Optional                       | Defaults to `nvidia/nemotron-3-ultra-550b-a55b`                                                        |
+| `NVIDIA_BASE_URL`               | Optional                       | Defaults to `https://integrate.api.nvidia.com/v1`; use your self-hosted `/v1` base URL when applicable |
+| `NEXT_PUBLIC_SITE_URL`          | Yes in production              | Base URL for OAuth redirects and shareable invite links                                                |
 
-`SUPABASE_SERVICE_ROLE_KEY` and `GEMINI_API_KEY` must never be imported by client components. The admin client lives in `lib/supabase/admin.ts` and is guarded by `server-only`.
+`SUPABASE_SERVICE_ROLE_KEY` and `NVIDIA_API_KEY` must never be imported by client components. The admin client lives in `lib/supabase/admin.ts` and is guarded by `server-only`.
 
 ---
 
@@ -60,6 +61,8 @@ The production build deliberately does **not** require Supabase credentials. Wit
    - `20261209000400_data_management.sql` — audit triggers for academic data tables, the atomic `save_session(...)` RPC (session row plus group links), and the `seed_demo_data(organization_id, dataset)` RPC.
    - `20261209000500_phase4_generation.sql` — widens `schedule_entries.day` to exam offsets (0–366) and adds audit triggers for `schedules`/`scheduler_runs`.
    - `20261209000600_demo_exam_data.sql` — extends `seed_demo_data` with the demo `exam_config` upsert, adds the idempotent `seed_demo_exam_data(organization_id)` backfill RPC, and runs it once for workspaces the demo seeder already marked in `audit_log`.
+   - `20261210000100_phase5_editing.sql` — schedule-editing RPCs (atomic entry replacement, version cloning, publishing/share token).
+   - `20261210000200_phase7_ai_audit.sql` — the `log_ai_call(...)` security-definer RPC used to record AI calls in `audit_log` (counts/enums only).
 3. In **Authentication → URL Configuration**, set:
    - Site URL: your production URL.
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
@@ -118,7 +121,7 @@ lib/
   generation/               DB-row mapper, zod schemas, Web Worker + protocol, solver routing, persistence, exports (Phase 4)
   benchmark/                benchmark suite (rooms + dense slots-only), chart/CSV shaping, Web Worker + protocol (Phase 6)
   schedule/                 pure schedule helpers: focus filtering, grid building, exam dates (Phase 4); editor/history/diff (Phase 5); explain + graph-view models (Phase 6)
-  ai/                       server-only Gemini helpers (reserved for later phases)
+  ai/                       server-only NVIDIA NIM layer: client/config/audit, zod schemas, privacy filter, rate limiter, retrying JSON generation, parsers, advisor candidates, chat tools/loop, services (Phase 7)
   validations.ts            zod schemas with translation-key messages
   permissions.ts            role and last-admin rules shared by server and UI
   locale.ts                 locale resolution and path helpers
@@ -162,7 +165,7 @@ Server actions (`lib/actions/data.ts`, `lib/actions/import.ts`) re-check the cal
 
 ## Scheduling engine (Phase 3)
 
-`lib/scheduler` is a pure TypeScript module (no UI, Supabase, or Gemini imports; runnable in a Web Worker or on the server). Entry points:
+`lib/scheduler` is a pure TypeScript module (no UI, Supabase, or AI-provider imports; runnable in a Web Worker or on the server). Entry points:
 
 - `solveSchedule(input, options)` — full pipeline (below).
 - `resolveAffected(input, previousResult, changedSessionIds, options)` — incremental re-solve of only the affected conflict components.
@@ -178,12 +181,12 @@ Server actions (`lib/actions/data.ts`, `lib/actions/import.ts`) re-check the cal
 
 **Algorithms.**
 
-| Algorithm | Method | Notes |
-| --- | --- | --- |
-| `greedy` | Welsh-Powell: descending degree (tie: input order), earliest feasible start | Baseline; `nodesExplored` = placement attempts |
-| `dsatur` | Max saturation (domain starts blocked by colored neighbors), tie-break degree, binary heap with lazy deletion | `nodesExplored` = placement attempts |
-| `backtracking` | MRV + forward checking (neighbor domains pruned on overlap and hard custom constraints), values in slot order | `timeoutMs`/`maxNodes` budgets; on abort or unsatisfiability returns the deepest partial assignment seen, flags in `stats` |
-| `auto` (default) | Runs greedy + DSATUR, picks the better by (scheduled desc, colors asc, score asc); if sessions remain unscheduled and the instance has ≤ 300 sessions, also tries backtracking | `stats.requestedAlgorithm` records `'auto'` |
+| Algorithm        | Method                                                                                                                                                                         | Notes                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `greedy`         | Welsh-Powell: descending degree (tie: input order), earliest feasible start                                                                                                    | Baseline; `nodesExplored` = placement attempts                                                                             |
+| `dsatur`         | Max saturation (domain starts blocked by colored neighbors), tie-break degree, binary heap with lazy deletion                                                                  | `nodesExplored` = placement attempts                                                                                       |
+| `backtracking`   | MRV + forward checking (neighbor domains pruned on overlap and hard custom constraints), values in slot order                                                                  | `timeoutMs`/`maxNodes` budgets; on abort or unsatisfiability returns the deepest partial assignment seen, flags in `stats` |
+| `auto` (default) | Runs greedy + DSATUR, picks the better by (scheduled desc, colors asc, score asc); if sessions remain unscheduled and the instance has ≤ 300 sessions, also tries backtracking | `stats.requestedAlgorithm` records `'auto'`                                                                                |
 
 All three honor the same hard rules: pinned sessions are seeded first (a pin conflicting with an earlier pin is unscheduled as `locked_conflict`), static domains, neighbor overlap, and hard custom constraints (`max_sessions_per_day`, `max_hours_per_day`, `max_consecutive_periods`, `preferred_days`, `avoid_late_slots`, `exam_max_per_day`, `exam_min_gap_slots`, doctor/room unavailability). Seeded runs are deterministic.
 
@@ -205,11 +208,11 @@ All three honor the same hard rules: pinned sessions are seeded first (a pin con
 
 **Benchmark snapshot (1000 sessions).** `tests/unit/scheduler-performance.test.ts` generates a deterministic 1000-session instance (seed 42; 5 days × 8 periods, optimization off) and solves it with each algorithm. Latest measured run (Vitest, this machine; runtimes include rooms, repair, scoring, and explanations and will vary by hardware — scheduled/colors/score are deterministic for the seed):
 
-| Algorithm | Runtime | Colors used | Score | Scheduled |
-| --- | --- | --- | --- | --- |
-| Greedy | 748.3 ms | 36 | 8889.242 | 1000/1000 |
-| DSATUR | 763.4 ms | 36 | 9195.369 | 1000/1000 |
-| Backtracking | 666.1 ms | 36 | 8909.201 | 1000/1000 |
+| Algorithm    | Runtime  | Colors used | Score    | Scheduled |
+| ------------ | -------- | ----------- | -------- | --------- |
+| Greedy       | 748.3 ms | 36          | 8889.242 | 1000/1000 |
+| DSATUR       | 763.4 ms | 36          | 9195.369 | 1000/1000 |
+| Backtracking | 666.1 ms | 36          | 8909.201 | 1000/1000 |
 
 Every session now schedules: the Phase 6 generator produces enough lab rooms with cohort-sized capacities (see decision 32), so room scarcity no longer strands labs. The test asserts ≥ 900 scheduled, `colorsUsed` within the grid, finite scores, < 30 s per algorithm, and zero hard violations for the greedy result.
 
@@ -248,16 +251,66 @@ Either way results are persisted by `lib/generation/persist.ts` into a new `sche
 
 ---
 
+## NVIDIA NIM AI assistance (Phase 7)
+
+AI assists; the deterministic scheduling engine decides. All AI code lives in `lib/ai` and runs **server-side only**. The only AI provider is **NVIDIA NIM**, using its OpenAI-compatible Chat Completions endpoint.
+
+### Required / optional server configuration
+
+```env
+NVIDIA_API_KEY=nvapi-...
+NVIDIA_MODEL=nvidia/nemotron-3-ultra-550b-a55b
+NVIDIA_BASE_URL=https://integrate.api.nvidia.com/v1
+```
+
+- Model: **`nvidia/nemotron-3-ultra-550b-a55b`**, NVIDIA Nemotron 3 Ultra (550B total / 55B active).
+- `NVIDIA_MODEL` is optional and defaults to that model.
+- `NVIDIA_BASE_URL` is optional; self-hosted NIM can point at its `/v1` base URL.
+- `NVIDIA_API_KEY` is read only in `lib/ai/config.ts`, passed only to `lib/ai/client-nvidia.ts`, and never reaches client components or bundles.
+- Key-less local NIM currently still needs a non-empty `NVIDIA_API_KEY` unless that check is explicitly relaxed.
+- Restart after changing model or endpoint. Confirm your NVIDIA account has access to this model.
+- Without `NVIDIA_API_KEY`, every AI surface shows a translated setup notice and its AI action is disabled; scheduling, deterministic advisor candidates, and all non-AI features keep working. Advisor output can remain engine-ranked without AI explanations.
+
+### Structured output + tool calling
+
+NVIDIA lists **function calling** for Nemotron 3 Ultra, but its model card does not list native structured output. We do not send unsupported response-format fields. Instead, prompts require one JSON object; `extractJsonObject` extracts it, **zod schemas** validate every response, and `generateJsonWithRetry` retries invalid JSON/schema output and transient failures with backoff. No invalid model output can be saved or applied.
+
+All Phase 7 schemas remain validated, including NL constraints, explanations, advisor ranking, chat proposals, and import cleanup. Final placements additionally require engine checks.
+
+For tool calls, the assistant uses NVIDIA NIM tools over four read-only aggregate tools. Nemotron 3 Ultra tool requests send:
+
+```json
+"chat_template_kwargs": { "enable_thinking": true, "force_nonempty_content": true }
+```
+
+Provider-returned assistant content is echoed back verbatim for tool round trips, including provider-specific reasoning fields; tool results use matching call ids. The bounded loop can call `get_doctor_load`, `get_room_usage`, `get_conflicts`, and `get_unscheduled_sessions`. Final answers are extracted into `{ message, proposals }`.
+
+### Safety, privacy, audit, retry/timeout
+
+Server actions in `lib/actions/ai.ts` are the primary entry points; thin route handlers under `app/api/ai/{constraints,explain,advisor,chat,import-cleanup,apply}` share auth, zod, per-user rate limiting, audit, validation, and error mapping. Stable errors include `aiNotConfigured`, `aiRateLimited`, `aiUnavailable`, `aiInvalidResponse`, and `aiTimeout`. Provider HTTP `429`, timeout, transient `5xx`, invalid responses, and schema errors follow bounded retry/backoff where applicable. Each call has a 60-second abort timeout. Per-user rate limiting is 20 calls/minute/user/feature (in-memory per process).
+
+Privacy filtering (`lib/ai/privacy.ts`): no student names, numbers, emails, phones, keys, or other personal data are sent; only opaque ids, group links, anonymized aggregates, and permitted staff/course/room labels are included. Sensitive import fields are masked **and** suggestions for them are dropped. Doctor/staff names may be sent where required. Audit entries contain counts, enums, model, feature, status, and latency only.
+
+### Phase 7 features
+
+- **Natural-language constraints** (Arabic/English): structured proposals resolved against workspace ids/names/codes and re-validated with `constraintFormSchema`; preview first; **nothing saved until confirm**; saved through `saveConstraintAction`.
+- **Explain Why narrative**: engine explanation compacted to labeled facts; short bilingual narration; **Explain with AI**.
+- **Conflict-resolution advisor**: engine-computed change-slot, change-room, and swap candidates, filtered so no new hard violations; AI only ranks/explains; deterministic fallback. **Apply** re-runs `applyPlacementChanges` + engine validation + `replace_schedule_entries`.
+- **Scheduling assistant** (`/{locale}/assistant`): read-only facts, concrete proposals, explicit approval; editors only; `validateSchedule`; atomic persistence.
+- **Import cleanup**: first 200 mapped rows, sanitized; per-row/field suggestions for messy names, duplicates, ar/en mismatches; Accept/Reject individually or all; normal preview/commit flow.
+
+---
+
 ## Roles and permissions
 
-| Capability | Admin | Scheduler | Viewer |
-| --- | --- | --- | --- |
-| View workspace data | Yes | Yes | Yes |
-| Create/edit academic data | Yes | Yes | No |
-| Edit organization settings | Yes | No | No |
-| Invite members | Yes, any role | Yes, scheduler/viewer only | No |
-| Change roles / remove members | Yes | No | No |
-| Publish/share schedules | Yes | Yes | No (read-only) |
+| Capability                    | Admin         | Scheduler                  | Viewer         |
+| ----------------------------- | ------------- | -------------------------- | -------------- |
+| View workspace data           | Yes           | Yes                        | Yes            |
+| Create/edit academic data     | Yes           | Yes                        | No             |
+| Edit organization settings    | Yes           | No                         | No             |
+| Invite members                | Yes, any role | Yes, scheduler/viewer only | No             |
+| Change roles / remove members | Yes           | No                         | No             |
+| Publish/share schedules       | Yes           | Yes                        | No (read-only) |
 
 Rules enforced in both `lib/permissions.ts` and the database:
 
@@ -322,7 +375,7 @@ First-time Playwright setup:
 npx playwright install chromium
 ```
 
-Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema (including the Phase 2 entity schemas and form mapping), import header mapping, Arabic/English scalar parsing, row normalization with reference resolution and duplicate detection, entity-definition translation coverage, demo-dataset integrity (volumes, bilingual names, referential integrity), locale helpers, validation message mapping, action error mapping, UI utilities, the Phase 3 scheduling engine (graph builder, heap/RNG, all three algorithms, fixed/locked sessions, durations, rooms, hard exam/custom constraints, soft scoring, explanations, auto selection, optimization, incremental re-solve, determinism, and a 1000-session performance benchmark), Phase 4 (DB-row mapper including exam offsets and constraint conversion with warnings, result→entry/run-stats round-trips, solver routing threshold, CSV/Excel/iCal/PDF-model builders, and schedule-view filtering/grid/focus helpers), Phase 5 editor/history/diff helpers, and Phase 6 (on-demand explanation recomputation and panel shaping, conflict-graph view filtering/colors/options, benchmark inputs including lab-room sufficiency and dense slots-only separation, suite progress, chart grouping, CSV export, and the benchmark worker protocol). Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
+Unit tests cover catalog parity and ICU placeholders, error-code coverage, role and last-admin rules, every zod schema (including the Phase 2 entity schemas and form mapping), import header mapping, Arabic/English scalar parsing, row normalization with reference resolution and duplicate detection, entity-definition translation coverage, demo-dataset integrity (volumes, bilingual names, referential integrity), locale helpers, validation message mapping, action error mapping, UI utilities, the Phase 3 scheduling engine (graph builder, heap/RNG, all three algorithms, fixed/locked sessions, durations, rooms, hard exam/custom constraints, soft scoring, explanations, auto selection, optimization, incremental re-solve, determinism, and a 1000-session performance benchmark), Phase 4 (DB-row mapper including exam offsets and constraint conversion with warnings, result→entry/run-stats round-trips, solver routing threshold, CSV/Excel/iCal/PDF-model builders, and schedule-view filtering/grid/focus helpers), Phase 5 editor/history/diff helpers, and Phase 6 (on-demand explanation recomputation and panel shaping, conflict-graph view filtering/colors/options, benchmark inputs including lab-room sufficiency and dense slots-only separation, suite progress, chart grouping, CSV export, and the benchmark worker protocol), Phase 7 (AI privacy filter redaction/violation detection, rate-limiter windows and bucket isolation, structured-output schemas, retry/backoff/JSON extraction with a mocked NVIDIA client, NL target resolution against the editor schema, compact-explanation privacy, advisor slot/swap candidate generation and engine validation, chat tool aggregates, and the mocked function-calling chat loop). Playwright covers locale routing, English/Arabic landing pages, LTR/RTL attributes, auth screens, localized 404, and the unconfigured dashboard/settings states. E2E runs serially because the Next dev server compiles routes on demand and shares the `.next` cache.
 
 ---
 
@@ -339,27 +392,32 @@ Unit tests cover catalog parity and ICU placeholders, error-code coverage, role 
 9. **`profiles.active_organization_id`** is the source of truth for the active workspace; the shell switcher updates it and refreshes server data.
 10. **Cairo + Inter** are loaded with `next/font` rather than remote CSS imports, avoiding layout shift and external runtime requests.
 11. **`app/[locale]/[...rest]`** exists so unknown localized URLs render the translated 404 instead of Next's default global page (there is no root `app/layout.tsx`; the locale layout owns `<html>` and `<body>`).
-12. **Phase 1 scope.** Phase 1 deliberately excluded the scheduling engine UI, academic data CRUD, constraints management, schedule generation, publishing/export, Gemini features, and demo seed data; Phase 2 delivered the data items, and the rest remains for later phases.
+12. **Phase 1 scope.** Phase 1 deliberately excluded the scheduling engine UI, academic data CRUD, constraints management, schedule generation, publishing/export, AI features, and demo seed data; Phase 2 delivered the data items, and the rest remains for later phases.
 13. **Phase 2 data layer decisions.** One metadata-driven resource UI (`lib/data/entities.ts`) renders all ten sections so search, filters, pagination, and forms behave identically; dialogs submit `FormData` to server actions validated by the shared zod schemas (no duplicated client schemas). Reference ownership is re-validated on the server beyond RLS, sessions save through the atomic `save_session` RPC, and academic tables write to `audit_log` via triggers. Import parsing (SheetJS) and column mapping run in the browser, but normalization and all writes happen on the server; templates and error reports are generated client-side from the same import definitions.
 14. **Demo dataset.** `supabase/seed/demo-dataset.json` is generated by `scripts/generate-demo-dataset.mjs` (40 doctors, 60 courses, 25 groups, 30 rooms, 202 sessions including one exam per course, 188 enrollments, bilingual names throughout, plus a demo `exam_config`: 2026-12-13 to 2026-12-31, 3 slots per day, 60-minute minimum gap, max 2 exams per student per day) and loaded atomically through the `seed_demo_data` RPC, which refuses to run when academic data already exists and upserts the demo exam period (every organization already has a default `exam_config` row). The in-app button and `npm run seed:demo` share the same dataset and RPC.
 15. **Phase 3 engine types are DB-free.** `lib/scheduler/types.ts` holds plain engine input/output types only; mapping Supabase rows in/out is Phase 4 work, so the engine stays worker/server portable and unit-testable without a database.
 16. **Phase 3 hard/soft semantics.** Doctor daily maxima on the doctor input are soft overload targets (hard caps are explicit constraints); `examConfig` limits are hard; empty room lists mean room-blind coloring; `kind: 'lab'` implies a lab room. `colorsUsed` counts occupied period slots and `score` sums soft penalties only. These choices are documented with the constraint types in `lib/scheduler/types.ts`.
 17. **Phase 3 pipeline order.** Coloring → optional simulated-annealing slot optimization → best-fit rooms (lab-preserving) → room relocation repair → slot-move repair for room-starved sessions → final scoring (including building walking) and explanations. Backtracking returns its deepest partial assignment under timeout/node-limit instead of failing, and `auto` prefers DSATUR on exact ties.
-18. **Phase 3 explanations are machine-readable.** Placements carry blocked slots, conflicting neighbors, marginal constraint hits, per-slot alternatives, and room eligibility as stable codes/params; Phase 6 renders them and Phase 7 narrates them through Gemini. Marginal hit penalties are explanatory — authoritative totals live in `violations`/`score`, de-duplicated.
+18. **Phase 3 explanations are machine-readable.** Placements carry blocked slots, conflicting neighbors, marginal constraint hits, per-slot alternatives, and room eligibility as stable codes/params; Phase 6 renders them and Phase 7 narrates them through NVIDIA NIM. Marginal hit penalties are explanatory — authoritative totals live in `violations`/`score`, de-duplicated.
 19. **Phase 4 solver routing.** Inputs up to 500 sessions run in a Web Worker (`SERVER_SOLVE_SESSION_THRESHOLD` in `lib/generation/run-solve.ts`); larger inputs — or environments without Workers — use `POST /api/generate`. The engine is synchronous, so worker progress brackets the solve (preparing/solving stages plus an elapsed-time estimate capped at 92%) and cancel terminates the worker; the server route reports a solving/saving stage with the same elapsed estimate.
 20. **Phase 4 persistence shape.** One `schedule_entries` row per scheduled session at its start slot (the unique key allows no more); durations are recovered from `sessions` at view time. Unscheduled sessions and violations live in `scheduler_runs.stats` JSON (reason codes persisted, explanations not), which is also what the schedule detail page reads back for its unscheduled list and run summary. Worker results are re-validated server-side with `validateSchedule` before saving.
 21. **Phase 4 exam mapping.** Exam days are offsets from `exam_config.start_date`; a session `fixed_day` is read as an offset in exam mode; date-specific unavailability converts to offsets and weekday-only blocks expand to every matching offset; `min_gap_minutes` becomes empty slots via `ceil(gap / period_length_minutes)`. Timetable mode ignores date-only unavailability with a warning. Migration `0005` widens `schedule_entries.day` from 0–6 to 0–366 so exam offsets fit.
 22. **Phase 4 constraint rows.** `constraints.constraint_type` values map directly to engine constraint kinds (hyphens normalized); `doctor_preferences` become soft doctor-scoped constraints. Params accept camelCase or snake_case keys. Unknown types, soft `doctor_unavailable`/`room_unavailable`, invalid params, and references to unknown records are skipped with warnings (shown in the generator) rather than failing the run. Phase 5 adds the constraints editor; see decision 25 below.
 23. **Phase 4 PDF export.** PDFs are rasterized canvas pages embedded in jsPDF output using the loaded Cairo font, because jsPDF text cannot shape Arabic. CSV carries a UTF-8 BOM, Excel uses SheetJS (already a dependency), and iCal uses floating local times anchored as documented above.
 24. **Demo exam backfill.** Exam sessions written into the demo dataset run 2 periods for 3-hour courses and 3 for 4-hour courses, sit in halls, are never fixed (exam days are offsets from `exam_config.start_date`), and reuse each course's lecture doctor, enrolled groups, and cohort size — a rule that depends only on stored course fields, so the `seed_demo_exam_data` RPC can reproduce exactly those exams for workspaces that loaded the pre-exam demo data, without clearing anything else. The RPC upserts the same demo exam period and skips courses that already have an exam, so the "Load exam demo data" button (and `npm run seed:demo -- --exam-only`) is safe to run more than once; migration `0006` also runs it once for organizations marked `demo.seeded` in `audit_log`.
-25. **Phase 5 constraints editor.** `constraints.constraint_type`/`scope` stay free text in the database (the Phase 4 mapper already tolerates them), so the editor offers the supported engine types and scopes while showing stored rows with unknown types as read-only warnings instead of discarding them. `room_type_required` is deliberately *not* mapped to an engine constraint: the mapper resolves the most specific rule (session → course → kind → organization) into each session's `requiredRoomType`, and the engine's existing room-type checks enforce it. Soft/hard nature, weight, scope target, availability windows, day sets, and numeric params are validated with zod on the server, and every write is role-gated by RLS plus an action check.
+25. **Phase 5 constraints editor.** `constraints.constraint_type`/`scope` stay free text in the database (the Phase 4 mapper already tolerates them), so the editor offers the supported engine types and scopes while showing stored rows with unknown types as read-only warnings instead of discarding them. `room_type_required` is deliberately _not_ mapped to an engine constraint: the mapper resolves the most specific rule (session → course → kind → organization) into each session's `requiredRoomType`, and the engine's existing room-type checks enforce it. Soft/hard nature, weight, scope target, availability windows, day sets, and numeric params are validated with zod on the server, and every write is role-gated by RLS plus an action check.
 26. **Phase 5 entry locks.** A schedule pin is stored as `schedule_entries.locked` rather than mutating the academic session. The editor overlays entry locks onto the engine input (`applyEntryLocks`), so re-optimisation pins locked entries (including their room) and leaves unlocked academic `fixedSlot` sessions movable. Unlocking an entry clears the engine pin immediately, and the client re-applies locks from its local entries so a just-unlocked session can be dragged before the next server refresh.
 27. **Phase 5 versions are immutable clones.** Saving a version snapshots the current schedule into a new draft (`parent_id` points at the source, version number = next for the same organization/mode/name) and copies entries plus the latest scheduler run. Restoring an old version uses the same clone RPC, so history is never rewritten; publishing/unpublishing only changes that version's `status`/`published_at`/`share_token`.
 28. **Phase 5 public sharing uses an RPC.** The share page calls `get_public_schedule(token)`, a `SECURITY DEFINER` function available to `anon`, instead of opening anonymous RLS policies on schedules/entries. It returns only published schedules, resolves course/doctor/room/building/group labels server-side, and is deliberately token-scoped; rotating or unpublishing revokes access immediately.
-29. **Phase 5 drop validation.** Drops are checked in the browser for instant red/green feedback and re-checked on the server with the same `validateDrop` helper. Only *new* hard violations involving the dragged session block a drop, so pre-existing workspace conflicts do not freeze the editor; undo/redo and re-optimisation persist through the atomic `replace_schedule_entries` RPC. Supabase Realtime (`schedule_entries`, `schedules`) refreshes open editors after collaborator changes, with the server response remaining authoritative.
+29. **Phase 5 drop validation.** Drops are checked in the browser for instant red/green feedback and re-checked on the server with the same `validateDrop` helper. Only _new_ hard violations involving the dragged session block a drop, so pre-existing workspace conflicts do not freeze the editor; undo/redo and re-optimisation persist through the atomic `replace_schedule_entries` RPC. Supabase Realtime (`schedule_entries`, `schedules`) refreshes open editors after collaborator changes, with the server response remaining authoritative.
 30. **Phase 6 explanations are recomputed, never stored.** `explainSessionPlacement` in the pure engine rebuilds the solver context from a scheduler input plus placements and reuses `ExplanationBuilder`, so a saved schedule's Explanation Why panel is computed on open rather than read from storage (explanations are large and would go stale after manual edits). Schedule views fetch through a viewer-safe server action; the editor computes locally against its live entries (entry locks applied the same way as re-optimisation). Label maps (sessions, rooms, doctors, groups) travel with the payload so neighbor/room references render as localized names.
 31. **Phase 6 graph rendering.** The conflict visualizer renders to canvas (not SVG/DOM nodes) with a d3-force simulation, deterministic slot colors, and dimming of non-neighbors on selection; interaction is hit-tested in graph coordinates. The day filter's `-1` value is the unscheduled-only sentinel documented in `lib/schedule/graph-view.ts`.
 32. **Phase 6 generator and benchmark shapes.** `generateSyntheticInput` now creates `clamp(n/12, 12, 90)` rooms with a guaranteed 40% lab share (chosen by seeded index sampling) and capacities that fit the generated cohorts (labs 40–100, halls/seminars 40–130), so the normal mode schedules essentially every session (1000/1000 at seed 42) and room scarcity no longer masks slot-algorithm differences; `includeRooms: false` returns a slots-only instance. The benchmark's slots-only mode additionally compresses groups/doctors to `max(4, n/16)` and shortens the day to 6 periods, and bounds every run at 15 s / 60,000 nodes so dense backtracking terminates with a flagged partial result instead of hanging the worker.
+33. **Phase 7 transport.** AI features are implemented once as server actions (`lib/actions/ai.ts`) over services in `lib/ai/services.ts`, with thin `/api/ai/*` route handlers delegating to the same actions so HTTP status/Error-code mapping and the UI share one auth, zod, rate-limit, and audit path. The `AiClient` interface (`lib/ai/types.ts`) isolates NVIDIA NIM; unit tests mock it, and `lib/ai/client-nvidia.ts` implements the server-only HTTP adapter.
+34. **Phase 7 privacy boundaries.** Staff (doctor) names are sent where a feature must refer to a person; student personal data never is. The NL catalog selects students as id + group only, explanations replace shared-student ids with counts, chat tools expose aggregates, and import cleanup masks sensitive fields _and_ drops suggestions for them (so no accepted suggestion can clobber a real student name/number). Emails/phones are redacted everywhere, including for doctors.
+35. **Phase 7 advisor determinism.** Fix candidates are generated and validated by the engine (`validateSchedule`, no-new-hard-violations rule shared with the editor); AI only ranks candidates and writes reasons, with the deterministic (hard-delta, score-delta) order as fallback when AI is unconfigured/fails. Applying any suggestion — advisor or chat — re-validates on the server and persists atomically via `replace_schedule_entries`.
+36. **Phase 7 audit + rate limits.** `audit_log` has no authenticated-insert policy, so AI calls are logged through the `log_ai_call` security-definer RPC (migration `20261210000200_phase7_ai_audit.sql`), which whitelists feature/status and stores count metadata only. Rate limiting is an in-memory per-process sliding window (20/min/user/feature); on multi-instance serverless deployments each instance enforces it independently, which bounds per-session abuse without extra infrastructure.
+37. **Phase 7 chat shape.** The assistant runs a bounded tool loop (max 4 rounds) over read-only aggregate tools, then a second structured-extraction call produces `{message, proposals}`; if extraction fails, the conversational answer is returned with no proposals. Proposals are validated with the engine in the action layer, shown with valid/conflict badges, and applied only by editors after explicit approval.
 
 ---
 
@@ -369,7 +427,7 @@ Unit tests cover catalog parity and ICU placeholders, error-code coverage, role 
 - The service-role client is server-only and currently used only where an operation cannot be expressed through RLS (for example resolving an invitation by token).
 - All redirect targets pass through `safeRedirectPath` to block open redirects and control characters.
 - Input is validated with zod on the server; UUIDs and invite tokens are format-checked before queries.
-- Student personal data must never be sent to Gemini. The AI layer is not enabled in this phase.
+- Student personal data must never be sent to NVIDIA. Phase 7 enforces this with the `lib/ai/privacy.ts` sanitizer (redaction + anonymized aggregates), catalog queries that never select student names/numbers, audit logging through the `log_ai_call` RPC (counts only, no keys or personal data), per-user rate limits, and server-only access to `NVIDIA_API_KEY`.
 - HTML is rendered through React escaping; no user-provided HTML is injected.
 
 ---

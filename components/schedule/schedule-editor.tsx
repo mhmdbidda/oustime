@@ -49,6 +49,8 @@ import {
 import { validateSchedule } from '@/lib/scheduler';
 import { buildExplainPanelData, type ExplanationLabels } from '@/lib/schedule/explain';
 import { ExplainSessionButton } from '@/components/schedule/explain-panel';
+import { explainNarrativeAction } from '@/lib/actions/ai';
+import { AdvisorPanel } from '@/components/ai/advisor-panel';
 import type { SessionKind } from '@/lib/scheduler/types';
 import type { ScheduleEditorData } from '@/lib/supabase/queries/schedule-editor';
 import { createClient } from '@/lib/supabase/client';
@@ -668,6 +670,13 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                           .filter(Boolean)
                                           .join(' · ') || session.id,
                                       )}
+                                      onExplainWithAi={() =>
+                                        explainNarrativeAction({
+                                          scheduleId: data.schedule.id,
+                                          sessionId: entry.sessionId,
+                                          locale,
+                                        })
+                                      }
                                     />
                                     <button
                                       type="button"
@@ -824,6 +833,13 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                           [session.courseCode, session.courseName].filter(Boolean).join(' · ') ||
                             session.id,
                         )}
+                        onExplainWithAi={() =>
+                          explainNarrativeAction({
+                            scheduleId: data.schedule.id,
+                            sessionId: session.id,
+                            locale,
+                          })
+                        }
                       />
                     </div>
                     <p className="truncate font-medium" dir="auto">
@@ -833,6 +849,22 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                       {kinds(session.kind)}
                       {session.durationPeriods > 1 ? ` · ×${session.durationPeriods}` : ''}
                     </p>
+                    <div className="mt-2">
+                      <AdvisorPanel
+                        scheduleId={data.schedule.id}
+                        sessionId={session.id}
+                        sessionLabel={
+                          [session.courseCode, session.courseName].filter(Boolean).join(' · ') ||
+                          session.id
+                        }
+                        canEdit={canEdit}
+                        disabled={busy}
+                        onApplied={(nextEntries, nextValidation) => {
+                          setHistory((current) => resetHistory(current, nextEntries));
+                          setValidation(nextValidation);
+                        }}
+                      />
+                    </div>
                   </div>
                 ))
               )}

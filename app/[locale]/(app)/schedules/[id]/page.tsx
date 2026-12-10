@@ -10,6 +10,7 @@ import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ExportToolbar } from '@/components/schedule/export-toolbar';
 import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
+import { AdvisorPanel } from '@/components/ai/advisor-panel';
 import { ExamCalendar, ScheduleGrid } from '@/components/schedule/schedule-grid';
 import { Link } from '@/i18n/navigation';
 import { requireSession } from '@/lib/auth/session';
@@ -423,6 +424,12 @@ export default async function ScheduleDetailPage({
                         );
                       })}
                     </span>
+                    <AdvisorPanel
+                      scheduleId={schedule.id}
+                      sessionId={entry.sessionId}
+                      sessionLabel={entry.label}
+                      canEdit={canEditData(context.role)}
+                    />
                   </li>
                 ))}
               </ul>

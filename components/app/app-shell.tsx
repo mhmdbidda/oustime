@@ -16,6 +16,7 @@ import {
   Settings2,
   SlidersHorizontal,
   Sparkles,
+  Bot,
 } from 'lucide-react';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { cn, getInitials } from '@/lib/utils';
@@ -71,6 +72,7 @@ const navItems = [
   { href: '/constraints', key: 'constraints', icon: SlidersHorizontal },
   { href: '/schedules', key: 'schedules', icon: CalendarDays },
   { href: '/benchmark', key: 'benchmark', icon: BarChart3 },
+  { href: '/assistant', key: 'assistant', icon: Bot },
   { href: '/settings', key: 'settings', icon: Settings2 },
 ] as const;
 
@@ -297,17 +299,19 @@ export function AppShell({ organizations, activeOrganizationId, user, children }
   const [mobileOpen, setMobileOpen] = useState(false);
   const title = pathname.startsWith('/settings')
     ? common('settings')
-    : pathname.startsWith('/benchmark')
-      ? common('benchmark')
-      : pathname.startsWith('/generate')
-        ? common('generate')
-        : pathname.startsWith('/constraints')
-          ? common('constraints')
-          : pathname.startsWith('/schedules')
-            ? common('schedules')
-            : pathname.startsWith('/data')
-              ? common('data')
-              : common('dashboard');
+    : pathname.startsWith('/assistant')
+      ? common('assistant')
+      : pathname.startsWith('/benchmark')
+        ? common('benchmark')
+        : pathname.startsWith('/generate')
+          ? common('generate')
+          : pathname.startsWith('/constraints')
+            ? common('constraints')
+            : pathname.startsWith('/schedules')
+              ? common('schedules')
+              : pathname.startsWith('/data')
+                ? common('data')
+                : common('dashboard');
 
   return (
     <div className="min-h-dvh bg-muted/20">

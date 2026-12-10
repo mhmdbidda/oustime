@@ -8,6 +8,7 @@ import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ConstraintsManager } from '@/components/constraints/constraints-manager';
 import { Link } from '@/i18n/navigation';
+import { isAiConfigured } from '@/lib/ai/config';
 import { requireSession } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { canEditData } from '@/lib/permissions';
@@ -25,11 +26,7 @@ export async function generateMetadata({
   return { title: t('title') };
 }
 
-export default async function ConstraintsPage({
-  params,
-}: {
-  params: Promise<{ locale: string }>;
-}) {
+export default async function ConstraintsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('Constraints');
@@ -49,10 +46,7 @@ export default async function ConstraintsPage({
     redirect(localePath(locale, '/onboarding'));
   }
 
-  const result = await getConstraintEditorData(
-    context.active.organization.id,
-    locale as Locale,
-  );
+  const result = await getConstraintEditorData(context.active.organization.id, locale as Locale);
 
   if (result.status === 'error') {
     return (
@@ -72,5 +66,11 @@ export default async function ConstraintsPage({
     );
   }
 
-  return <ConstraintsManager data={result.data} canEdit={canEditData(context.role)} />;
+  return (
+    <ConstraintsManager
+      data={result.data}
+      canEdit={canEditData(context.role)}
+      aiConfigured={isAiConfigured()}
+    />
+  );
 }
