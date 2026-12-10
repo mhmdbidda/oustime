@@ -5,10 +5,7 @@ import { getSessionContext } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { canEditData } from '@/lib/permissions';
 import { createClient } from '@/lib/supabase/server';
-import {
-  mapSourceToSchedulerInput,
-  toPersistableResult,
-} from '@/lib/generation/mapper';
+import { mapSourceToSchedulerInput, toPersistableResult } from '@/lib/generation/mapper';
 import { persistGenerationResult } from '@/lib/generation/persist';
 import { generationRunOptionsSchema } from '@/lib/generation/schemas';
 import { getGenerationSource } from '@/lib/supabase/queries/generation';
@@ -29,7 +26,16 @@ export async function POST(request: Request): Promise<NextResponse> {
     return NextResponse.json({ ok: false, code: 'notConfigured' }, { status: 503 });
   }
 
-  const body: unknown = await request.json().catch(() => null);
+  const raw = await request.text().catch(() => '');
+  if (new TextEncoder().encode(raw).byteLength > 64 * 1024) {
+    return NextResponse.json({ ok: false, code: 'invalidInput' }, { status: 413 });
+  }
+  let body: unknown = null;
+  try {
+    body = JSON.parse(raw) as unknown;
+  } catch {
+    body = null;
+  }
   const parsed = generationRunOptionsSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ ok: false, code: 'invalidInput' }, { status: 400 });

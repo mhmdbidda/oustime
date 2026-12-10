@@ -9,7 +9,6 @@
  * engine applies correct Arabic shaping with the loaded Cairo font — and
  * embeds the raster pages in a jsPDF document. See README "Phase 4".
  */
-import * as XLSX from 'xlsx';
 import type { SchedulerMode } from '@/lib/scheduler/types';
 
 export type ExportColumn =
@@ -94,15 +93,23 @@ function exportCell(entry: ExportEntry, column: ExportColumn): string {
   }
 }
 
+export function spreadsheetSafeCell(value: string): string {
+  return /^\s*[=+\-@]/.test(value) || /^[\t\r\n]/.test(value) ? `'${value}` : value;
+}
+
 function csvEscape(value: string): string {
-  return /[",\n\r]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  const output = spreadsheetSafeCell(value);
+  return /[",\n\r]/.test(output) ? `"${output.replace(/"/g, '""')}"` : output;
 }
 
 /** CSV with a UTF-8 BOM so Excel opens Arabic text correctly. */
 export function buildCsv(
   headers: Readonly<Record<ExportColumn, string>>,
   entries: readonly ExportEntry[],
-  unscheduled?: { headers: { session: string; reasons: string }; rows: readonly ExportUnscheduledRow[] },
+  unscheduled?: {
+    headers: { session: string; reasons: string };
+    rows: readonly ExportUnscheduledRow[];
+  },
 ): string {
   const lines: string[] = [];
   lines.push(EXPORT_COLUMNS.map((column) => csvEscape(headers[column])).join(','));
@@ -111,7 +118,9 @@ export function buildCsv(
   }
   if (unscheduled && unscheduled.rows.length > 0) {
     lines.push('');
-    lines.push([csvEscape(unscheduled.headers.session), csvEscape(unscheduled.headers.reasons)].join(','));
+    lines.push(
+      [csvEscape(unscheduled.headers.session), csvEscape(unscheduled.headers.reasons)].join(','),
+    );
     for (const row of unscheduled.rows) {
       lines.push([csvEscape(row.sessionLabel), csvEscape(row.reasonsLabel)].join(','));
     }
@@ -120,17 +129,21 @@ export function buildCsv(
 }
 
 /** Excel workbook buffer with a Schedule sheet and optional Unscheduled sheet. */
-export function buildExcelBuffer(
+export async function buildExcelBuffer(
   headers: Readonly<Record<ExportColumn, string>>,
   entries: readonly ExportEntry[],
-  unscheduled?: { headers: { session: string; reasons: string }; rows: readonly ExportUnscheduledRow[] },
-): Uint8Array<ArrayBuffer> {
+  unscheduled?: {
+    headers: { session: string; reasons: string };
+    rows: readonly ExportUnscheduledRow[];
+  },
+): Promise<Uint8Array<ArrayBuffer>> {
+  const XLSX = await import('xlsx');
   const aoa: string[][] = [
     EXPORT_COLUMNS.map((column) => headers[column]),
     ...entries.map((entry) => EXPORT_COLUMNS.map((column) => exportCell(entry, column))),
   ];
   const workbook = XLSX.utils.book_new();
-  const sheet = XLSX.utils.aoa_to_sheet(aoa);
+  const sheet = XLSX.utils.aoa_to_sheet(aoa.map((row) => row.map(spreadsheetSafeCell)));
   sheet['!cols'] = EXPORT_COLUMNS.map(() => ({ wch: 22 }));
   XLSX.utils.book_append_sheet(workbook, sheet, 'Schedule');
   if (unscheduled && unscheduled.rows.length > 0) {
@@ -138,12 +151,15 @@ export function buildExcelBuffer(
       [unscheduled.headers.session, unscheduled.headers.reasons],
       ...unscheduled.rows.map((row) => [row.sessionLabel, row.reasonsLabel]),
     ];
-    const unscheduledSheet = XLSX.utils.aoa_to_sheet(unscheduledAoa);
+    const unscheduledSheet = XLSX.utils.aoa_to_sheet(
+      unscheduledAoa.map((row) => row.map(spreadsheetSafeCell)),
+    );
     unscheduledSheet['!cols'] = [{ wch: 40 }, { wch: 60 }];
     XLSX.utils.book_append_sheet(workbook, unscheduledSheet, 'Unscheduled');
   }
   const output: unknown = XLSX.write(workbook, { type: 'array', bookType: 'xlsx' });
   if (output instanceof ArrayBuffer) return new Uint8Array(output);
+  if (output instanceof Uint8Array) return new Uint8Array(output);
   if (Array.isArray(output)) return new Uint8Array(output as number[]);
   if (typeof output === 'string') return new TextEncoder().encode(output);
   return new Uint8Array(0);
@@ -240,7 +256,7 @@ export function buildICalendar(
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    `PRODID:-//Smart Scheduler//${context.locale}//EN`,
+    `PRODID:-//Oustime//${context.locale}//EN`,
     'CALSCALE:GREGORIAN',
   ];
   const stamp = formatUtcStamp(now);
@@ -249,7 +265,8 @@ export function buildICalendar(
     const startMs = entryStartMs(entry, context);
     if (startMs === null) continue;
     const startMinutes = baseMinutes + entry.period * context.periodLengthMinutes;
-    const endMinutes = startMinutes + Math.max(1, entry.durationPeriods) * context.periodLengthMinutes;
+    const endMinutes =
+      startMinutes + Math.max(1, entry.durationPeriods) * context.periodLengthMinutes;
     const summary = [entry.courseCode, entry.courseName].filter(Boolean).join(' ').trim();
     const description = [
       `${entry.dayLabel} · ${entry.periodLabel}`,
@@ -262,7 +279,7 @@ export function buildICalendar(
     const location = [entry.roomLabel, entry.buildingLabel].filter(Boolean).join(' · ');
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${entry.sessionId}@smart-scheduler`,
+      `UID:${entry.sessionId}@oustime`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${formatLocalDateTime(startMs, startMinutes)}`,
       `DTEND:${formatLocalDateTime(startMs, endMinutes)}`,
@@ -287,7 +304,15 @@ export interface PdfTableModel {
   rows: string[][];
 }
 
-const PDF_COLUMNS: readonly ExportColumn[] = ['day', 'period', 'courseCode', 'courseName', 'doctor', 'room', 'groups'];
+const PDF_COLUMNS: readonly ExportColumn[] = [
+  'day',
+  'period',
+  'courseCode',
+  'courseName',
+  'doctor',
+  'room',
+  'groups',
+];
 
 export function buildPdfTableModel(
   headers: Readonly<Record<ExportColumn, string>>,

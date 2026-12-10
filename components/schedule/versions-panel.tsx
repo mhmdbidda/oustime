@@ -15,10 +15,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
-import {
-  createScheduleVersionAction,
-  publishScheduleAction,
-} from '@/lib/actions/schedule-editor';
+import { createScheduleVersionAction, publishScheduleAction } from '@/lib/actions/schedule-editor';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -31,6 +28,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { CopyButton } from '@/components/copy-button';
 import { formatDate } from '@/lib/utils';
 import type { Schedule } from '@/types/database';
@@ -52,6 +50,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
   const [pending, startTransition] = useTransition();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<Schedule | null>(null);
+  const [publishTarget, setPublishTarget] = useState<Schedule | null>(null);
 
   const current = versions.find((version) => version.id === schedule.id) ?? schedule;
   const previousVersion = versions.find((version) => version.version < current.version);
@@ -92,6 +91,12 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
       router.push(`/schedules/${result.scheduleId}/versions`);
       router.refresh();
     });
+  }
+
+  function confirmTogglePublish(): void {
+    const version = publishTarget;
+    setPublishTarget(null);
+    if (version) togglePublish(version);
   }
 
   function togglePublish(version: Schedule): void {
@@ -204,16 +209,23 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
           const shareUrl = shareUrls[version.id] ?? null;
           const isPublished = version.status === 'published';
           return (
-            <div
-              key={version.id}
-              className="rounded-xl border bg-background p-4"
-            >
+            <div key={version.id} className="rounded-xl border bg-background p-4">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <History className="size-4 text-muted-foreground" />
-                    <span className="font-semibold">{t('versionLabel', { version: version.version })}</span>
-                    <Badge variant={isPublished ? 'success' : version.status === 'draft' ? 'secondary' : 'outline'}>
+                    <span className="font-semibold">
+                      {t('versionLabel', { version: version.version })}
+                    </span>
+                    <Badge
+                      variant={
+                        isPublished
+                          ? 'success'
+                          : version.status === 'draft'
+                            ? 'secondary'
+                            : 'outline'
+                      }
+                    >
                       {statusT(version.status)}
                     </Badge>
                     {isCurrent ? <Badge variant="outline">{t('current')}</Badge> : null}
@@ -259,7 +271,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
                       <Button
                         size="sm"
                         variant={isPublished ? 'outline' : 'default'}
-                        onClick={() => togglePublish(version)}
+                        onClick={() => setPublishTarget(version)}
                         disabled={pending}
                       >
                         <Send className="me-1.5 size-4" />
@@ -272,8 +284,13 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
 
               {isPublished && shareUrl ? (
                 <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border bg-muted/30 p-2.5">
-                  <span className="text-xs font-medium text-muted-foreground">{t('shareLink')}</span>
-                  <code className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs" dir="ltr">
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {t('shareLink')}
+                  </span>
+                  <code
+                    className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs"
+                    dir="ltr"
+                  >
                     {shareUrl}
                   </code>
                   <CopyButton
@@ -294,6 +311,22 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
           );
         })}
       </div>
+
+      <ConfirmDialog
+        open={publishTarget !== null}
+        onOpenChange={(next) => {
+          if (!next) setPublishTarget(null);
+        }}
+        title={publishTarget?.status === 'published' ? t('unpublishTitle') : t('publishTitle')}
+        description={
+          publishTarget?.status === 'published'
+            ? t('unpublishDescription', { name: publishTarget.name })
+            : t('publishDescription', { name: publishTarget?.name ?? '' })
+        }
+        confirmLabel={publishTarget?.status === 'published' ? t('unpublish') : t('publish')}
+        pending={pending}
+        onConfirm={confirmTogglePublish}
+      />
 
       <AlertDialog
         open={restoreTarget !== null}

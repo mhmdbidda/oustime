@@ -7,9 +7,17 @@ type EmptyStateProps = {
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  titleAs?: 'h1' | 'h2' | 'p';
 };
 
-export function EmptyState({ icon: Icon, title, description, action, className }: EmptyStateProps) {
+export function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  action,
+  className,
+  titleAs = 'p',
+}: EmptyStateProps) {
   return (
     <div
       className={cn(
@@ -21,7 +29,13 @@ export function EmptyState({ icon: Icon, title, description, action, className }
         <Icon className="size-5" />
       </div>
       <div className="space-y-1">
-        <p className="text-sm font-semibold">{title}</p>
+        {titleAs === 'h1' ? (
+          <h1 className="text-sm font-semibold">{title}</h1>
+        ) : titleAs === 'h2' ? (
+          <h2 className="text-sm font-semibold">{title}</h2>
+        ) : (
+          <p className="text-sm font-semibold">{title}</p>
+        )}
         {description ? (
           <p className="mx-auto max-w-sm text-sm text-muted-foreground">{description}</p>
         ) : null}

@@ -16,7 +16,7 @@ export default function LocaleError({
   const t = useTranslations('Errors');
 
   useEffect(() => {
-    console.error(error);
+    console.error('Route error', error.digest ?? error.name);
   }, [error]);
 
   return (

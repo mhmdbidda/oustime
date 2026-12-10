@@ -3,28 +3,20 @@ import { DATA_ENTITIES, type DataEntity } from '@/lib/data/types';
 
 const uuidSchema = z.string().uuid('generic');
 
-const optionalText = (max: number) =>
-  z.string().trim().max(max, 'tooLong').optional();
+const optionalText = (max: number) => z.string().trim().max(max, 'tooLong').optional();
 
-const optionalEmail = z
-  .string()
-  .trim()
-  .max(254, 'tooLong')
-  .email('email')
-  .optional();
+const optionalEmail = z.string().trim().max(254, 'tooLong').email('email').optional();
 
 const optionalNumber = (min: number, max: number, integer = false) => {
-  const schema = integer
-    ? z.number().int('integer')
-    : z.number();
+  const schema = integer ? z.number().int('integer') : z.number();
 
   return schema.min(min, 'numberRange').max(max, 'numberRange').optional();
 };
 
 const requiredNumber = (min: number, max: number, integer = false) => {
   const schema = integer
-    ? z.number({ invalid_type_error: 'number' }).int('integer')
-    : z.number({ invalid_type_error: 'number' });
+    ? z.number({ error: 'number' }).int('integer')
+    : z.number({ error: 'number' });
 
   return schema.min(min, 'numberRange').max(max, 'numberRange');
 };
@@ -32,7 +24,11 @@ const requiredNumber = (min: number, max: number, integer = false) => {
 const codeSchema = z.string().trim().min(1, 'required').max(32, 'code');
 
 const nameSchema = (min: number, max: number) =>
-  z.string().trim().min(min, min >= 2 ? 'nameMin' : 'required').max(max, 'tooLong');
+  z
+    .string()
+    .trim()
+    .min(min, min >= 2 ? 'nameMin' : 'required')
+    .max(max, 'tooLong');
 
 const optionalDate = z
   .string()
@@ -55,8 +51,8 @@ export const buildingSchema = z.object({
   longitude: optionalNumber(-180, 180),
 });
 
-export const roomTypeSchema = z.enum(['hall', 'lab', 'seminar', 'online'], {
-  errorMap: () => ({ message: 'invalidValue' }),
+export const roomTypeSchema = z.enum(['hall', 'lab', 'seminar', 'online'] as const, {
+  error: 'invalidValue',
 });
 
 export const roomSchema = z.object({
@@ -83,10 +79,7 @@ export const doctorSchema = z.object({
   department: optionalText(120),
   maxHoursPerDay: requiredNumber(0.5, 24),
   maxSessionsPerDay: requiredNumber(1, 20, true),
-  preferredDays: z
-    .array(weekdaySchema)
-    .max(7, 'maxItems')
-    .optional(),
+  preferredDays: z.array(weekdaySchema).max(7, 'maxItems').optional(),
   active: z.boolean(),
 });
 
@@ -106,8 +99,8 @@ export const studentSchema = z.object({
   groupId: uuidSchema.optional(),
 });
 
-export const courseTypeSchema = z.enum(['lecture', 'lab', 'seminar'], {
-  errorMap: () => ({ message: 'invalidValue' }),
+export const courseTypeSchema = z.enum(['lecture', 'lab', 'seminar'] as const, {
+  error: 'invalidValue',
 });
 
 export const courseSchema = z.object({
@@ -121,8 +114,8 @@ export const courseSchema = z.object({
   requiresLab: z.boolean(),
 });
 
-export const sessionKindSchema = z.enum(['lecture', 'lab', 'section', 'exam'], {
-  errorMap: () => ({ message: 'invalidValue' }),
+export const sessionKindSchema = z.enum(['lecture', 'lab', 'section', 'exam'] as const, {
+  error: 'invalidValue',
 });
 
 export const sessionSchema = z
@@ -139,10 +132,10 @@ export const sessionSchema = z
     groupIds: z.array(uuidSchema).min(1, 'required').max(30, 'maxItems'),
     notes: optionalText(500),
   })
-  .refine(
-    (value) => (value.fixedDay === undefined) === (value.fixedPeriod === undefined),
-    { path: ['fixedPeriod'], message: 'fixedSlot' },
-  );
+  .refine((value) => (value.fixedDay === undefined) === (value.fixedPeriod === undefined), {
+    path: ['fixedPeriod'],
+    message: 'fixedSlot',
+  });
 
 export const enrollmentSchema = z
   .object({
@@ -176,11 +169,10 @@ function refineUnavailability<
       path: ['weekday'],
       message: 'weeklyOrDate',
     })
-    .refine(
-      (value) =>
-        (value.periodStart === undefined) === (value.periodEnd === undefined),
-      { path: ['periodEnd'], message: 'periodRange' },
-    )
+    .refine((value) => (value.periodStart === undefined) === (value.periodEnd === undefined), {
+      path: ['periodEnd'],
+      message: 'periodRange',
+    })
     .refine(
       (value) =>
         value.periodStart === undefined ||
@@ -240,12 +232,9 @@ export const initialEntityFormState: EntityFormState = { status: 'idle' };
 export function parseEntityData<T extends DataEntity>(
   entity: T,
   input: Record<string, unknown>,
-): z.SafeParseReturnType<EntityInputMap[T], EntityInputMap[T]> {
+): z.ZodSafeParseResult<EntityInputMap[T]> {
   const schema = entitySchemas[entity];
-  return schema.safeParse(input) as z.SafeParseReturnType<
-    EntityInputMap[T],
-    EntityInputMap[T]
-  >;
+  return schema.safeParse(input) as z.ZodSafeParseResult<EntityInputMap[T]>;
 }
 
 const entitySchemas = {

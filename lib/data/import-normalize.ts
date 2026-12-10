@@ -48,10 +48,7 @@ export function normalizeHeader(value: string): string {
     .replace(/^_+|_+$/g, '');
 }
 
-export function autoMapHeaders(
-  entity: DataEntity,
-  headers: string[],
-): Record<string, string> {
+export function autoMapHeaders(entity: DataEntity, headers: string[]): Record<string, string> {
   const mapping: Record<string, string> = {};
   const used = new Set<string>();
 
@@ -92,7 +89,7 @@ export function buildMappedRows(
     for (const field of fields) {
       const sourceHeader = mapping[field.key];
 
-      if (sourceHeader && sourceHeader in source) {
+      if (sourceHeader && Object.prototype.hasOwnProperty.call(source, sourceHeader)) {
         mapped[field.key] = source[sourceHeader] ?? '';
       }
     }
@@ -143,10 +140,7 @@ export function parseBoolean(value: string | undefined): boolean | undefined {
     return undefined;
   }
 
-  const normalized = normalizeDigits(value)
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, '_');
+  const normalized = normalizeDigits(value).trim().toLowerCase().replace(/\s+/g, '_');
 
   if (trueValues.has(normalized)) {
     return true;
@@ -164,10 +158,7 @@ export function parseNumberValue(value: string | undefined): number | undefined 
     return undefined;
   }
 
-  const normalized = normalizeDigits(value)
-    .trim()
-    .replace(/\s+/g, '')
-    .replace(/,/g, '');
+  const normalized = normalizeDigits(value).trim().replace(/\s+/g, '').replace(/,/g, '');
 
   if (!normalized) {
     return undefined;
@@ -339,12 +330,7 @@ function text(raw: ImportSourceRow, key: string): string | undefined {
   return trimmed ? trimmed : undefined;
 }
 
-function addError(
-  errors: ImportRowError[],
-  code: string,
-  field?: string,
-  value?: string,
-): void {
+function addError(errors: ImportRowError[], code: string, field?: string, value?: string): void {
   if (errors.some((error) => error.code === code && error.field === field)) {
     return;
   }
@@ -367,19 +353,14 @@ function addFieldErrorOnce(
 
 const importCode = z.string().trim().min(1, 'required').max(32, 'code');
 const importName = z.string().trim().min(1, 'required').max(200, 'tooLong');
-const importOptionalText = (max: number) =>
-  z.string().trim().max(max, 'tooLong').optional();
+const importOptionalText = (max: number) => z.string().trim().max(max, 'tooLong').optional();
 const importOptionalUuid = z.string().uuid('generic').optional();
 const importOptionalNumber = (min: number, max: number, integer = true) => {
   const schema = integer ? z.number().int('integer') : z.number();
   return schema.min(min, 'numberRange').max(max, 'numberRange').optional();
 };
 const importOptionalDay = z.number().int('integer').min(0, 'weekday').max(6, 'weekday');
-const importOptionalPeriod = z
-  .number()
-  .int('integer')
-  .min(0, 'numberRange')
-  .max(20, 'numberRange');
+const importOptionalPeriod = z.number().int('integer').min(0, 'numberRange').max(20, 'numberRange');
 
 const buildingImportSchema = z.object({
   code: importCode,
@@ -395,8 +376,12 @@ const roomImportSchema = z.object({
   name: importName.max(120, 'tooLong'),
   name_ar: importOptionalText(120),
   building_id: importOptionalUuid,
-  capacity: z.number({ invalid_type_error: 'number' }).int('integer').min(1, 'numberRange').max(5000, 'numberRange'),
-  type: z.enum(['hall', 'lab', 'seminar', 'online'], { errorMap: () => ({ message: 'invalidValue' }) }),
+  capacity: z
+    .number({ error: 'number' })
+    .int('integer')
+    .min(1, 'numberRange')
+    .max(5000, 'numberRange'),
+  type: z.enum(['hall', 'lab', 'seminar', 'online'] as const, { error: 'invalidValue' }),
   floor: importOptionalNumber(-5, 50),
   equipment: z.array(z.string().max(60, 'tooLong')).max(20, 'maxItems').optional(),
   notes: importOptionalText(500),
@@ -435,7 +420,7 @@ const courseImportSchema = z.object({
   code: importCode,
   name: importName,
   name_ar: importOptionalText(200),
-  type: z.enum(['lecture', 'lab', 'seminar'], { errorMap: () => ({ message: 'invalidValue' }) }),
+  type: z.enum(['lecture', 'lab', 'seminar'] as const, { error: 'invalidValue' }),
   hours: z.number().int('integer').min(1, 'numberRange').max(24, 'numberRange'),
   level: importOptionalNumber(1, 12),
   department: importOptionalText(120),
@@ -446,11 +431,11 @@ const sessionImportSchema = z
   .object({
     course_id: importOptionalUuid,
     doctor_id: importOptionalUuid,
-    kind: z.enum(['lecture', 'lab', 'section', 'exam'], { errorMap: () => ({ message: 'invalidValue' }) }),
+    kind: z.enum(['lecture', 'lab', 'section', 'exam'] as const, { error: 'invalidValue' }),
     duration_periods: z.number().int('integer').min(1, 'numberRange').max(4, 'numberRange'),
     expected_students: importOptionalNumber(1, 5000),
     required_room_type: z
-      .enum(['hall', 'lab', 'seminar', 'online'], { errorMap: () => ({ message: 'invalidValue' }) })
+      .enum(['hall', 'lab', 'seminar', 'online'] as const, { error: 'invalidValue' })
       .optional(),
     locked: z.boolean(),
     fixed_day: importOptionalDay.optional(),
@@ -569,11 +554,7 @@ function readBoolean(
   values[key] = parsed;
 }
 
-function readOptionalText(
-  raw: ImportSourceRow,
-  values: ImportNormalizedValues,
-  key: string,
-): void {
+function readOptionalText(raw: ImportSourceRow, values: ImportNormalizedValues, key: string): void {
   const input = text(raw, key);
 
   if (input) {
@@ -581,11 +562,7 @@ function readOptionalText(
   }
 }
 
-function readRequiredText(
-  raw: ImportSourceRow,
-  values: ImportNormalizedValues,
-  key: string,
-): void {
+function readRequiredText(raw: ImportSourceRow, values: ImportNormalizedValues, key: string): void {
   const input = text(raw, key);
 
   if (input) {
@@ -663,11 +640,7 @@ function readDate(
   values[key] = parsed;
 }
 
-function readListValue(
-  raw: ImportSourceRow,
-  values: ImportNormalizedValues,
-  key: string,
-): void {
+function readListValue(raw: ImportSourceRow, values: ImportNormalizedValues, key: string): void {
   const input = text(raw, key);
 
   if (input) {
@@ -739,9 +712,7 @@ function entityUniqueKey(
     entity === 'courses'
   ) {
     const code = values['code'];
-    return typeof code === 'string' && code
-      ? { key: code.toLowerCase(), field: 'code' }
-      : null;
+    return typeof code === 'string' && code ? { key: code.toLowerCase(), field: 'code' } : null;
   }
 
   if (entity === 'students') {
@@ -894,14 +865,7 @@ export function normalizeImportRow(
         values['duration_periods'] = 1;
       }
       readNumber(raw, values, errors, 'expected_students');
-      readEnum(
-        raw,
-        values,
-        errors,
-        'required_room_type',
-        parseRoomType,
-        'hall',
-      );
+      readEnum(raw, values, errors, 'required_room_type', parseRoomType, 'hall');
       if (!text(raw, 'required_room_type')) {
         delete values['required_room_type'];
       }

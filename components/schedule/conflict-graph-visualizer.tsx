@@ -103,6 +103,7 @@ export function ConflictGraphVisualizer({
     lastY: number;
     moved: number;
   }>({ nodeId: null, panning: false, lastX: 0, lastY: 0, moved: 0 });
+  const reducedMotionRef = useRef(false);
 
   const filtered = useMemo(
     () =>
@@ -205,6 +206,20 @@ export function ConflictGraphVisualizer({
     }
   }, []);
 
+  useEffect(() => {
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      reducedMotionRef.current = media.matches;
+      if (media.matches) {
+        simRef.current?.stop();
+        draw();
+      }
+    };
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, [draw]);
+
   // Canvas sizing (device pixels) + redraw on resize.
   useEffect(() => {
     const container = containerRef.current;
@@ -266,7 +281,13 @@ export function ConflictGraphVisualizer({
       .alphaDecay(0.03)
       .on('tick', draw);
     simRef.current = sim;
-    draw();
+    if (reducedMotionRef.current) {
+      sim.stop();
+      for (let iteration = 0; iteration < 150; iteration += 1) sim.tick();
+      draw();
+    } else {
+      draw();
+    }
     return () => {
       sim.stop();
       if (simRef.current === sim) simRef.current = null;
@@ -331,8 +352,12 @@ export function ConflictGraphVisualizer({
 
   const resetView = useCallback(() => {
     setTransform({ x: 0, y: 0, k: 1 });
-    simRef.current?.alpha(0.3).restart();
-    requestAnimationFrame(draw);
+    if (reducedMotionRef.current) {
+      draw();
+    } else {
+      simRef.current?.alpha(0.3).restart();
+      requestAnimationFrame(draw);
+    }
   }, [draw, setTransform]);
 
   const pointerPos = (event: React.PointerEvent<HTMLCanvasElement>) => {

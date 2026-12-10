@@ -18,10 +18,7 @@ export const DATA_ENTITIES = [
 
 export type DataEntity = (typeof DATA_ENTITIES)[number];
 
-export const AVAILABILITY_ENTITIES = [
-  'doctor_unavailability',
-  'room_unavailability',
-] as const;
+export const AVAILABILITY_ENTITIES = ['doctor_unavailability', 'room_unavailability'] as const;
 
 export type AvailabilityEntity = (typeof AVAILABILITY_ENTITIES)[number];
 
@@ -37,13 +34,7 @@ export type DataFieldValue = string | number | boolean | string[] | number[] | n
 
 export type RecordValues = Record<string, DataFieldValue>;
 
-export type BadgeTone =
-  | 'default'
-  | 'secondary'
-  | 'destructive'
-  | 'success'
-  | 'warning'
-  | 'outline';
+export type BadgeTone = 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'outline';
 
 export type DataCell =
   | { kind: 'text'; value: string; dir?: 'ltr' | 'rtl'; muted?: boolean }
@@ -64,25 +55,13 @@ export type SelectOption = {
 };
 
 export type StaticOptionSet =
-  | 'roomType'
-  | 'courseType'
-  | 'sessionKind'
-  | 'weekday'
-  | 'boolean'
-  | 'level';
+  'roomType' | 'courseType' | 'sessionKind' | 'weekday' | 'boolean' | 'level';
 
 export type DynamicOptionSet =
-  | 'buildings'
-  | 'rooms'
-  | 'doctors'
-  | 'groups'
-  | 'students'
-  | 'courses'
-  | 'departments';
+  'buildings' | 'rooms' | 'doctors' | 'groups' | 'students' | 'courses' | 'departments';
 
 export type OptionSource =
-  | { kind: 'static'; set: StaticOptionSet }
-  | { kind: 'dynamic'; set: DynamicOptionSet };
+  { kind: 'static'; set: StaticOptionSet } | { kind: 'dynamic'; set: DynamicOptionSet };
 
 export type FieldKind =
   | 'text'
@@ -123,12 +102,7 @@ export type EntityFilter = {
   options: OptionSource;
 };
 
-export type SearchRelationTable =
-  | 'buildings'
-  | 'rooms'
-  | 'doctors'
-  | 'courses'
-  | 'student_groups';
+export type SearchRelationTable = 'buildings' | 'rooms' | 'doctors' | 'courses' | 'student_groups';
 
 export type EntitySearchRelation = {
   table: SearchRelationTable;
@@ -216,9 +190,7 @@ export type DataListParams = {
   filters: Record<string, string>;
 };
 
-export type DataListResult =
-  | { status: 'ok'; rows: DataRow[]; total: number }
-  | { status: 'error' };
+export type DataListResult = { status: 'ok'; rows: DataRow[]; total: number } | { status: 'error' };
 
 export type ImportSourceRow = Record<string, string>;
 
@@ -246,7 +218,7 @@ export type ImportPreviewResult =
       rows: ImportPreviewRow[];
       errors: ImportRowError[];
     }
-  | { status: 'error'; code: string };
+  | { status: 'error'; code: string; retryAfterSeconds?: number };
 
 export type ImportCommitResult =
   | {
@@ -257,7 +229,7 @@ export type ImportCommitResult =
       skipped: number;
       errors: ImportRowError[];
     }
-  | { status: 'error'; code: string };
+  | { status: 'error'; code: string; retryAfterSeconds?: number };
 
 export const IMPORT_ROW_LIMIT = 2000;
 export const IMPORT_FILE_SIZE_LIMIT = 5 * 1024 * 1024;

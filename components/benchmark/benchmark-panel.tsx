@@ -282,7 +282,7 @@ export function BenchmarkPanel() {
     document.body.appendChild(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   }, [rows, seedText]);
 
   const current = progress.current;

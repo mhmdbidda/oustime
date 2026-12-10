@@ -8,6 +8,11 @@ import { getSessionContext } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { canEditData, type Role } from '@/lib/permissions';
 import { mapDatabaseError } from '@/lib/actions/shared';
+import {
+  advisorRateLimiter,
+  applyRateLimiter,
+  retryAfterSeconds as rateLimitRetryAfterSeconds,
+} from '@/lib/security/rate-limit';
 import { resolveLocale } from '@/lib/locale';
 import { buildChatToolData, type ChatToolLabels } from '@/lib/ai/chat-tools';
 import {
@@ -255,6 +260,11 @@ export async function advisorSuggestionsAction(input: unknown): Promise<AdvisorS
   const gate = await requireMember();
   if (!gate.ok) return fail(gate.code);
 
+  const rateLimit = advisorRateLimiter.consume(gate.userId, 'advisor');
+  if (!rateLimit.allowed) {
+    return fail('aiRateLimited', { retryAfterSeconds: rateLimitRetryAfterSeconds(rateLimit) });
+  }
+
   const locale = resolveLocale(parsed.data.locale ?? null);
   const loaded = await loadScheduleContext(gate.organizationId, parsed.data.scheduleId, locale);
   if (!loaded) return fail('notFound');
@@ -315,7 +325,12 @@ export type ApplySuggestionResult =
       validation: EditorValidationSummary;
       score: number;
     }
-  | { ok: false; code: string; issues?: Array<{ code: string; sessionIds: string[] }> };
+  | {
+      ok: false;
+      code: string;
+      retryAfterSeconds?: number;
+      issues?: Array<{ code: string; sessionIds: string[] }>;
+    };
 
 const changeSchema = z.object({
   sessionId: z.string().uuid('generic'),
@@ -335,6 +350,11 @@ export async function applyAiSuggestionAction(input: unknown): Promise<ApplySugg
   if (!parsed.success) return fail('invalidInput');
   const gate = await requireEditor();
   if (!gate.ok) return fail(gate.code);
+
+  const rateLimit = applyRateLimiter.consume(gate.userId, 'apply');
+  if (!rateLimit.allowed) {
+    return fail('aiRateLimited', { retryAfterSeconds: rateLimitRetryAfterSeconds(rateLimit) });
+  }
 
   const locale = resolveLocale(parsed.data.locale ?? null);
   const loaded = await loadScheduleContext(gate.organizationId, parsed.data.scheduleId, locale);
@@ -397,7 +417,12 @@ const chatInputSchema = z.object({
       }),
     )
     .min(1, 'generic')
-    .max(20, 'generic'),
+    .max(20, 'generic')
+    .refine(
+      (messages) =>
+        messages.reduce((total, message) => total + message.content.length, 0) <= 80_000,
+      { message: 'generic' },
+    ),
 });
 
 export async function chatAction(input: unknown): Promise<ChatActionResult> {
@@ -484,9 +509,17 @@ export type ImportCleanupActionResult =
 const IMPORT_CLEANUP_SAMPLE_LIMIT = 200;
 
 const importCleanupInputSchema = z.object({
-  entity: z.string(),
-  mapping: z.record(z.string(), z.string()),
-  rows: z.array(z.record(z.string(), z.string().max(5000))).max(IMPORT_ROW_LIMIT),
+  entity: z.string().max(64),
+  mapping: z
+    .record(z.string().min(1).max(200), z.string().max(200))
+    .refine((mapping) => Object.keys(mapping).length <= 256, { message: 'maxItems' }),
+  rows: z
+    .array(
+      z
+        .record(z.string().min(1).max(200), z.string().max(5000))
+        .refine((row) => Object.keys(row).length <= 256, { message: 'maxItems' }),
+    )
+    .max(IMPORT_ROW_LIMIT),
   locale: localeSchema,
 });
 

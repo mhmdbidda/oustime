@@ -5,11 +5,10 @@ import { resolveLocale } from '@/lib/locale';
 export function fieldErrorsFromZod(error: ZodError): Record<string, string> {
   const fieldErrors: Record<string, string> = {};
 
-  for (const [field, messages] of Object.entries(error.flatten().fieldErrors)) {
-    const message = messages?.[0];
-    if (message) {
-      fieldErrors[field] = message;
-    }
+  for (const issue of error.issues) {
+    const firstSegment = issue.path[0];
+    const field = typeof firstSegment === 'string' ? firstSegment : String(firstSegment ?? '');
+    if (field && !fieldErrors[field]) fieldErrors[field] = issue.message;
   }
 
   return fieldErrors;
@@ -28,7 +27,10 @@ export function readText(formData: FormData, key: string): string {
 export function mapAuthError(message: string | undefined, status: number | undefined): string {
   const normalized = (message ?? '').toLowerCase();
 
-  if (normalized.includes('invalid login credentials') || normalized.includes('invalid credentials')) {
+  if (
+    normalized.includes('invalid login credentials') ||
+    normalized.includes('invalid credentials')
+  ) {
     return 'invalidCredentials';
   }
 

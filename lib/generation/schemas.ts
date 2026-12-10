@@ -122,7 +122,7 @@ export const saveGenerationResultSchema = z.object({
         weight: z.number().finite(),
         penalty: z.number().finite(),
         code: z.string().min(1).max(200),
-        params: z.record(z.union([z.string().max(500), z.number().finite()])),
+        params: z.record(z.string(), z.union([z.string().max(500), z.number().finite()])),
         sessionIds: z.array(uuidSchema).max(20_000),
       }),
     )
@@ -131,7 +131,9 @@ export const saveGenerationResultSchema = z.object({
 
 export type SaveGenerationResultInput = z.infer<typeof saveGenerationResultSchema>;
 
-export function toPersistableFromValidated(input: SaveGenerationResultInput): PersistableGenerationResult {
+export function toPersistableFromValidated(
+  input: SaveGenerationResultInput,
+): PersistableGenerationResult {
   return {
     mode: input.mode,
     seed: input.seed,

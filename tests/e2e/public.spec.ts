@@ -11,9 +11,7 @@ test.describe('locale routing and landing page', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
     await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      /clash-free schedules/i,
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(/clash-free schedules/i);
     await expect(page.getByRole('link', { name: /get started/i }).first()).toBeVisible();
   });
 
@@ -22,9 +20,7 @@ test.describe('locale routing and landing page', () => {
 
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(
-      'جداول خالية من التعارض',
-    );
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('جداول خالية من التعارض');
   });
 });
 
@@ -48,7 +44,9 @@ test.describe('authentication pages', () => {
 
   test('renders signup and password recovery pages', async ({ page }) => {
     await page.goto('/en/signup');
-    await expect(page.getByRole('heading', { level: 1, name: 'Create your account' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Create your account' }),
+    ).toBeVisible();
     await expect(page.getByLabel('Full name')).toBeVisible();
 
     await page.goto('/en/forgot-password');
@@ -75,6 +73,11 @@ test.describe('localized errors', () => {
 test.describe('workspace without Supabase credentials', () => {
   test('explains the missing configuration on the dashboard', async ({ page }) => {
     await page.goto('/en/dashboard');
+    await page.waitForURL(/\/login(?:\?|$)/, { timeout: 3000 }).catch(() => undefined);
+    test.skip(
+      page.url().includes('/login'),
+      'Supabase credentials are configured; unconfigured test does not apply.',
+    );
 
     await expect(page.getByText('Connect your Supabase project')).toBeVisible();
     await expect(page.getByText('Connect Supabase to see live data')).toBeVisible();
@@ -82,6 +85,11 @@ test.describe('workspace without Supabase credentials', () => {
 
   test('explains the missing configuration on settings', async ({ page }) => {
     await page.goto('/en/settings');
+    await page.waitForURL(/\/login(?:\?|$)/, { timeout: 3000 }).catch(() => undefined);
+    test.skip(
+      page.url().includes('/login'),
+      'Supabase credentials are configured; unconfigured test does not apply.',
+    );
 
     await expect(page.getByRole('heading', { level: 1, name: 'Settings' })).toBeVisible();
     await expect(page.getByText('Connect your Supabase project')).toBeVisible();

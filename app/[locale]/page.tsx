@@ -54,7 +54,7 @@ const previewDays = ['mon', 'tue', 'wed', 'thu', 'sun'] as const;
 const previewSessions: Record<string, { label: string; tone: string; span?: string }> = {
   'mon-1': { label: 'CS 201', tone: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' },
   'tue-2': { label: 'MATH 101', tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-  'wed-0': { label: 'PHYS 210', tone: 'bg-amber-500/20 text-amber-700 dark:text-amber-300' },
+  'wed-0': { label: 'PHYS 210', tone: 'bg-amber-500/20 text-amber-900 dark:text-amber-300' },
   'thu-3': { label: 'CS 201 · Lab', tone: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' },
   'sun-1': { label: 'ENGL 110', tone: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
   'wed-2': { label: 'MATH 101', tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
@@ -101,10 +101,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
       <main id="main-content" className="flex-1">
         <section className="hero-glow relative overflow-hidden border-b border-border/60">
-          <div className="grid-backdrop pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
+          <div
+            className="grid-backdrop pointer-events-none absolute inset-0 opacity-70"
+            aria-hidden="true"
+          />
           <div className="page-container relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="max-w-xl space-y-7 animate-fade-in">
-              <Badge variant="outline" className="gap-1.5 border-primary/30 bg-background/70 px-3 py-1 text-primary">
+            <div className="max-w-xl animate-fade-in space-y-7">
+              <Badge
+                variant="outline"
+                className="gap-1.5 border-primary/30 bg-background/70 px-3 py-1 text-primary"
+              >
                 <CalendarCheck className="size-3.5" />
                 {t('badge')}
               </Badge>
@@ -143,7 +149,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </div>
 
             <div className="relative mx-auto w-full max-w-xl animate-fade-in">
-              <div className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-emerald-400/10 blur-2xl" aria-hidden="true" />
+              <div
+                className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-emerald-400/10 blur-2xl"
+                aria-hidden="true"
+              />
               <div className="surface relative overflow-hidden p-4 sm:p-5">
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
@@ -209,10 +218,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           </div>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ key, icon: Icon }) => (
-              <div
-                key={key}
-                className="surface group p-6 transition-shadow hover:shadow-lift"
-              >
+              <div key={key} className="surface group p-6 transition-shadow hover:shadow-lift">
                 <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                   <Icon className="size-5" />
                 </div>

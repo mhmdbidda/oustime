@@ -10,6 +10,7 @@ import {
   type WorkerProgressMessage,
   type WorkerResponseMessage,
 } from './worker-protocol';
+import { compactScheduleResult } from './worker-result';
 
 const workerScope = self as DedicatedWorkerGlobalScope;
 
@@ -22,7 +23,12 @@ workerScope.addEventListener('message', (event: MessageEvent<unknown>) => {
   if (!isWorkerSolveRequest(request)) return;
   const { jobId, input, options } = request;
 
-  const preparing: WorkerProgressMessage = { type: 'progress', jobId, stage: 'preparing', percent: 5 };
+  const preparing: WorkerProgressMessage = {
+    type: 'progress',
+    jobId,
+    stage: 'preparing',
+    percent: 5,
+  };
   post(preparing);
   const solving: WorkerProgressMessage = { type: 'progress', jobId, stage: 'solving', percent: 20 };
   post(solving);
@@ -34,7 +40,7 @@ workerScope.addEventListener('message', (event: MessageEvent<unknown>) => {
       timeoutMs: options.timeoutMs,
       optimize: options.optimize,
     });
-    post({ type: 'result', jobId, result });
+    post({ type: 'result', jobId, result: compactScheduleResult(result) });
   } catch {
     post({ type: 'error', jobId, message: 'worker_failed' });
   }

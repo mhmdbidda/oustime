@@ -6,7 +6,6 @@ import { CalendarPlus, Download, FileSpreadsheet, FileText, Loader2, Printer } f
 import { toast } from 'sonner';
 import {
   buildCsv,
-  buildExcelBuffer,
   buildICalendar,
   buildPdfTableModel,
   EXPORT_COLUMNS,
@@ -39,7 +38,7 @@ function downloadBlob(blob: Blob, filename: string): void {
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function isArabicText(value: string): boolean {
@@ -82,12 +81,19 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
   const titleHeight = 150;
   const headerHeight = 62;
   const rowHeight = 54;
-  const rowsPerPage = Math.max(1, Math.floor((height - titleHeight - headerHeight - 90) / rowHeight));
+  const rowsPerPage = Math.max(
+    1,
+    Math.floor((height - titleHeight - headerHeight - 90) / rowHeight),
+  );
   const columnCount = Math.max(1, model.columns.length);
   const availableWidth = width - margin * 2;
   const columnWidth = availableWidth / columnCount;
 
-  const drawPage = (pageRows: string[][], pageIndex: number, pageCount: number): HTMLCanvasElement => {
+  const drawPage = (
+    pageRows: string[][],
+    pageIndex: number,
+    pageCount: number,
+  ): HTMLCanvasElement => {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -224,8 +230,9 @@ export function ExportToolbar({ entries, unscheduled, context, fileBase }: Expor
           `${fileBase}.csv`,
         );
       } else if (format === 'excel') {
+        const { buildExcelBuffer } = await import('@/lib/generation/exports');
         downloadBlob(
-          new Blob([buildExcelBuffer(headers, entries, unscheduledSection)], {
+          new Blob([await buildExcelBuffer(headers, entries, unscheduledSection)], {
             type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           }),
           `${fileBase}.xlsx`,
@@ -249,11 +256,7 @@ export function ExportToolbar({ entries, unscheduled, context, fileBase }: Expor
   }
 
   const disabled = entries.length === 0 || busy !== null;
-  const button = (
-    format: ExportFormat,
-    label: string,
-    Icon: typeof FileText,
-  ) => (
+  const button = (format: ExportFormat, label: string, Icon: typeof FileText) => (
     <Button
       key={format}
       type="button"

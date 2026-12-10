@@ -1,8 +1,8 @@
 {
-  "name": "smart-scheduler",
+  "name": "oustime",
   "version": "0.1.0",
   "private": true,
-  "description": "Smart Timetable and Exam Scheduler for universities",
+  "description": "Oustime — clash-free university timetables and exam schedules",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,10 +12,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:e2e:phase8": "playwright test tests/e2e/phase8",
+    "test:rls": "supabase test db",
+    "check:env": "node scripts/check-env-example.mjs",
+    "check:client-secrets": "node scripts/check-client-secrets.mjs",
+    "demo": "node scripts/demo-5-minute.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
     "seed:generate": "node scripts/generate-demo-dataset.mjs",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "analyze": "node scripts/analyze-bundle.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -53,11 +59,13 @@
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-    "zod": "^3.24.0",
+    "zod": "^4.6.7",
     "zustand": "^5.0.3"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/eslintrc": "^3.2.0",
+    "@next/bundle-analyzer": "^15.5.29",
     "@playwright/test": "^1.50.0",
     "@testing-library/jest-dom": "^6.6.0",
     "@testing-library/react": "^16.2.0",
@@ -72,11 +80,14 @@
     "eslint-config-next": "^15.5.0",
     "eslint-config-prettier": "^10.0.0",
     "jsdom": "^26.0.0",
-    "postcss": "^8.5.0",
+    "postcss": "^8.5.22",
     "prettier": "^3.4.0",
     "prettier-plugin-tailwindcss": "^0.6.0",
     "tailwindcss": "^3.4.17",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.11"
+  },
+  "overrides": {
+    "postcss": "^8.5.22"
   }
 }

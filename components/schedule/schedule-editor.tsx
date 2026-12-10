@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type * as React from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowLeft,
@@ -32,6 +33,7 @@ import {
   placementsFromEntries,
   validateDrop,
   type DropIssue,
+  type DropTarget,
   type EditorValidationSummary,
   type ScheduleEditorEntry,
 } from '@/lib/schedule/editor';
@@ -104,6 +106,12 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   const [validation, setValidation] = useState<EditorValidationSummary>(data.validation);
   const [dragging, setDragging] = useState<ScheduleEditorEntry | null>(null);
   const [feedback, setFeedback] = useState<Record<string, Feedback>>({});
+  const [keyboardSessionId, setKeyboardSessionId] = useState('');
+  const [keyboardDay, setKeyboardDay] = useState(0);
+  const [keyboardPeriod, setKeyboardPeriod] = useState(0);
+  const [keyboardRoomId, setKeyboardRoomId] = useState('');
+  const [keyboardFeedback, setKeyboardFeedback] = useState<DropIssue[]>([]);
+  const [keyboardAnnouncement, setKeyboardAnnouncement] = useState('');
   const [busy, setBusy] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [live, setLive] = useState(false);
@@ -117,6 +125,16 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     () => new Map(entries.map((entry) => [entry.sessionId, entry])),
     [entries],
   );
+  const entriesBySlot = useMemo(() => {
+    const result = new Map<string, ScheduleEditorEntry[]>();
+    for (const entry of entries) {
+      const key = `${entry.day}:${entry.period}`;
+      const list = result.get(key) ?? [];
+      list.push(entry);
+      result.set(key, list);
+    }
+    return result;
+  }, [entries]);
   const sessionById = useMemo(
     () => new Map(data.sessions.map((session) => [session.id, session])),
     [data.sessions],
@@ -125,6 +143,15 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   const unscheduled = useMemo(
     () => data.sessions.filter((session) => !entryBySession.has(session.id)),
     [data.sessions, entryBySession],
+  );
+  const sessionOptions = useMemo(
+    () =>
+      [...data.sessions].sort((a, b) => {
+        const aLabel = [a.courseCode, a.courseName].filter(Boolean).join(' ');
+        const bLabel = [b.courseCode, b.courseName].filter(Boolean).join(' ');
+        return aLabel.localeCompare(bLabel) || a.id.localeCompare(b.id);
+      }),
+    [data.sessions],
   );
   // `data.input` was built on the server from the entries at load time. Lock
   // toggles and realtime updates change locks locally, so re-apply them here
@@ -218,19 +245,23 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
         .then((result) => {
           if (!result.ok) {
             setHistory(previous);
-            if (result.issues && result.issues.length > 0) {
-              toast.error(result.issues.map(issueLabel).join(' · '));
-            } else {
-              toast.error(actionError(result.code));
-            }
+            const message =
+              result.issues && result.issues.length > 0
+                ? result.issues.map(issueLabel).join(' · ')
+                : actionError(result.code);
+            if (result.issues && result.issues.length > 0) setKeyboardFeedback(result.issues);
+            toast.error(message);
+            setKeyboardAnnouncement(message);
             return;
           }
           setHistory((current) => resetHistory(current, result.entries));
           setValidation(result.validation);
+          setKeyboardAnnouncement(t('moveSuccess'));
         })
         .catch(() => {
           setHistory(previous);
           toast.error(t('saveFailed'));
+          setKeyboardAnnouncement(t('saveFailed'));
         })
         .finally(() => {
           setBusy(false);
@@ -359,30 +390,44 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     setFeedback({});
   }
 
-  function dropAt(day: number, period: number): void {
-    if (!dragging || busy) return;
-    const target = { day, period };
-    const check = validateDrop(effectiveInput, entries, dragging.sessionId, target, {
+  function submitMove(sessionId: string, target: DropTarget): boolean {
+    if (!canEdit || busy || !sessionId) return false;
+    const check = validateDrop(effectiveInput, entries, sessionId, target, {
       baseValidation: baseValidation(),
     });
     if (!check.valid) {
-      toast.error(check.issues.map(issueLabel).join(' · ') || t('invalidDrop'));
-      endDrag();
-      return;
+      const message = check.issues.map(issueLabel).join(' · ') || t('invalidDrop');
+      toast.error(message);
+      setKeyboardFeedback(check.issues);
+      setKeyboardAnnouncement(message);
+      return false;
     }
-    const candidate = candidateEntries(entries, dragging.sessionId, target);
+    const current = entryBySession.get(sessionId);
+    const day = target.day;
+    const period = target.period;
+    const roomId = target.roomId === undefined ? (current?.roomId ?? null) : target.roomId;
+    const candidate = candidateEntries(entries, sessionId, target);
     const nextHistory = pushHistory(history, candidate);
-    endDrag();
+    setKeyboardFeedback([]);
+    setKeyboardAnnouncement(t('saving'));
     applyMutation(nextHistory, () =>
       moveEntryAction({
         scheduleId: data.schedule.id,
         locale,
-        sessionId: dragging.sessionId,
+        sessionId,
         day,
         period,
-        roomId: entryBySession.get(dragging.sessionId)?.roomId ?? null,
+        roomId,
       }),
     );
+    return true;
+  }
+
+  function dropAt(day: number, period: number): void {
+    if (!dragging || busy) return;
+    const sessionId = dragging.sessionId;
+    submitMove(sessionId, { day, period });
+    endDrag();
   }
 
   function dropRoom(roomId: string): void {
@@ -393,32 +438,55 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
       endDrag();
       return;
     }
-    const target = { day: current.day, period: current.period, roomId };
-    const check = validateDrop(effectiveInput, entries, dragging.sessionId, target, {
-      baseValidation: baseValidation(),
+    submitMove(dragging.sessionId, { day: current.day, period: current.period, roomId });
+    endDrag();
+  }
+
+  function chooseKeyboardSession(sessionId: string): void {
+    setKeyboardSessionId(sessionId);
+    const current = entryBySession.get(sessionId);
+    setKeyboardDay(current?.day ?? data.days[0] ?? 0);
+    setKeyboardPeriod(current?.period ?? 0);
+    setKeyboardRoomId(current?.roomId ?? data.rooms[0]?.id ?? '');
+    setKeyboardFeedback([]);
+    setKeyboardAnnouncement('');
+  }
+
+  function keyboardMove(): void {
+    if (!keyboardSessionId || busy || !canEdit) return;
+    const sessionId = keyboardSessionId;
+    submitMove(sessionId, {
+      day: keyboardDay,
+      period: keyboardPeriod,
+      roomId: keyboardRoomId || null,
     });
-    if (!check.valid) {
-      toast.error(check.issues.map(issueLabel).join(' · ') || t('invalidDrop'));
+  }
+
+  function isEditableTarget(target: EventTarget | null): boolean {
+    if (!(target instanceof HTMLElement)) return false;
+    return Boolean(target.closest('input, textarea, select, [contenteditable="true"]'));
+  }
+
+  function handleEditorKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
+    if (event.key === 'Escape') {
+      setKeyboardFeedback([]);
       endDrag();
       return;
     }
-    const candidate = candidateEntries(entries, dragging.sessionId, target);
-    const nextHistory = pushHistory(history, candidate);
-    endDrag();
-    applyMutation(nextHistory, () =>
-      moveEntryAction({
-        scheduleId: data.schedule.id,
-        locale,
-        sessionId: dragging.sessionId,
-        day: current.day,
-        period: current.period,
-        roomId,
-      }),
-    );
+    if (!(event.ctrlKey || event.metaKey) || event.altKey || isEditableTarget(event.target)) return;
+    const key = event.key.toLowerCase();
+    if (key === 'z') {
+      event.preventDefault();
+      if (event.shiftKey) redo();
+      else undo();
+    } else if (key === 'y') {
+      event.preventDefault();
+      redo();
+    }
   }
 
   function undo(): void {
-    if (busy || !canUndo(history)) return;
+    if (busy || !canEdit || !canUndo(history)) return;
     const next = undoHistory(history);
     applyMutation(next, () =>
       replaceEntriesAction({ scheduleId: data.schedule.id, locale, entries: next.present }),
@@ -426,7 +494,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function redo(): void {
-    if (busy || !canRedo(history)) return;
+    if (busy || !canEdit || !canRedo(history)) return;
     const next = redoHistory(history);
     applyMutation(next, () =>
       replaceEntriesAction({ scheduleId: data.schedule.id, locale, entries: next.present }),
@@ -473,7 +541,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   const lockedCount = entries.filter((entry) => entry.locked).length;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" onKeyDown={handleEditorKeyDown}>
       <div className="space-y-3">
         <Button variant="ghost" size="sm" className="-ms-2" asChild>
           <Link href={`/schedules/${data.schedule.id}`}>
@@ -516,11 +584,23 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-background p-3">
-        <Button variant="outline" size="sm" onClick={undo} disabled={!canUndo(history) || busy}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={undo}
+          disabled={!canUndo(history) || busy || !canEdit}
+          aria-keyshortcuts="Control+Z Meta+Z"
+        >
           <RotateCcw className="me-1.5 size-4" />
           {t('undo')}
         </Button>
-        <Button variant="outline" size="sm" onClick={redo} disabled={!canRedo(history) || busy}>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={redo}
+          disabled={!canRedo(history) || busy || !canEdit}
+          aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+        >
           <RotateCw className="me-1.5 size-4" />
           {t('redo')}
         </Button>
@@ -579,6 +659,143 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
         </div>
       ) : null}
 
+      <section
+        aria-labelledby="keyboard-move-title"
+        className="space-y-3 rounded-xl border bg-background p-4"
+      >
+        <div className="space-y-1">
+          <h2 id="keyboard-move-title" className="text-base font-semibold">
+            {t('keyboardMoveTitle')}
+          </h2>
+          <p className="text-sm text-muted-foreground">{t('keyboardMoveDescription')}</p>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-1.5">
+            <label htmlFor="keyboard-session" className="text-sm font-medium">
+              {t('session')}
+            </label>
+            <select
+              id="keyboard-session"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              value={keyboardSessionId}
+              disabled={!canEdit || busy || sessionOptions.length === 0}
+              onChange={(event) => chooseKeyboardSession(event.target.value)}
+            >
+              <option value="">{t('chooseSession')}</option>
+              {sessionOptions.map((session) => (
+                <option key={session.id} value={session.id}>
+                  {[session.courseCode, session.courseName, kinds(session.kind)]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="keyboard-day" className="text-sm font-medium">
+              {t('targetDay')}
+            </label>
+            <select
+              id="keyboard-day"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              value={keyboardDay}
+              disabled={!canEdit || busy}
+              onChange={(event) => setKeyboardDay(Number(event.target.value))}
+            >
+              {data.days.map((day) => (
+                <option key={day} value={day}>
+                  {data.dayLabels[day] ?? String(day)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="keyboard-period" className="text-sm font-medium">
+              {t('targetPeriod')}
+            </label>
+            <select
+              id="keyboard-period"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              value={keyboardPeriod}
+              disabled={!canEdit || busy}
+              onChange={(event) => setKeyboardPeriod(Number(event.target.value))}
+            >
+              {Array.from({ length: data.periodsPerDay }, (_, period) => (
+                <option key={period} value={period}>
+                  {data.periodLabels[period] ?? String(period + 1)}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="keyboard-room" className="text-sm font-medium">
+              {t('room')}
+            </label>
+            <select
+              id="keyboard-room"
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              value={keyboardRoomId}
+              disabled={!canEdit || busy}
+              onChange={(event) => setKeyboardRoomId(event.target.value)}
+            >
+              <option value="">{t('noRoom')}</option>
+              {data.rooms.map((room) => (
+                <option key={room.id} value={room.id}>
+                  {[room.code, room.name, t('capacity', { count: room.capacity })]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            onClick={keyboardMove}
+            disabled={!canEdit || busy || !keyboardSessionId}
+          >
+            {t('move')}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              if (keyboardSessionId) chooseKeyboardSession(keyboardSessionId);
+              else {
+                setKeyboardFeedback([]);
+                setKeyboardAnnouncement('');
+              }
+            }}
+            disabled={busy}
+          >
+            {t('cancel')}
+          </Button>
+          <span className="text-xs text-muted-foreground">{t('keyboardShortcuts')}</span>
+        </div>
+        {keyboardFeedback.length > 0 ? (
+          <div
+            role="alert"
+            className="rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm"
+          >
+            <p className="font-medium">{t('invalidDrop')}</p>
+            <ul className="mt-1 list-inside list-disc space-y-0.5">
+              {keyboardFeedback.map((issue, index) => (
+                <li key={`${issue.code}-${index}`}>{issueLabel(issue)}</li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        <p className="sr-only" aria-live="polite">
+          {keyboardAnnouncement}
+        </p>
+        <p className="sr-only" aria-live="assertive">
+          {keyboardFeedback.length > 0 ? keyboardFeedback.map(issueLabel).join(' · ') : ''}
+        </p>
+      </section>
+
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
         <div className="overflow-x-auto rounded-xl border bg-background">
           <table className="w-full min-w-[760px] border-collapse text-sm">
@@ -605,13 +822,18 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                     {data.periodLabels[period] ?? String(period + 1)}
                   </th>
                   {data.days.map((day) => {
-                    const cellEntries = entries.filter(
-                      (entry) => entry.day === day && entry.period === period,
-                    );
+                    const cellEntries = entriesBySlot.get(`${day}:${period}`) ?? [];
                     const state = dragging ? feedback[targetKey(day, period)] : undefined;
                     return (
                       <td
                         key={`${day}:${period}`}
+                        data-day={day}
+                        data-period={period}
+                        data-testid={`schedule-slot-${day}-${period}`}
+                        aria-label={t('slotLabel', {
+                          day: data.dayLabels[day] ?? String(day),
+                          period: data.periodLabels[period] ?? String(period + 1),
+                        })}
                         className={cn(
                           'min-h-20 border-b p-1.5 align-top transition-colors',
                           state && deleteFeedbackClass(state),
@@ -635,7 +857,28 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                             return (
                               <div
                                 key={entry.sessionId}
+                                data-session-id={entry.sessionId}
+                                data-testid={`scheduled-session-${entry.sessionId}`}
                                 draggable={canEdit && !entry.locked && !busy}
+                                tabIndex={canEdit && !entry.locked && !busy ? 0 : undefined}
+                                role="group"
+                                aria-label={t('sessionMoveLabel', {
+                                  session: session.courseCode || session.courseName,
+                                })}
+                                aria-keyshortcuts={canEdit && !entry.locked ? 'm' : undefined}
+                                onKeyDown={(event) => {
+                                  if (
+                                    event.target === event.currentTarget &&
+                                    event.key.toLowerCase() === 'm' &&
+                                    canEdit &&
+                                    !entry.locked &&
+                                    !busy
+                                  ) {
+                                    event.preventDefault();
+                                    chooseKeyboardSession(entry.sessionId);
+                                    document.getElementById('keyboard-session')?.focus();
+                                  }
+                                }}
                                 onDragStart={(event) => {
                                   event.dataTransfer.effectAllowed = 'move';
                                   event.dataTransfer.setData('text/plain', entry.sessionId);
@@ -800,7 +1043,27 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                 unscheduled.map((session) => (
                   <div
                     key={session.id}
+                    data-session-id={session.id}
+                    data-testid={`unscheduled-session-${session.id}`}
                     draggable={canEdit && !busy}
+                    tabIndex={canEdit && !busy ? 0 : undefined}
+                    role="group"
+                    aria-label={t('sessionMoveLabel', {
+                      session: session.courseCode || session.courseName,
+                    })}
+                    aria-keyshortcuts={canEdit ? 'm' : undefined}
+                    onKeyDown={(event) => {
+                      if (
+                        event.target === event.currentTarget &&
+                        event.key.toLowerCase() === 'm' &&
+                        canEdit &&
+                        !busy
+                      ) {
+                        event.preventDefault();
+                        chooseKeyboardSession(session.id);
+                        document.getElementById('keyboard-session')?.focus();
+                      }
+                    }}
                     onDragStart={(event) => {
                       event.dataTransfer.effectAllowed = 'move';
                       event.dataTransfer.setData('text/plain', session.id);

@@ -61,6 +61,19 @@ describe('buildCsv', () => {
     expect(csv).toContain('CS101');
   });
 
+  it('neutralizes spreadsheet formula injection and preserves quoting', () => {
+    const csv = buildCsv(headers, [
+      entry({ courseName: '=HYPERLINK("https://evil.example")' }),
+      entry({ courseCode: '+1', courseName: ' @SUM(1,1)' }),
+      entry({ courseName: ' -1' }),
+    ]);
+    expect(csv).toContain("'=HYPERLINK");
+    expect(csv).toContain("'+1");
+    expect(csv).toContain("' @SUM");
+    expect(csv).toContain("' -1");
+    expect(csv).not.toContain(',=HYPERLINK');
+  });
+
   it('appends an unscheduled section when rows are provided', () => {
     const csv = buildCsv(headers, [], {
       headers: { session: 'Unscheduled session', reasons: 'Reasons' },
@@ -72,8 +85,8 @@ describe('buildCsv', () => {
 });
 
 describe('buildExcelBuffer', () => {
-  it('creates Schedule and Unscheduled sheets readable by SheetJS', () => {
-    const buffer = buildExcelBuffer(headers, [entry()], {
+  it('creates Schedule and Unscheduled sheets readable by SheetJS', async () => {
+    const buffer = await buildExcelBuffer(headers, [entry()], {
       headers: { session: 'Unscheduled session', reasons: 'Reasons' },
       rows: [{ sessionLabel: 'CS102', reasonsLabel: 'No feasible slot' }],
     });
@@ -105,13 +118,21 @@ describe('buildICalendar', () => {
       examStartDate: '2026-09-07',
       periodLengthMinutes: 120,
     };
-    const ical = buildICalendar([entry({ day: 3, period: 0, durationPeriods: 1 })], context, new Date());
+    const ical = buildICalendar(
+      [entry({ day: 3, period: 0, durationPeriods: 1 })],
+      context,
+      new Date(),
+    );
     expect(ical).toContain('DTSTART:20260910T080000');
     expect(ical).toContain('DTEND:20260910T100000');
   });
 
   it('escapes commas and semicolons in text properties', () => {
-    const ical = buildICalendar([entry({ courseName: 'Math, Part; One' })], timetableContext, new Date());
+    const ical = buildICalendar(
+      [entry({ courseName: 'Math, Part; One' })],
+      timetableContext,
+      new Date(),
+    );
     expect(ical).toContain('Math\\, Part\\; One');
   });
 
@@ -130,7 +151,15 @@ describe('buildPdfTableModel', () => {
   it('selects document columns and maps localized labels', () => {
     const model = buildPdfTableModel(headers, [entry({ dayLabel: 'الاثنين' })], timetableContext);
     expect(model.title).toBe('Weekly timetable');
-    expect(model.columns).toEqual(['Day', 'Period', 'Course code', 'Course', 'Doctor', 'Room', 'Groups']);
+    expect(model.columns).toEqual([
+      'Day',
+      'Period',
+      'Course code',
+      'Course',
+      'Doctor',
+      'Room',
+      'Groups',
+    ]);
     expect(model.rows[0]?.[0]).toBe('الاثنين');
     expect(model.rows[0]?.[3]).toBe('Algorithms');
   });

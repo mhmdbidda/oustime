@@ -56,6 +56,7 @@ export default async function ScheduleVersionsPage({
       <div className="mx-auto max-w-2xl space-y-4">
         <EmptyState
           icon={CalendarRange}
+          titleAs="h1"
           title={schedulesT('notFoundTitle')}
           description={schedulesT('notFoundDescription')}
           action={

@@ -1,17 +1,9 @@
 import { z } from 'zod';
 import { ROLES } from '@/lib/permissions';
 
-export const emailSchema = z
-  .string()
-  .trim()
-  .min(1, 'required')
-  .max(254, 'email')
-  .email('email');
+export const emailSchema = z.string().trim().min(1, 'required').max(254, 'email').email('email');
 
-export const passwordSchema = z
-  .string()
-  .min(8, 'passwordMin')
-  .max(72, 'passwordMax');
+export const passwordSchema = z.string().min(8, 'passwordMin').max(72, 'passwordMax');
 
 export const loginSchema = z.object({
   email: emailSchema,
@@ -72,12 +64,12 @@ export const updateProfileSchema = z.object({
 
 export const inviteMemberSchema = z.object({
   email: emailSchema,
-  role: z.enum(ROLES, { errorMap: () => ({ message: 'role' }) }),
+  role: z.enum(ROLES, { error: 'role' }),
 });
 
 export const updateMemberRoleSchema = z.object({
   membershipId: z.string().uuid('generic'),
-  role: z.enum(ROLES, { errorMap: () => ({ message: 'role' }) }),
+  role: z.enum(ROLES, { error: 'role' }),
 });
 
 export const membershipIdSchema = z.object({

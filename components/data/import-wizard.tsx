@@ -2,7 +2,6 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import * as XLSX from 'xlsx';
 import {
   AlertTriangle,
   Check,
@@ -68,12 +67,15 @@ function downloadBlob(blob: Blob, filename: string): void {
   const anchor = document.createElement('a');
   anchor.href = url;
   anchor.download = filename;
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function csvEscape(value: string): string {
-  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+  const output = /^\s*[=+\-@]/.test(value) ? `'${value}` : value;
+  return /[",\n\r]/.test(output) ? `"${output.replace(/"/g, '""')}"` : output;
 }
 
 type CleanupSuggestionState = {
@@ -167,6 +169,7 @@ export function ImportWizard({
 
     try {
       const buffer = await file.arrayBuffer();
+      const XLSX = await import('xlsx');
       const workbook = XLSX.read(buffer, { type: 'array' });
       const sheetName = workbook.SheetNames[0];
 
@@ -222,7 +225,7 @@ export function ImportWizard({
     }
   }
 
-  function downloadTemplate(format: 'csv' | 'xlsx') {
+  async function downloadTemplate(format: 'csv' | 'xlsx') {
     const aoa = [importTemplateHeaders(entity), ...importTemplateRows(entity)];
 
     if (format === 'csv') {
@@ -234,6 +237,7 @@ export function ImportWizard({
       return;
     }
 
+    const XLSX = await import('xlsx');
     const sheet = XLSX.utils.aoa_to_sheet(aoa);
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, sheet, 'Template');
@@ -468,7 +472,7 @@ export function ImportWizard({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => downloadTemplate('csv')}
+                onClick={() => void downloadTemplate('csv')}
               >
                 <Download className="size-4" />
                 {importT('downloadCsv')}
@@ -477,7 +481,7 @@ export function ImportWizard({
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => downloadTemplate('xlsx')}
+                onClick={() => void downloadTemplate('xlsx')}
               >
                 <Download className="size-4" />
                 {importT('downloadExcel')}

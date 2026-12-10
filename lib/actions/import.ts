@@ -8,15 +8,17 @@ import { canEditData } from '@/lib/permissions';
 import { mapDatabaseError } from '@/lib/actions/shared';
 import { revalidateData } from '@/lib/data/revalidate';
 import {
+  importCommitRateLimiter,
+  importRateLimiter,
+  retryAfterSeconds as rateLimitRetryAfterSeconds,
+} from '@/lib/security/rate-limit';
+import {
   buildMappedRows,
   normalizeImportRow,
   type NormalizedImportRow,
 } from '@/lib/data/import-normalize';
 import { persistEntity } from '@/lib/data/persist';
-import {
-  getDataLookups,
-  getImportLookups,
-} from '@/lib/supabase/queries/data';
+import { getDataLookups, getImportLookups } from '@/lib/supabase/queries/data';
 import {
   IMPORT_ROW_LIMIT,
   isDataEntity,
@@ -27,24 +29,43 @@ import {
   type ImportSourceRow,
 } from '@/lib/data/types';
 
-const sourceRowSchema = z.record(z.string(), z.string().max(5000));
+const sourceRowSchema = z
+  .record(z.string().min(1).max(200), z.string().max(5000))
+  .refine((row) => Object.keys(row).length <= 256, { message: 'maxItems' })
+  .refine(
+    (row) =>
+      Object.keys(row).every((key) => !['__proto__', 'constructor', 'prototype'].includes(key)),
+    { message: 'invalidInput' },
+  );
 
 const importInputSchema = z.object({
-  entity: z.string(),
-  mapping: z.record(z.string(), z.string()),
+  entity: z.string().max(64),
+  mapping: z
+    .record(z.string().min(1).max(200), z.string().max(200))
+    .refine((mapping) => Object.keys(mapping).length <= 256, { message: 'maxItems' })
+    .refine(
+      (mapping) =>
+        Object.keys(mapping).every(
+          (key) => !['__proto__', 'constructor', 'prototype'].includes(key),
+        ),
+      { message: 'invalidInput' },
+    ),
   rows: z.array(sourceRowSchema).max(IMPORT_ROW_LIMIT),
 });
 
 type ImportInput = z.infer<typeof importInputSchema>;
 
-async function prepareImport(input: unknown): Promise<
+async function prepareImport(
+  input: unknown,
+  bucket: 'preview' | 'commit' = 'preview',
+): Promise<
   | {
       ok: true;
       entity: DataEntity;
       normalized: NormalizedImportRow[];
       usedKeys: Set<string>;
     }
-  | { ok: false; code: string }
+  | { ok: false; code: string; retryAfterSeconds?: number }
 > {
   const parsed = importInputSchema.safeParse(input);
 
@@ -64,6 +85,16 @@ async function prepareImport(input: unknown): Promise<
 
   if (!canEditData(context.role)) {
     return { ok: false, code: 'unauthorized' };
+  }
+
+  const limiter = bucket === 'commit' ? importCommitRateLimiter : importRateLimiter;
+  const rateLimit = limiter.consume(context.user.id, bucket);
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      code: 'rateLimited',
+      retryAfterSeconds: rateLimitRetryAfterSeconds(rateLimit),
+    };
   }
 
   const entity = parsed.data.entity;
@@ -96,13 +127,17 @@ function flattenErrors(normalized: NormalizedImportRow[]): ImportRowError[] {
   return errors;
 }
 
-export async function previewImportAction(
-  input: ImportInput,
-): Promise<ImportPreviewResult> {
-  const prepared = await prepareImport(input);
+export async function previewImportAction(input: ImportInput): Promise<ImportPreviewResult> {
+  const prepared = await prepareImport(input, 'preview');
 
   if (!prepared.ok) {
-    return { status: 'error', code: prepared.code };
+    return {
+      status: 'error',
+      code: prepared.code,
+      ...(prepared.retryAfterSeconds !== undefined
+        ? { retryAfterSeconds: prepared.retryAfterSeconds }
+        : {}),
+    };
   }
 
   const rows = prepared.normalized.map((row) => ({
@@ -123,13 +158,17 @@ export async function previewImportAction(
   };
 }
 
-export async function commitImportAction(
-  input: ImportInput,
-): Promise<ImportCommitResult> {
-  const prepared = await prepareImport(input);
+export async function commitImportAction(input: ImportInput): Promise<ImportCommitResult> {
+  const prepared = await prepareImport(input, 'commit');
 
   if (!prepared.ok) {
-    return { status: 'error', code: prepared.code };
+    return {
+      status: 'error',
+      code: prepared.code,
+      ...(prepared.retryAfterSeconds !== undefined
+        ? { retryAfterSeconds: prepared.retryAfterSeconds }
+        : {}),
+    };
   }
 
   const context = await getSessionContext();
@@ -151,13 +190,7 @@ export async function commitImportAction(
       continue;
     }
 
-    const result = await persistEntity(
-      supabase,
-      organizationId,
-      prepared.entity,
-      row.values,
-      null,
-    );
+    const result = await persistEntity(supabase, organizationId, prepared.entity, row.values, null);
 
     if (result.ok) {
       imported += 1;

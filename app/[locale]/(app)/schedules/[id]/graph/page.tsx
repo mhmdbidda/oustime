@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import dynamic from 'next/dynamic';
 import { redirect } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { ArrowLeft, CalendarRange, Network, ShieldAlert } from 'lucide-react';
@@ -6,13 +7,28 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/empty-state';
 import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
-import { ConflictGraphVisualizer } from '@/components/schedule/conflict-graph-visualizer';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
 import { requireSession } from '@/lib/auth/session';
 import { env } from '@/lib/env';
 import { getConflictGraphData } from '@/lib/supabase/queries/graph';
 import { localePath } from '@/lib/locale';
 import type { Locale } from '@/i18n/routing';
+
+const ConflictGraphVisualizer = dynamic(
+  () =>
+    import('@/components/schedule/conflict-graph-visualizer').then(
+      (module) => module.ConflictGraphVisualizer,
+    ),
+  {
+    loading: () => (
+      <div aria-busy="true" className="space-y-3">
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-[520px] w-full rounded-xl" />
+      </div>
+    ),
+  },
+);
 
 export async function generateMetadata({
   params,
@@ -53,15 +69,10 @@ export default async function ConflictGraphPage({
   }
 
   const weekdayKeys = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
-  const result = await getConflictGraphData(
-    context.active.organization.id,
-    id,
-    locale as Locale,
-    {
-      weekdayName: (day) => daysT(weekdayKeys[day] ?? 'sun'),
-      periodLabel: (period) => schedulesT('periodLabel', { period: period + 1 }),
-    },
-  );
+  const result = await getConflictGraphData(context.active.organization.id, id, locale as Locale, {
+    weekdayName: (day) => daysT(weekdayKeys[day] ?? 'sun'),
+    periodLabel: (period) => schedulesT('periodLabel', { period: period + 1 }),
+  });
 
   if (result.status === 'not_found') {
     return (

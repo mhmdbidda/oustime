@@ -1,8 +1,8 @@
-# Smart Scheduler
+# Oustime
 
-Smart Timetable and Exam Scheduler for universities. The product combines a deterministic scheduling engine with a bilingual workspace for academic data, constraints, publishing, and sharing.
+Smart Timetable and Exam Scheduler for universities. The product combines a deterministic scheduling engine with a bilingual workspace for academic data, constraints, publishing, sharing, accessibility, and optional AI assistance.
 
-This repository is being built in phases. **Phase 1 is complete**: project foundation, design system, Arabic/English localization with full RTL, database schema and row-level security, authentication, onboarding, the authenticated app shell, dashboard, and settings. **Phase 2 is complete**: academic data management (CRUD with search, filters, and pagination for buildings, rooms, doctors, student groups, students, courses, sessions, enrollments, and doctor/room unavailability), CSV/Excel import with column mapping, preview, error reports, and downloadable templates, plus a bilingual demo dataset (~40 doctors, 60 courses, 25 groups, 30 rooms). **Phase 3 is complete**: the pure TypeScript scheduling engine (`lib/scheduler`) — conflict-graph builder, Welsh-Powell greedy, DSATUR, backtracking with MRV/forward checking, room assignment with repair, simulated-annealing soft optimization, scoring/validation, per-placement explanations, incremental re-solve, a deterministic synthetic-instance generator, and full unit/performance tests. **Phase 4 is complete**: the database-row mapper (`lib/generation/mapper.ts`), the generator page running the engine in a Web Worker with progress and cancel (server route fallback above 500 sessions or without workers), persistence into `schedules`/`schedule_entries`/`scheduler_runs` with unscheduled reasons, bilingual print-friendly schedule views per group/doctor/room/building plus an exam calendar, and exports (PDF, Excel, CSV, iCal). **Phase 5 is complete**: drag-and-drop schedule editing with instant conflict validation, undo/redo, entry locks, version save/compare/restore/publish with public share links, and Supabase Realtime collaboration. **Phase 6 is complete**: the conflict graph visualizer (canvas + d3-force, colored by slot, with group/doctor/day filters, zoom/pan, and per-node blocked-slot explanations), on-demand Explain Why panels recomputed by the engine from schedule views and the editor, and a benchmark page comparing greedy, DSATUR, and backtracking in a Web Worker with Recharts charts and CSV export. **Phase 7 is complete**: server-only NVIDIA NIM assistance (`lib/ai`) — natural-language constraints with a confirm-before-save preview, Explain Why narratives, a conflict-resolution advisor whose suggestions are engine-computed, engine-ranked/validated, and applied only through `validateSchedule`, a scheduling assistant chat over read-only tools, and import-cleanup suggestions, all zod-validated, rate-limited, privacy-filtered, audit-logged, and bilingual.
+**Phases 1–8 are implemented.** Oustime provides foundation + i18n/RTL + Supabase RLS + authentication/onboarding; academic CRUD + CSV/Excel import + bilingual demo data; the pure `lib/scheduler` engine (Welsh–Powell, DSATUR, backtracking, room matching, simulated annealing, validation, explanations, incremental re-solve); Web Worker + server generation; schedule views; PDF/Excel/CSV/iCal exports; drag-and-drop editing + keyboard move + conflicts + undo/redo + locks + versions + public sharing + realtime; Conflict Graph; Explain Why; benchmarks; optional server-only NVIDIA NIM; Phase 8 polish, accessibility, performance, security, e2e, deployment, and a five-minute demo.
 
 ---
 
@@ -45,7 +45,14 @@ The production build deliberately does **not** require Supabase credentials. Wit
 | `NVIDIA_API_KEY`                | Optional (Phase 7 AI features) | Server-only NVIDIA NIM key. When missing, AI panels show setup notice; rest of app works unchanged     |
 | `NVIDIA_MODEL`                  | Optional                       | Defaults to `nvidia/nemotron-3-ultra-550b-a55b`                                                        |
 | `NVIDIA_BASE_URL`               | Optional                       | Defaults to `https://integrate.api.nvidia.com/v1`; use your self-hosted `/v1` base URL when applicable |
-| `NEXT_PUBLIC_SITE_URL`          | Yes in production              | Base URL for OAuth redirects and shareable invite links                                                |
+| `NEXT_PUBLIC_SITE_URL`          | Yes in production              | Base URL for OAuth redirects, shareable invite links, and canonical app links                          |
+| `SUPABASE_URL`                  | Optional demo seeding          | Fallback Supabase URL for `scripts/seed-demo.mjs` when `NEXT_PUBLIC_SUPABASE_URL` is absent            |
+| `SEED_ORG_ID`                   | Optional demo seeding          | Organization UUID passed to `npm run seed:demo`; `ORG_ID` is accepted as a fallback                    |
+| `ORG_ID`                        | Optional demo seeding          | Alias/fallback organization UUID for local seed scripts                                                |
+| `PLAYWRIGHT_BASE_URL`           | Optional e2e                   | Reuse an already-running app instead of starting `npm run dev`                                         |
+| `PLAYWRIGHT_LIVE`               | Optional live e2e              | Set to `1` to enable real Supabase journeys; unconfigured public checks run without it                 |
+
+Run `npm run check:env` to verify `.env.example` documents every application environment variable, includes production/demo/test keys, and contains no secret-looking placeholders. After `npm run build`, run `npm run check:client-secrets` to scan emitted `.next/static` output without printing secret values. Never put real secrets in `.env.example`; production secrets belong in Vercel/Supabase secret storage. `SUPABASE_SERVICE_ROLE_KEY`, `NVIDIA_API_KEY`, `SUPABASE_URL`, `SEED_ORG_ID`, `ORG_ID`, and `PLAYWRIGHT_*` are not browser configuration.
 
 `SUPABASE_SERVICE_ROLE_KEY` and `NVIDIA_API_KEY` must never be imported by client components. The admin client lives in `lib/supabase/admin.ts` and is guarded by `server-only`.
 
@@ -63,6 +70,7 @@ The production build deliberately does **not** require Supabase credentials. Wit
    - `20261209000600_demo_exam_data.sql` — extends `seed_demo_data` with the demo `exam_config` upsert, adds the idempotent `seed_demo_exam_data(organization_id)` backfill RPC, and runs it once for workspaces the demo seeder already marked in `audit_log`.
    - `20261210000100_phase5_editing.sql` — schedule-editing RPCs (atomic entry replacement, version cloning, publishing/share token).
    - `20261210000200_phase7_ai_audit.sql` — the `log_ai_call(...)` security-definer RPC used to record AI calls in `audit_log` (counts/enums only).
+   - `20261210000300_phase8_security.sql` — Phase 8 defense-in-depth organization-scoped references + AI audit metadata scrubbing. Before applying, run the included diagnostic checks; pre-existing cross-organization references must be repaired rather than silently rewritten.
 3. In **Authentication → URL Configuration**, set:
    - Site URL: your production URL.
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
@@ -429,6 +437,118 @@ Unit tests cover catalog parity and ICU placeholders, error-code coverage, role 
 - Input is validated with zod on the server; UUIDs and invite tokens are format-checked before queries.
 - Student personal data must never be sent to NVIDIA. Phase 7 enforces this with the `lib/ai/privacy.ts` sanitizer (redaction + anonymized aggregates), catalog queries that never select student names/numbers, audit logging through the `log_ai_call` RPC (counts only, no keys or personal data), per-user rate limits, and server-only access to `NVIDIA_API_KEY`.
 - HTML is rendered through React escaping; no user-provided HTML is injected.
+
+---
+
+## Phase 8 — polish, accessibility, performance, security, verification
+
+### Consistent UI and route states
+
+- Shared `ConfirmDialog`, `EmptyState`, `Skeleton`, shared `(app)` / `(auth)` / locale error + loading boundaries, per-route schedule/data loading where present, explicit empty/unconfigured/not-found/error/retry states, translated toasts, and localized confirmation for destructive/publishing actions.
+- Product name **Oustime**; English + Arabic; LTR + RTL; light + dark; logical CSS; responsive verification at **390×844 mobile**, **768×1024 tablet**, **1440×900 desktop**.
+- **Schedule editor keyboard alternative:** keyboard-move form for scheduled + unscheduled sessions; session/day/period/room selection; hard-conflict feedback; cancel; M shortcut on a focused session; `Ctrl/Cmd+Z`, `Ctrl/Cmd+Shift+Z`, `Ctrl+Y`; keyboard-safe form-control checks; `Escape`; ARIA live regions; test hooks `keyboard-session`, `keyboard-day`, `keyboard-period`, `keyboard-room`, `schedule-slot-*`, `scheduled-session-*`, `unscheduled-session-*`.
+- Existing keyboard-accessible schedule tables, native buttons/forms, shared Radix dialogs, skip link, focus rings, translated labels, print output; Conflict Graph keyboard pan/zoom + neighbor list + `prefers-reduced-motion`; reduced-motion CSS + JS; contrast-token adjustments.
+- Global error uses next-intl rather than hardcoded copy; close buttons and shared symbols localized; no raw injected HTML.
+
+### Performance
+
+- Conflict Graph `next/dynamic`, `ssr:false`, skeleton; loaded only on that route and when nodes exist in the rendered component.
+- Benchmark panel `next/dynamic`; chart-heavy route split; verify Recharts chunks are not in shared initial JS. The page also has skeleton + empty + error + retry.
+- PDF `jspdf` remains `import()`-ed inside PDF export; PDF rendering is separate from initial schedule rendering; verify `jspdf` is not fetched before clicking PDF. Arabic canvas + Cairo shaping remains; PDF pages are emitted per table page. Verify chunking for very large 1000-session PDFs in profiling.
+- `xlsx` removed from eager schedule-export import; `buildExcelBuffer` uses `await import('xlsx')` only on Excel; schedule CSV/iCal/PDF-model helpers remain lightweight; `xlsx` dynamically loaded in `ImportWizard` for file reading + XLSX templates. Excel output applies spreadsheet-formula protection.
+- Schedule editor `entriesBySlot` memoization + session/slot maps; schedule editor avoids per-cell full-array filtering.
+- **Worker transfer:** `compactScheduleResult` removes recomputed `explanation` trees before `postMessage`; placements, `occupiedSlots`, `unscheduled`, violations, score, stats, seed/mode remain; **Explain Why** recomputes on demand. Server `POST /api/generate` remains fallback above `SERVER_SOLVE_SESSION_THRESHOLD` (500); engine itself remains worker + server.
+- Scheduling-engine **1000-session unit benchmark** covers Welsh–Powell + DSATUR + backtracking + validation. **Browser responsiveness, cancel, memory, render, export, Conflict Graph, and heartbeat checks** are required release checks, not claims inferred from unit runtime.
+- Bundle baseline before Phase 8: shared **103 kB**; `/data/import` **322 kB**; `/schedules/[id]` **333 kB**; `/schedules/[id]/edit` **267 kB**; `/benchmark` **259 kB**; Conflict Graph **153 kB**. Re-run `npm run build` + `npm run analyze`-equivalent inspection and record after sizes; `npm run check:client-secrets`.
+- `npm run analyze` is not claimed unless configured in the build environment; `npm run build` prints route + First Load JS sizes.
+
+### Security review and fixes
+
+1. **RLS inventory:** all 23 application tables have `ENABLE ROW LEVEL SECURITY` + policies. `tests/unit/rls-coverage.test.ts` checks migration coverage; live pgTAP/cross-tenant tests must run on a fresh Supabase test database. Viewer read-only; scheduler/admin writes; admin-only organization/member/invitation/audit; organization membership; self profiles; schedule locks; `audit_log` trusted writes; token-scoped `get_public_schedule` only published + projected fields.
+2. **Phase 8 migration `20261210000300_phase8_security.sql`:** organization-scoped reference triggers for rooms, unavailability, preferences, students, enrollments, sessions, session groups, schedule parents/entries/runs; rejects `cross_organization_reference`; checks pre-existing invalid references; scrubs AI audit metadata to bounded scalar allowlisted keys. No applied migration is edited.
+3. **AI + import rate limits:** existing per-user per-feature sliding AI 20/min; new per-process `applyRateLimiter` (30/min); `advisorRateLimiter` (30/min incoming); `importRateLimiter` (30 previews/min); `importCommitRateLimiter` (10 commits/min); stable `aiRateLimited` / `rateLimited`, `retryAfterSeconds`, HTTP 429 + `Retry-After` where applicable. `/api/ai/*` request JSON is byte-capped + `requestTooLarge`; `/api/generate` request JSON is capped; import rows/keys/cells/schema are bounded.
+   - Current shared limiting is **per-process**, matching existing documented serverless limitations. For strict multi-instance production quotas, back `lib/security/rate-limit` with atomic Postgres/Upstash shared storage. Rate limits are not a substitute for RLS.
+4. **Input/output sanitization:** strict zod; trim + max lengths; UUID; safe redirects; organization + foreign-key checks; safe own-property import reads; no raw HTML; React escaping; safe generated filenames; safe iCal/CSV escaping; **spreadsheet formula injection protection** for CSV + Excel cells beginning `=`, `+`, `-`, `@`, tab/CR, with leading-whitespace checks; no secrets/PII in AI; `sanitizeForAi`, `sanitizeImportRowsForAi`, sensitive-field mask/drop, aggregate-only chat, audit allowlist.
+5. **No secrets in client bundle:** `server-only`, Supabase server/admin separation, `NVIDIA_API_KEY` server-only, no `NEXT_PUBLIC_*` secrets, no `dangerouslySetInnerHTML`; `scripts/check-client-secrets.mjs`; scans `.next/static`; checks actual env secret values + secret patterns + assignment patterns without printing values. `.env.local` / `.env` are not read by checks.
+6. **Security headers:** `nosniff`, deny frame, strict-origin referrer, restrictive permissions, production HSTS. Apply CSP carefully in deployment after testing Next, Supabase, fonts, Realtime, images. Verify CSRF origin for cookie-authenticated custom POST routes in deployment review; Next server actions retain framework CSRF checks.
+7. **Required security tests:** `tests/unit` covers formula injection, worker compaction, env checks, rate limiting, RLS coverage, messages, existing zod + AI privacy + advisor engine validation + safe redirects. Live tests must cover per-table cross-tenant + role + anonymous + public-share + `SECURITY DEFINER`, malicious imports/AI, invalid inputs, oversized body, rate-limit concurrency, secret scan.
+
+### e2e + verification matrix
+
+**Required real-Supabase e2e** `tests/e2e/phase8-live.spec.ts`, enabled with `PLAYWRIGHT_LIVE=1`, covers:
+
+1. unique **signup** + organization onboarding;
+2. **import data** with real CSV; mapping; preview; valid/invalid rows; commit; verify imported records;
+3. **generate timetable**; choose Auto/DSATUR + seed; verify result + no hard violations + persistence;
+4. **drag-and-drop edit with conflict**; invalid target + reasons + no mutation; valid move; restore; **keyboard-move conflict** + valid move; undo/redo; locked; test hooks;
+5. **export PDF**; download `.pdf`; `%PDF`; non-empty; Arabic + English + per-view; verify lazy `jspdf`;
+6. **language switch** en/ar; `dir`, `lang`, persisted preference; route + content; no missing keys;
+7. **public share link**; publish confirmation; token; incognito anonymous; `/en/share/[token]` + `/ar/share/[token]`; read-only; no personal data; unpublish revocation; invalid token.
+
+**Phase 8 unconfigured e2e** `tests/e2e/phase8.spec.ts` checks all routes in en/ar × light/dark × mobile/tablet/desktop; `dir`; no horizontal page overflow; no console/page errors; loading/empty/error source coverage; keyboard; reduced motion; `h1`; responsive. Conditional unconfigured tests in existing `public.spec.ts` only run when Supabase is not configured; live tests are explicitly enabled.
+
+**Full verification**
+
+```bash
+npm run check:env
+npm run lint
+npm run typecheck
+npm test
+npx playwright install chromium
+npm run test:e2e
+npm run test:e2e:phase8
+npm run test:rls            # when proposed; or supabase test db against a clean test DB
+npm run build
+npm run check:client-secrets
+npm run check:env
+```
+
+Both language + theme + viewport checks must inspect actual rendered output, not only static CSS. Record any skipped live Supabase / NVIDIA checks honestly.
+
+---
+
+## Five-minute demo
+
+Run `npm run demo`, or:
+
+```bash
+cp .env.example .env.local
+# Fill NEXT_PUBLIC_SUPABASE_URL + NEXT_PUBLIC_SUPABASE_ANON_KEY.
+# SUPABASE_SERVICE_ROLE_KEY is server-only; apply all migrations in filename order.
+# Optional NVIDIA_API_KEY is server-only; scheduling works without it.
+npm install
+npm run check:env
+npm run dev
+```
+
+- **Minute 0–1:** `/en/signup`; organization onboarding; choose Arabic/English + light/dark.
+- **Minute 1–2:** `/en/data`; **Load demo data** into an empty workspace.
+- **Minute 2–3:** `/en/generate`; timetable; **Auto** or **DSATUR**; seed `42`; generate; inspect conflicts + unscheduled.
+- **Minute 3–4:** `/schedules/<id>/edit`; keyboard or drag move; see conflict; fix; undo/redo; lock; re-optimise; inspect Conflict Graph.
+- **Minute 4–5:** `/schedules/<id>/versions`; save + publish; copy public link; export **PDF**; switch `/ar`; share `/ar/share/<token>`; verify public read-only.
+
+**CLI seeding** `npm run seed:demo -- --org-id <uuid>` uses `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, optional `SUPABASE_URL`, `SEED_ORG_ID`, `ORG_ID`; it refuses non-empty workspaces; `--exam-only` backfills exam demo data. `npm run seed:generate` regenerates synthetic data only.
+
+---
+
+## Vercel deployment guide
+
+1. **Repository + project:** push to Git; import `Oustime` into Vercel; choose Node.js supported by Next.js 15 (Node 22 LTS recommended); package manager npm; install `npm ci`; build `npm run build`; output Next.js; root project directory; production + preview + development environment separated; run `npm run check:env`, lint/typecheck, unit + e2e + build in CI.
+2. **Supabase:** create project; apply **every migration in filename order** listed above; `supabase db push` or Supabase SQL editor; verify RLS; create/verify avatar + organization-logo Storage; enable Realtime `schedule_entries`, `schedules`, `sessions`; backups; extensions; test database; don’t edit applied migrations.
+3. **Supabase Auth:** Site URL `https://<domain>`; redirects `http://localhost:3000`, `http://localhost:3000/auth/callback`, `https://<domain>`, `https://<domain>/auth/callback`; email confirmation + reset; optional Google provider; Google OAuth redirect `https://<project-ref>.supabase.co/auth/v1/callback`; app callback `/auth/callback`; safe `next`.
+4. **Vercel environment variables:**
+   - `NEXT_PUBLIC_SUPABASE_URL` = Supabase Project URL;
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = Supabase anon/public key;
+   - `SUPABASE_SERVICE_ROLE_KEY` = **server-only secret**;
+   - `NEXT_PUBLIC_SITE_URL` = `https://<domain>` (no trailing slash; local `http://localhost:3000`);
+   - `NVIDIA_API_KEY` = **server-only secret**, optional;
+   - `NVIDIA_MODEL` = `nvidia/nemotron-3-ultra-550b-a55b`;
+   - `NVIDIA_BASE_URL` = `https://integrate.api.nvidia.com/v1`, or self-hosted `/v1`;
+   - no `NEXT_PUBLIC_NVIDIA_*`, `NEXT_PUBLIC_SUPABASE_SERVICE_ROLE_KEY`, service role in client, NVIDIA key in client, secrets in `.env.example`, secrets in Git.
+     Never rename `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` accidentally; `SUPABASE_URL` is only a seed fallback, `SUPABASE_SERVICE_ROLE_KEY` is server-only.
+5. **Deploy + smoke test:** signup/login/reset; organization; members; import; generate; edit + keyboard; conflict; versions; publish; public share incognito; PDF; Excel/CSV/iCal; Arabic + English; light + dark; mobile + tablet + desktop; AI only if key; no secrets in browser network/JS; error + retry; logs sanitized.
+6. **Production hardening:** HTTPS; custom domain; secret rotation; safe environment scoping; `Referrer-Policy`; `X-Content-Type-Options`; `X-Frame-Options` / CSP; HSTS; rate limits; strict multi-instance shared rate limiter; Supabase RLS re-test; service-role key restricted; Supabase service role not used for ordinary user operations; request size; backups; monitoring; Vercel CPU/duration for 1000-session `POST /api/generate`; consider a queue + separate worker for very large/1000+ production runs while preserving UI responsiveness; NVIDIA 60 s timeout + retries + per-user limits; no student PII to AI.
+7. **Upgrade:** create new migration; apply in order; re-run diagnostics for `20261210000300`; check generated types; redeploy; verify env `.env.example`; restart after NVIDIA changes; rollback by new forward migration, not rewriting applied history.
 
 ---
 
