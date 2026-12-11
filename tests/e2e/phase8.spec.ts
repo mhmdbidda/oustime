@@ -40,17 +40,54 @@ const allRoutes = [
 
 const routes = process.env.PHASE8_ROUTE ? [process.env.PHASE8_ROUTE] : [...allRoutes];
 
+function isExecutionContextDestroyed(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    /Execution context was destroyed|most likely because of a navigation/i.test(error.message)
+  );
+}
+
+async function waitForURLStability(page: Page): Promise<void> {
+  await page.waitForLoadState('load');
+  const settledURL = page.url();
+  await page.waitForTimeout(50);
+  if (page.url() !== settledURL) await page.waitForLoadState('load');
+  await page.waitForLoadState('domcontentloaded');
+}
+
+async function gotoStable(page: Page, url: string, theme: 'light' | 'dark'): Promise<void> {
+  async function attemptNavigation(): Promise<void> {
+    // `localStorage` cannot be read on `about:blank`. Carry the theme in
+    // `window.name`; the init script persists it before `next-themes` reads it.
+    await page.evaluate((nextTheme) => {
+      window.name = nextTheme;
+    }, theme);
+    await page.goto(url, { waitUntil: 'load' });
+  }
+
+  try {
+    await attemptNavigation();
+  } catch (error) {
+    if (!isExecutionContextDestroyed(error)) throw error;
+    await attemptNavigation();
+  }
+  await waitForURLStability(page);
+}
+
 async function preparePage(page: Page, locale: 'en' | 'ar', theme: 'light' | 'dark') {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((nextTheme) => {
+  await page.addInitScript(() => {
+    const storedTheme = window.localStorage.getItem('theme') ?? 'system';
+    const nextTheme = window.name || storedTheme;
+    const dark = nextTheme === 'dark';
     window.localStorage.setItem('theme', nextTheme);
-  }, theme);
+    if (document.documentElement) {
+      document.documentElement.classList.toggle('dark', dark);
+      document.documentElement.classList.toggle('light', !dark);
+    }
+  });
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto(`/${locale}`);
-  await page.evaluate((nextTheme) => {
-    document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-    document.documentElement.classList.toggle('light', nextTheme !== 'dark');
-  }, theme);
+  await gotoStable(page, `/${locale}`, theme);
 }
 
 test.describe('Phase 8 responsive + accessibility matrix', () => {
@@ -68,11 +105,7 @@ test.describe('Phase 8 responsive + accessibility matrix', () => {
           await page.setViewportSize({ width: viewport.width, height: viewport.height });
           for (const route of routes) {
             pageErrors.length = 0;
-            await page.goto(`/${locale}${route}`, { waitUntil: 'domcontentloaded' });
-            await page.evaluate((nextTheme) => {
-              document.documentElement.classList.toggle('dark', nextTheme === 'dark');
-              document.documentElement.classList.toggle('light', nextTheme !== 'dark');
-            }, theme);
+            await gotoStable(page, `/${locale}${route}`, theme);
 
             await expect(page.locator('html')).toHaveAttribute('lang', locale);
             await expect(page.locator('html')).toHaveAttribute(
