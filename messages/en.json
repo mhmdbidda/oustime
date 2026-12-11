@@ -1,7 +1,8 @@
 {
   "Meta": {
     "title": "University Timetables & Exams",
-    "description": "Generate clash-free university timetables and exam schedules with a deterministic graph-coloring engine."
+    "description": "Generate clash-free university timetables and exam schedules with a deterministic graph-coloring engine.",
+    "ogImageAlt": "Oustime — University timetable and exam scheduler showing a weekly grid preview"
   },
   "Common": {
     "tagline": "University scheduling, solved.",

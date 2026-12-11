@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { localeDirections, routing, type Locale } from '@/i18n/routing';
 import { Providers } from '@/components/providers';
 import { Toaster } from '@/components/ui/sonner';
+import { env } from '@/lib/env';
 import '../globals.css';
 
 const sans = Plus_Jakarta_Sans({
@@ -41,12 +42,36 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'Meta' });
 
+  const ogLocale = locale === 'ar' ? 'ar_EG' : 'en_US';
+
   return {
+    metadataBase: new URL(env.siteUrl),
     title: {
       default: t('title'),
       template: `%s · ${t('title')}`,
     },
     description: t('description'),
+    openGraph: {
+      type: 'website',
+      locale: ogLocale,
+      siteName: 'Oustime',
+      title: t('title'),
+      description: t('description'),
+      images: [
+        {
+          url: '/og-image.jpg',
+          width: 1200,
+          height: 630,
+          alt: t('ogImageAlt'),
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: t('title'),
+      description: t('description'),
+      images: ['/og-image.jpg'],
+    },
   };
 }
 
