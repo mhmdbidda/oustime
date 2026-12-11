@@ -58,7 +58,7 @@ Oustime is a bilingual (English + Arabic, full RTL) scheduling workspace for uni
 | ![Import wizard](docs/images/import-wizard.png) **Import wizard**           | ![Constraints](docs/images/constraints.png) **Constraints**                        |
 | ![AI assistant](docs/images/ai-assistant.png) **AI assistant** _(optional)_ | ![Arabic RTL](docs/images/landing-arabic.png) **Arabic + RTL**                     |
 | ![Branding](docs/images/branding.png) **Branding**                          | ![Members](docs/images/members.png) **Members + invitations**                      |
-| ![Mobile + dark](docs/images/mobile-dark.png) **Mobile + dark**             | ![Landing](docs/images/hero-landing.png) **Landing**                               |
+| ![Mobile + dark](docs/images/mobile-dark.png) **Mobile + dark**             | ![Landing](docs/images/hero-landing-m.png) **Landing**                               |
 
 Social share image: `public/og-image.jpg`. Full details: [docs/HANDBOOK.md](docs/HANDBOOK.md).
 
