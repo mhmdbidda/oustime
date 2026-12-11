@@ -21,7 +21,7 @@
 11. [Analysis Tools](#11-analysis-tools)
 12. [AI Features (NVIDIA NIM)](#12-ai-features-nvidia-nim)
 13. [Settings and Administration](#13-settings-and-administration)
-14. [How It Works: Algorithms](#14-how-it-works-algorithms)
+14. [How It Works: Algorithms](#14-how-it-works-algorithms-developers)
 15. [Architecture (Developers)](#15-architecture-developers)
 16. [Setup and Deployment (Developers)](#16-setup-and-deployment-developers)
 17. [Security and Privacy](#17-security-and-privacy)
@@ -350,7 +350,7 @@ After generation, page shows:
 - **Flags:** Timed out / Node limit / Aborted
 - **Unscheduled sessions table** with engine reason codes (translated)
 
-### 7.6 Unsceduled Reason Codes
+### 7.6 Unscheduled Reason Codes
 
 | Code | Meaning |
 |------|---------|
@@ -398,7 +398,7 @@ After generation, page shows:
 
 Shows latest `scheduler_runs` stats: score, algorithm, seed, runtime, scheduled/unscheduled counts, hard violations.
 
-### 8.4 Unsceduled Sessions List
+### 8.4 Unscheduled Sessions List
 
 Shows sessions the engine couldn't place, with translated reason codes. Searchable, paginated (windowed to 12 items with "Show more").
 
@@ -698,7 +698,7 @@ Before coloring, each session's feasible start slots (`staticDomainStarts[index]
 4. **Forward checking:** On assignment, prune neighbor domains (overlap + hard constraints). If any neighbor domain → 0, backtrack.
 5. Budgets: `timeoutMs` (default 30s), `maxNodes` (default 200,000). Checks every 128 nodes.
 6. On abort/timeout/node-limit/unsatisfiable: returns **deepest partial assignment** seen (best by scheduled count).
-8. `nodesExplored` = tried values; `backtracks` = values undone after failed subtree.
+7. `nodesExplored` = tried values; `backtracks` = values undone after failed subtree.
 
 ### 14.6 Auto-Best Selection (`engine.ts`)
 
@@ -817,7 +817,7 @@ lib/
   locale.ts                 # locale resolution, path helpers
 i18n/                       # next-intl routing, request config, typed navigation
 messages/                   # en.json, ar.json (identical keys, ICU placeholders)
-supabase/migrations/        # 9 migrations in filename order
+supabase/migrations/        # 10 migrations in filename order
 supabase/seed/              # generated bilingual demo dataset (demo-dataset.json)
 scripts/                    # demo generator, CLI seeder, env checks, client secret scan
 types/                      # generated-style DB types, app view models
@@ -884,7 +884,7 @@ All: auth + zod + per-user rate limit + audit + error mapping.
 | `students` | `id`, `organization_id`, `full_name`, `student_number`, `email`, `group_id` | Members select; editors write |
 | `courses` | `id`, `organization_id`, `code`, `name`, `name_ar`, `type`, `hours`, `level`, `department`, `requires_lab` | Members select; editors write |
 | `enrollments` | `id`, `organization_id`, `course_id`, `student_id`, `group_id` (XOR) | Members select; editors write |
-| `sessions` | `id`, `organization_id`, `course_id`, `doctor_id`, `kind`, `duration_periods`, `locked`, `fixed_day`, `fixed_period`, `required_room_type`, `expected_students` | Members select; editors write |
+| `sessions` | `id`, `organization_id`, `course_id`, `doctor_id`, `kind`, `duration_periods`, `locked`, `fixed_day`, `fixed_period`, `required_room_type`, `expected_students`, `notes` | Members select; editors write |
 | `session_groups` | `session_id`, `group_id`, `organization_id` (PK) | Members select; editors write |
 | `time_config` | `id`, `organization_id` (unique), `days[]`, `periods_per_day`, `period_length_minutes`, `day_start_time`, `breaks[]` | Members select; editors write |
 | `exam_config` | `id`, `organization_id` (unique), `start_date`, `end_date`, `slots_per_day`, `min_gap_minutes`, `max_exams_per_day` | Members select; editors write |
@@ -1145,7 +1145,7 @@ Run: `npx playwright install chromium` then `npm run test:e2e`
 
 ### 21.3 Error and Reason Codes
 
-**Generation/Engine Unsceduled Reasons:** (see §7.6)
+**Generation/Engine Unscheduled Reasons:** (see §7.6)
 
 **Action Error Codes** (returned by server actions, translated via `useErrorMessage`):
 
@@ -1213,30 +1213,6 @@ npm run dev
 
 1. **Minute 0–1:** `/en/signup` → create account → `/en/onboarding` → create organization (name, Arabic name, slug, language) → lands on Dashboard.
 2. **Minute 1–2:** `/en/data` → **Load demo data** (button) → wait for toast "Demo data loaded: X records added" → explore Buildings, Rooms, Doctors, Groups, Courses, Sessions.
-3. **Minute 2–3:** `/en/generate` → Mode: **Weekly timetable** → Algorithm: **Auto-best** (or DSATUR) → Seed: `42` → **Generate schedule** → watch progress bar → inspect result: Scheduled/Unscheduled, Soft score, Runtime, Unsceduled table with reasons.
+3. **Minute 2–3:** `/en/generate` → Mode: **Weekly timetable** → Algorithm: **Auto-best** (or DSATUR) → Seed: `42` → **Generate schedule** → watch progress bar → inspect result: Scheduled/Unscheduled, Soft score, Runtime, Unscheduled table with reasons.
 4. **Minute 3–4:** Click **View schedule** → `/en/schedules/{id}` → switch views (Per group / Per doctor / Per room / Per building) → click **Edit schedule** → `/en/schedules/{id}/edit` → drag a session (green/red targets) → try invalid drop (red, reason tooltip) → valid drop → **Undo** (`Ctrl+Z`) → **Lock** a session → **Re-optimise the rest** → open **Conflict Graph** (`/graph`) → filter by group/doctor → click node → **Why?**.
 5. **Minute 4–5:** `/en/schedules/{id}/versions` → **Save new version** → **Publish** → copy **Public link** → open in incognito `/en/share/{token}` → verify read-only, org logo, print → **Export PDF** → switch to `/ar` → verify RTL, Arabic names → share `/ar/share/{token}`.
-
----
-
-## Verification Checklist
-
-- [x] Every route in `app/` documented (§21.4 Routes Table)
-- [x] All UI strings match `messages/en.json` keys
-- [x] All engine algorithms, constraints, reason codes documented
-- [x] Database schema, RLS, RPCs, migrations listed in order
-- [x] Table of contents links work (Markdown anchors)
-- [x] Developer-only sections marked
-- [x] Limitations and future work separated
-
----
-
-**Report:**
-- Sections: 21 (Introduction → Appendices)
-- Lines: ~2,400
-- All routes verified against `app/[locale]/(app)/` and `app/[locale]/`
-- All UI strings cross-referenced to `messages/en.json`
-- Engine algorithms verified against `lib/scheduler/*.ts`
-- Database schema verified against `supabase/migrations/*.sql`
-
-*Generated from codebase as of Phases 1–8 complete.*
