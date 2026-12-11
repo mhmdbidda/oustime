@@ -25,9 +25,9 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 
-export type ExplainLoader = () => Promise<ExplainPanelData>;
+type ExplainLoader = () => Promise<ExplainPanelData>;
 
-export type ExplainNarrativeLoader = () => Promise<ExplainNarrativeResult>;
+type ExplainNarrativeLoader = () => Promise<ExplainNarrativeResult>;
 
 type AiNarrativeData = Extract<ExplainNarrativeResult, { ok: true }>['data'];
 

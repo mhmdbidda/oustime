@@ -2,7 +2,7 @@ import 'server-only';
 import { createClient } from '@/lib/supabase/server';
 import type { Schedule } from '@/types/database';
 
-export type DashboardCounts = {
+type DashboardCounts = {
   buildings: number;
   rooms: number;
   doctors: number;
@@ -14,12 +14,12 @@ export type DashboardCounts = {
   memberships: number;
 };
 
-export type DashboardScheduleSummary = Pick<
+type DashboardScheduleSummary = Pick<
   Schedule,
   'id' | 'name' | 'mode' | 'status' | 'version' | 'created_at'
 >;
 
-export type DashboardData = {
+type DashboardData = {
   counts: DashboardCounts;
   latestSchedules: DashboardScheduleSummary[];
 };

@@ -7,8 +7,8 @@ import { z } from 'zod';
 import type { PersistableGenerationResult } from '@/lib/generation/mapper';
 import type { UnscheduledReasonCode } from '@/lib/scheduler/types';
 
-export const generatorModeSchema = z.enum(['timetable', 'exam']);
-export const generatorAlgorithmSchema = z.enum(['greedy', 'dsatur', 'backtracking', 'auto']);
+const generatorModeSchema = z.enum(['timetable', 'exam']);
+const generatorAlgorithmSchema = z.enum(['greedy', 'dsatur', 'backtracking', 'auto']);
 
 export const generationRunOptionsSchema = z.object({
   mode: generatorModeSchema,
@@ -20,8 +20,6 @@ export const generationRunOptionsSchema = z.object({
   name: z.string().trim().min(1).max(160).optional(),
   locale: z.enum(['en', 'ar']).optional(),
 });
-
-export type GenerationRunOptionsInput = z.infer<typeof generationRunOptionsSchema>;
 
 export const generationPreviewInputSchema = z.object({
   mode: generatorModeSchema,
@@ -60,7 +58,7 @@ const incrementalStatsSchema = z
   })
   .passthrough();
 
-export const schedulerStatsSchema = z
+const schedulerStatsSchema = z
   .object({
     algorithm: z.enum(['greedy', 'dsatur', 'backtracking']),
     requestedAlgorithm: generatorAlgorithmSchema,

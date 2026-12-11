@@ -1,10 +1,5 @@
 import type { Locale } from '@/i18n/routing';
-import type {
-  DataEntity,
-  OptionSource,
-  SelectOption,
-  StaticOptionSet,
-} from '@/lib/data/types';
+import type { OptionSource, SelectOption, StaticOptionSet } from '@/lib/data/types';
 
 export type LookupItem = {
   id: string;
@@ -25,16 +20,6 @@ export type DataLookups = {
   courses: LookupItem[];
   students: LookupItem[];
   departments: string[];
-};
-
-export const emptyLookups: DataLookups = {
-  buildings: [],
-  rooms: [],
-  doctors: [],
-  groups: [],
-  courses: [],
-  students: [],
-  departments: [],
 };
 
 export function localizedName(item: LookupItem, locale: Locale): string {
@@ -66,7 +51,7 @@ export function buildLookupMaps(lookups: DataLookups): {
   };
 }
 
-export function lookupItemsForSource(
+function lookupItemsForSource(
   source: OptionSource,
   lookups: DataLookups,
 ): LookupItem[] {
@@ -101,7 +86,7 @@ export function lookupItemsForSource(
   }
 }
 
-export function staticOptionValues(set: StaticOptionSet): string[] {
+function staticOptionValues(set: StaticOptionSet): string[] {
   switch (set) {
     case 'roomType':
       return ['hall', 'lab', 'seminar', 'online'];
@@ -186,16 +171,3 @@ export function buildSelectOptions(
     };
   });
 }
-
-export const dataEntityIconNames: Record<DataEntity, string> = {
-  buildings: 'Building2',
-  rooms: 'DoorOpen',
-  doctors: 'Stethoscope',
-  student_groups: 'UsersRound',
-  students: 'Users',
-  courses: 'BookOpen',
-  sessions: 'CalendarClock',
-  enrollments: 'ClipboardList',
-  doctor_unavailability: 'CalendarX2',
-  room_unavailability: 'CalendarOff',
-};

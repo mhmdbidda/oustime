@@ -83,10 +83,4 @@ export function mapDatabaseError(message: string | undefined, code?: string): st
   return 'generic';
 }
 
-export function settingsError(code: string, fieldErrors?: Record<string, string>) {
-  return { status: 'error' as const, code, fieldErrors };
-}
 
-export function settingsSuccess() {
-  return { status: 'success' as const };
-}

@@ -7,7 +7,7 @@
  */
 import type { ScheduleResult, SchedulerInput } from '@/lib/scheduler/types';
 
-export interface WorkerSolveOptions {
+interface WorkerSolveOptions {
   algorithm: 'greedy' | 'dsatur' | 'backtracking' | 'auto';
   seed: number;
   timeoutMs: number;
@@ -21,7 +21,7 @@ export interface WorkerSolveRequest {
   options: WorkerSolveOptions;
 }
 
-export type WorkerProgressStage = 'preparing' | 'solving';
+type WorkerProgressStage = 'preparing' | 'solving';
 
 export interface WorkerProgressMessage {
   type: 'progress';
@@ -30,13 +30,13 @@ export interface WorkerProgressMessage {
   percent: number;
 }
 
-export interface WorkerResultMessage {
+interface WorkerResultMessage {
   type: 'result';
   jobId: string;
   result: ScheduleResult;
 }
 
-export interface WorkerErrorMessage {
+interface WorkerErrorMessage {
   type: 'error';
   jobId: string;
   message: string;

@@ -5,15 +5,13 @@ import Image from 'next/image';
 import { resolveOrgBrand, type OrgBrandInput } from '@/lib/brand';
 import { cn } from '@/lib/utils';
 
-export type { OrgBrandInput };
-
 const tileSizes = {
   sm: 'size-8 text-[11px]',
   md: 'size-10 text-sm',
   lg: 'size-12 text-base',
 } as const;
 
-export type OrgBrandSize = keyof typeof tileSizes;
+type OrgBrandSize = keyof typeof tileSizes;
 
 type OrgBrandProps = {
   organization: OrgBrandInput;

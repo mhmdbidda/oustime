@@ -5,9 +5,9 @@
  * can show a determinate bar and stream rows in as they finish.
  * Cancellation terminates the worker from the client.
  */
-import type { BenchmarkMode, BenchmarkProgress, BenchmarkRow } from './benchmark';
+import type { BenchmarkProgress, BenchmarkRow } from './benchmark';
 
-export interface BenchmarkWorkerOptions {
+interface BenchmarkWorkerOptions {
   seed: number;
   timeoutMsPerRun: number;
   maxNodesPerRun: number;
@@ -29,19 +29,17 @@ export interface BenchmarkProgressMessage {
   row: BenchmarkRow | null;
 }
 
-export interface BenchmarkResultMessage {
+interface BenchmarkResultMessage {
   type: 'result';
   jobId: string;
   rows: BenchmarkRow[];
 }
 
-export interface BenchmarkErrorMessage {
+interface BenchmarkErrorMessage {
   type: 'error';
   jobId: string;
   message: string;
 }
-
-export type BenchmarkWorkerMode = BenchmarkMode;
 
 export type BenchmarkWorkerResponseMessage =
   BenchmarkProgressMessage | BenchmarkResultMessage | BenchmarkErrorMessage;

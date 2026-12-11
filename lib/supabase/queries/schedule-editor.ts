@@ -21,7 +21,7 @@ import type { Locale } from '@/i18n/routing';
 
 type SessionRow = Database['public']['Tables']['sessions']['Row'];
 
-export interface EditorSessionInfo {
+interface EditorSessionInfo {
   id: string;
   courseCode: string;
   courseName: string;
@@ -34,7 +34,7 @@ export interface EditorSessionInfo {
   expectedStudents: number | null;
 }
 
-export interface EditorRoomInfo {
+interface EditorRoomInfo {
   id: string;
   code: string;
   name: string;

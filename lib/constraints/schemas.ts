@@ -39,7 +39,7 @@ export const CONSTRAINT_SCOPES = [
 
 export type ConstraintScope = (typeof CONSTRAINT_SCOPES)[number];
 
-export type ConstraintTargetKind = 'doctor' | 'group' | 'student' | 'course' | 'session' | 'room';
+type ConstraintTargetKind = 'doctor' | 'group' | 'student' | 'course' | 'session' | 'room';
 
 export interface ConstraintTypeMeta {
   natures: readonly ConstraintNature[];
@@ -355,7 +355,7 @@ function normalizeType(value: string): string {
   return value.trim().toLowerCase().replace(/-/g, '_');
 }
 
-export function isConstraintType(value: string): value is ConstraintType {
+function isConstraintType(value: string): value is ConstraintType {
   return (CONSTRAINT_TYPES as readonly string[]).includes(value);
 }
 

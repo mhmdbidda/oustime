@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DATA_ENTITIES, type DataEntity } from '@/lib/data/types';
+import type { DataEntity } from '@/lib/data/types';
 
 const uuidSchema = z.string().uuid('generic');
 
@@ -40,8 +40,6 @@ const weekdaySchema = z.number().int('integer').min(0, 'weekday').max(6, 'weekda
 
 const periodSchema = z.number().int('integer').min(0, 'numberRange').max(20, 'numberRange');
 
-export const dataEntitySchema = z.enum(DATA_ENTITIES);
-
 export const buildingSchema = z.object({
   name: z.string().trim().min(1, 'required').max(160, 'tooLong'),
   nameAr: optionalText(160),
@@ -51,7 +49,7 @@ export const buildingSchema = z.object({
   longitude: optionalNumber(-180, 180),
 });
 
-export const roomTypeSchema = z.enum(['hall', 'lab', 'seminar', 'online'] as const, {
+const roomTypeSchema = z.enum(['hall', 'lab', 'seminar', 'online'] as const, {
   error: 'invalidValue',
 });
 
@@ -83,7 +81,7 @@ export const doctorSchema = z.object({
   active: z.boolean(),
 });
 
-export const groupSchema = z.object({
+const groupSchema = z.object({
   name: z.string().trim().min(1, 'required').max(120, 'tooLong'),
   nameAr: optionalText(120),
   code: codeSchema,
@@ -92,14 +90,14 @@ export const groupSchema = z.object({
   department: optionalText(120),
 });
 
-export const studentSchema = z.object({
+const studentSchema = z.object({
   fullName: nameSchema(2, 160),
   studentNumber: z.string().trim().min(1, 'required').max(64, 'tooLong'),
   email: optionalEmail,
   groupId: uuidSchema.optional(),
 });
 
-export const courseTypeSchema = z.enum(['lecture', 'lab', 'seminar'] as const, {
+const courseTypeSchema = z.enum(['lecture', 'lab', 'seminar'] as const, {
   error: 'invalidValue',
 });
 
@@ -114,7 +112,7 @@ export const courseSchema = z.object({
   requiresLab: z.boolean(),
 });
 
-export const sessionKindSchema = z.enum(['lecture', 'lab', 'section', 'exam'] as const, {
+const sessionKindSchema = z.enum(['lecture', 'lab', 'section', 'exam'] as const, {
   error: 'invalidValue',
 });
 
@@ -182,30 +180,30 @@ function refineUnavailability<
     );
 }
 
-export const doctorUnavailabilitySchema = refineUnavailability(
+const doctorUnavailabilitySchema = refineUnavailability(
   z.object({
     doctorId: uuidSchema,
     ...unavailabilityShape,
   }),
 );
 
-export const roomUnavailabilitySchema = refineUnavailability(
+const roomUnavailabilitySchema = refineUnavailability(
   z.object({
     roomId: uuidSchema,
     ...unavailabilityShape,
   }),
 );
 
-export type BuildingInput = z.infer<typeof buildingSchema>;
-export type RoomInput = z.infer<typeof roomSchema>;
-export type DoctorInput = z.infer<typeof doctorSchema>;
-export type GroupInput = z.infer<typeof groupSchema>;
-export type StudentInput = z.infer<typeof studentSchema>;
-export type CourseInput = z.infer<typeof courseSchema>;
-export type SessionInput = z.infer<typeof sessionSchema>;
-export type EnrollmentInput = z.infer<typeof enrollmentSchema>;
-export type DoctorUnavailabilityInput = z.infer<typeof doctorUnavailabilitySchema>;
-export type RoomUnavailabilityInput = z.infer<typeof roomUnavailabilitySchema>;
+type BuildingInput = z.infer<typeof buildingSchema>;
+type RoomInput = z.infer<typeof roomSchema>;
+type DoctorInput = z.infer<typeof doctorSchema>;
+type GroupInput = z.infer<typeof groupSchema>;
+type StudentInput = z.infer<typeof studentSchema>;
+type CourseInput = z.infer<typeof courseSchema>;
+type SessionInput = z.infer<typeof sessionSchema>;
+type EnrollmentInput = z.infer<typeof enrollmentSchema>;
+type DoctorUnavailabilityInput = z.infer<typeof doctorUnavailabilitySchema>;
+type RoomUnavailabilityInput = z.infer<typeof roomUnavailabilitySchema>;
 
 export type EntityInputMap = {
   buildings: BuildingInput;

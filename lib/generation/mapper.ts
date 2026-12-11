@@ -92,7 +92,7 @@ export interface GenerationSourceRows {
   examConfig: DbExamConfig | null;
 }
 
-export type MapperWarningCode =
+type MapperWarningCode =
   | 'unsupportedConstraint'
   | 'invalidConstraint'
   | 'specificDateIgnored'
@@ -884,20 +884,20 @@ export function mapSourceToSchedulerInput(
 // Engine result -> persistable rows
 // ---------------------------------------------------------------------------
 
-export interface PersistablePlacement {
+interface PersistablePlacement {
   sessionId: string;
   day: number;
   period: number;
   roomId: string | null;
 }
 
-export interface PersistableUnscheduled {
+interface PersistableUnscheduled {
   sessionId: string;
   reasons: UnscheduledReasonCode[];
   attemptedSlot: { day: number; period: number } | null;
 }
 
-export interface PersistableViolation {
+interface PersistableViolation {
   id: string;
   constraintId?: string;
   kind: string;
@@ -1009,7 +1009,7 @@ export function runStatsFromResult(result: PersistableGenerationResult): RunStat
   };
 }
 
-export interface StoredUnscheduled {
+interface StoredUnscheduled {
   sessionId: string;
   reasons: string[];
   attemptedSlot: { day: number; period: number } | null;

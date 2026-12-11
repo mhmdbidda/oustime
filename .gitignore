@@ -3,12 +3,14 @@ node_modules
 out
 build
 coverage
-.env
-.env.local
-.env*.local
+.env*
+!.env.example
 *.tsbuildinfo
+*.log
 next-env.d.ts
 .DS_Store
+Thumbs.db
+Desktop.ini
 playwright-report
 test-results
 supabase/.temp

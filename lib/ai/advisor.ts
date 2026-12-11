@@ -26,7 +26,7 @@ import {
 } from '@/lib/schedule/editor';
 import { feasibleAlternatives } from '@/lib/schedule/explain';
 
-export type AdvisorCandidateKind = 'slot' | 'room' | 'swap';
+type AdvisorCandidateKind = 'slot' | 'room' | 'swap';
 
 export interface AdvisorPlacementChange {
   sessionId: string;
@@ -51,7 +51,7 @@ export interface AdvisorCandidate {
   roomId: string | null;
 }
 
-export interface PlacementChangeIssue {
+interface PlacementChangeIssue {
   code: string;
   sessionIds: string[];
 }

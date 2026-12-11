@@ -60,7 +60,7 @@ function algorithmLabelKey(algorithm: ResolvedAlgorithm): string {
  * striped gold, dotted plum) so the table and legend stay legible for
  * color-blind readers even where hue alone is ambiguous.
  */
-export function benchmarkSwatchStyle(algorithm: ResolvedAlgorithm): CSSProperties {
+function benchmarkSwatchStyle(algorithm: ResolvedAlgorithm): CSSProperties {
   const color = BENCHMARK_ALGORITHM_COLORS[algorithm];
   switch (algorithm) {
     case 'greedy':

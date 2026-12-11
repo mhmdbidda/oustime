@@ -143,7 +143,7 @@ export function buildGrid(
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-export function parseIsoDateMs(value: string): number | null {
+function parseIsoDateMs(value: string): number | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   if (!match) return null;
   const time = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));

@@ -23,7 +23,7 @@ type OrgLogoUploadProps = {
   onError?: (code: OrgLogoValidationCode | null) => void;
 };
 
-export const ORG_LOGO_ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
+const ORG_LOGO_ACCEPT = 'image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg';
 
 /**
  * Optional logo picker shared by onboarding and Settings → Organization.

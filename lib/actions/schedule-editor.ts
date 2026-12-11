@@ -61,8 +61,6 @@ const lockSchema = z.object({
   locked: z.boolean(),
 });
 
-export type { EditorValidationSummary };
-
 export type EditorMutationResult =
   | {
       ok: true;

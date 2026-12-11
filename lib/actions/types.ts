@@ -9,7 +9,7 @@ export type AuthActionState = {
 
 export const initialAuthState: AuthActionState = { status: 'idle' };
 
-export type InvitationSummary = {
+type InvitationSummary = {
   id: string;
   token: string;
   email: string;

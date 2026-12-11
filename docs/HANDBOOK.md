@@ -2,7 +2,7 @@
 
 **Product name:** Oustime (white-label: each organization sets its own name and logo)
 **Fixed brand colors:** Teal `#075056` and Gold `#c0a017`
-**Version:** Phases 1–8 implemented (complete product per SPEC.md)
+**Version:** Phases 1–8 implemented (complete product)
 
 ---
 

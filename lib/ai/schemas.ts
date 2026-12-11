@@ -16,14 +16,13 @@ import {
   ROOM_TYPES,
 } from '@/lib/constraints/schemas';
 
-export const aiLocaleSchema = z.enum(['en', 'ar']);
-export type AiLocale = z.infer<typeof aiLocaleSchema>;
+export type AiLocale = 'en' | 'ar';
 
 const nullableInt = (min: number, max: number) =>
   z.number().int().min(min).max(max).nullable().optional();
 
 /** One constraint as proposed by the model from natural language. */
-export const nlConstraintProposalSchema = z.object({
+const nlConstraintProposalSchema = z.object({
   name: z.string().trim().min(1).max(160),
   type: z.enum(CONSTRAINT_TYPES),
   nature: z.enum(CONSTRAINT_NATURES),
@@ -54,8 +53,6 @@ export const nlConstraintResponseSchema = z.object({
   proposals: z.array(nlConstraintProposalSchema).max(5),
 });
 
-export type NlConstraintResponse = z.infer<typeof nlConstraintResponseSchema>;
-
 /** Short plain-language narration of one engine explanation. */
 export const explainNarrativeSchema = z.object({
   title: z.string().trim().min(1).max(160),
@@ -78,18 +75,14 @@ export const advisorRankingSchema = z.object({
     .max(12),
 });
 
-export type AdvisorRanking = z.infer<typeof advisorRankingSchema>;
-
 /** One proposed placement change from the assistant chat. */
-export const chatProposalSchema = z.object({
+const chatProposalSchema = z.object({
   sessionId: z.string().uuid(),
   day: z.number().int().min(0).max(366),
   period: z.number().int().min(0).max(50),
   roomId: z.string().uuid().nullable(),
   reason: z.string().trim().min(1).max(420),
 });
-
-export type ChatProposal = z.infer<typeof chatProposalSchema>;
 
 export const chatResponseSchema = z.object({
   message: z.string().trim().min(1).max(4000),
@@ -99,7 +92,7 @@ export const chatResponseSchema = z.object({
 export type ChatResponse = z.infer<typeof chatResponseSchema>;
 
 /** One accepted/rejectable import-cleanup suggestion. */
-export const importCleanupSuggestionSchema = z.object({
+const importCleanupSuggestionSchema = z.object({
   rowIndex: z.number().int().min(0).max(100000),
   field: z.string().trim().min(1).max(64),
   suggestedValue: z.string().trim().min(1).max(500),
@@ -113,13 +106,7 @@ export const importCleanupResponseSchema = z.object({
   suggestions: z.array(importCleanupSuggestionSchema).max(50),
 });
 
-export type ImportCleanupResponse = z.infer<typeof importCleanupResponseSchema>;
-
 /** Assistant chat tool argument schemas (read-only tools). */
 export const doctorLoadArgsSchema = z.object({
   doctorId: z.string().uuid().nullable().optional(),
 });
-
-export const emptyToolArgsSchema = z.object({}).passthrough();
-
-export type DoctorLoadArgs = z.infer<typeof doctorLoadArgsSchema>;

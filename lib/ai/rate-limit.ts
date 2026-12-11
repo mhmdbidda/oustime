@@ -25,7 +25,7 @@ export interface AiRateLimiter {
   reset(userId?: string, feature?: AiFeature): void;
 }
 
-export const AI_RATE_LIMIT_DEFAULTS = {
+const AI_RATE_LIMIT_DEFAULTS = {
   limit: 20,
   windowMs: 60_000,
 } as const;

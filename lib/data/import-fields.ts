@@ -1,4 +1,4 @@
-import { DATA_ENTITIES, type DataEntity } from '@/lib/data/types';
+import type { DataEntity } from '@/lib/data/types';
 
 export type ImportFieldDefinition = {
   key: string;
@@ -498,12 +498,4 @@ export function importTemplateHeaders(entity: DataEntity): string[] {
 
 export function importTemplateRows(entity: DataEntity): string[][] {
   return [importDefinitions[entity].map((field) => field.sample)];
-}
-
-export function importFieldKeys(entity: DataEntity): string[] {
-  return importDefinitions[entity].map((field) => field.key);
-}
-
-export function importEntityOptions(): DataEntity[] {
-  return [...DATA_ENTITIES];
 }

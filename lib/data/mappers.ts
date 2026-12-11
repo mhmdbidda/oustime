@@ -40,13 +40,6 @@ function commaList(formData: FormData, key: string): string[] {
     .filter(Boolean);
 }
 
-export function splitCommaList(value: string): string[] {
-  return value
-    .split(/[,;\n]+/)
-    .map((entry) => entry.trim())
-    .filter(Boolean);
-}
-
 /**
  * Reads form fields (named with the snake_case entity field names) into the
  * camelCase shape expected by the entity schemas.

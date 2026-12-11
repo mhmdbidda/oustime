@@ -98,7 +98,7 @@ export function buildMappedRows(
   });
 }
 
-export function splitList(value: string | undefined): string[] {
+function splitList(value: string | undefined): string[] {
   if (!value) {
     return [];
   }
@@ -252,7 +252,7 @@ const sessionKindSynonyms: Record<string, string> = {
   اختبار: 'exam',
 };
 
-export function parseRoomType(value: string | undefined): string | undefined {
+function parseRoomType(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
   }
@@ -260,7 +260,7 @@ export function parseRoomType(value: string | undefined): string | undefined {
   return roomTypeSynonyms[value.trim().toLowerCase().replace(/\s+/g, '_')];
 }
 
-export function parseCourseType(value: string | undefined): string | undefined {
+function parseCourseType(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
   }
@@ -268,7 +268,7 @@ export function parseCourseType(value: string | undefined): string | undefined {
   return courseTypeSynonyms[value.trim().toLowerCase().replace(/\s+/g, '_')];
 }
 
-export function parseSessionKind(value: string | undefined): string | undefined {
+function parseSessionKind(value: string | undefined): string | undefined {
   if (!value) {
     return undefined;
   }
@@ -1026,6 +1026,4 @@ export function normalizeImportRow(
   };
 }
 
-export function importRowInvalid(row: NormalizedImportRow): boolean {
-  return row.errors.length > 0;
-}
+

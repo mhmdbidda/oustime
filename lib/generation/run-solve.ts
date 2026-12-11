@@ -2,7 +2,6 @@
  * Solver routing decisions shared by the generator UI, the Web Worker
  * fallback logic, and unit tests.
  */
-import type { AlgorithmId, SchedulerMode } from '@/lib/scheduler/types';
 
 /**
  * Inputs with more sessions than this run on the server route instead of
@@ -18,12 +17,4 @@ export function resolveSolveRoute(sessionCount: number, workerAvailable: boolean
   return sessionCount > SERVER_SOLVE_SESSION_THRESHOLD ? 'server' : 'worker';
 }
 
-export interface GeneratorOptions {
-  mode: SchedulerMode;
-  algorithm: AlgorithmId;
-  seed: number;
-  timeoutMs: number;
-  optimize: boolean;
-  name?: string;
-  locale?: string;
-}
+

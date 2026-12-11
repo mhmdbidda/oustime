@@ -13,7 +13,7 @@ function round3(value: number): number {
   return Math.round(value * 1000) / 1000;
 }
 
-export function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const toRad = (degrees: number): number => (degrees * Math.PI) / 180;
   const dLat = toRad(lat2 - lat1);
   const dLon = toRad(lon2 - lon1);

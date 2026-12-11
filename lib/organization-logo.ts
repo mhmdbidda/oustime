@@ -13,7 +13,7 @@ export const ORG_LOGO_BUCKET = 'organization-logos';
 
 export const ORG_LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
-export const ORG_LOGO_MIME_TYPES = [
+const ORG_LOGO_MIME_TYPES = [
   'image/png',
   'image/jpeg',
   'image/webp',
@@ -45,12 +45,8 @@ export interface OrgLogoFileMeta {
 
 export type OrgLogoValidationCode = 'logoTooLarge' | 'logoInvalidType' | 'logoEmpty';
 
-export function isOrgLogoMimeType(value: string): value is OrgLogoMimeType {
+function isOrgLogoMimeType(value: string): value is OrgLogoMimeType {
   return (ORG_LOGO_MIME_TYPES as readonly string[]).includes(value);
-}
-
-export function orgLogoExtensionForMime(mime: OrgLogoMimeType): string {
-  return MIME_TO_EXTENSION[mime];
 }
 
 /**
@@ -140,7 +136,7 @@ export function isSafeSvgContent(content: string): boolean {
   return true;
 }
 
-export function hasSvgRoot(content: string): boolean {
+function hasSvgRoot(content: string): boolean {
   const withoutBom = content.replace(/^\uFEFF/, '').trimStart();
   const withoutProlog = withoutBom
     .replace(/^<\?xml[\s\S]*?\?>/, '')

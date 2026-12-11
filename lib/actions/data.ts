@@ -184,8 +184,6 @@ export async function deleteEntityAction(input: {
   return { ok: true };
 }
 
-export type SeedExamActionState = SeedActionState;
-
 function numericField(data: unknown, key: string): number {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
     return 0;

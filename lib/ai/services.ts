@@ -261,7 +261,7 @@ export async function explainWithAi(
 
 export type AdvisorAiStatus = 'ok' | 'notConfigured' | 'rateLimited' | 'failed';
 
-export interface RankedAdvisorCandidate {
+interface RankedAdvisorCandidate {
   candidateId: string;
   reason: string | null;
   impact: 'high' | 'medium' | 'low' | null;

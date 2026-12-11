@@ -56,7 +56,7 @@ export interface SolverContext {
   periodLengthMinutes: number;
 }
 
-export function edgeKey(a: number, b: number): string {
+function edgeKey(a: number, b: number): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
@@ -703,13 +703,4 @@ export function feasibleStarts(
   return result;
 }
 
-export function isFeasibleStart(
-  ctx: SolverContext,
-  index: number,
-  startSlotIndex: number,
-  assignment: readonly (number | null)[],
-): boolean {
-  if (!(ctx.staticDomainStarts[index] ?? []).includes(startSlotIndex)) return false;
-  if (hasNeighborOverlap(ctx, index, startSlotIndex, assignment)) return false;
-  return hardBlocksForStart(ctx, index, startSlotIndex, assignment).length === 0;
-}
+

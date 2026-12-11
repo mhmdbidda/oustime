@@ -36,7 +36,7 @@ function Section({
   );
 }
 
-export function NeighborsSection({ data }: { data: ExplainPanelData }) {
+function NeighborsSection({ data }: { data: ExplainPanelData }) {
   const t = useTranslations('Explain');
   const sessionLabel = (id: string): string => data.labels.sessions[id] ?? id;
   const doctorLabel = (id: string): string => data.labels.doctors[id] ?? id;

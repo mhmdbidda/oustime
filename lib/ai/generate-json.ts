@@ -36,8 +36,8 @@ export interface GenerateJsonResult<T> {
 }
 
 export const AI_DEFAULT_TIMEOUT_MS = 60_000;
-export const AI_DEFAULT_MAX_ATTEMPTS = 3;
-export const AI_DEFAULT_BASE_DELAY_MS = 300;
+const AI_DEFAULT_MAX_ATTEMPTS = 3;
+const AI_DEFAULT_BASE_DELAY_MS = 300;
 
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => {
@@ -68,7 +68,7 @@ function statusOf(error: unknown): number | undefined {
 }
 
 /** Whether a provider failure is worth retrying. */
-export function isRetryableAiError(error: unknown): boolean {
+function isRetryableAiError(error: unknown): boolean {
   if (error instanceof AiError) {
     if (error.code === 'aiTimeout' || error.code === 'aiUnavailable') return true;
     if (error.status !== undefined) {

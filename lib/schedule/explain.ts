@@ -149,13 +149,6 @@ export function constraintHitTotal(explanation: ExplainedSession): number {
   return explanation.constraintHits.reduce((sum, hit) => sum + hit.penalty, 0);
 }
 
-/** Neighbors whose occupied range overlaps the chosen slot. */
-export function blockingNeighbors(
-  explanation: ExplainedSession,
-): ExplainedSession['conflictingNeighbors'] {
-  return explanation.conflictingNeighbors.filter((neighbor) => neighbor.overlapsChosen);
-}
-
 export interface RoomEligibilitySummary {
   hasRooms: boolean;
   assignedRoomId: string | null;

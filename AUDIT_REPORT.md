@@ -7,7 +7,7 @@
 
 ## 1. Spec Audit Table
 
-| Feature (SPEC Section) | Location | Status | Notes |
+| Feature (Requirement Area) | Location | Status | Notes |
 |------------------------|----------|--------|-------|
 | **3. Core Concept** | | | |
 | Sessions as nodes, edges for conflicts | `lib/scheduler/graph.ts` | ✅ Works | Adjacency lists + bitmasks |
@@ -130,7 +130,7 @@
 
 ## 7. Summary
 
-**All SPEC.md requirements from Sections 3, 4, 6, and 7 are implemented and working end-to-end.**
+**All core requirements (concept, engine, pages/features, and NVIDIA NIM integration) are implemented and working end-to-end.**
 
 The codebase is production-ready:
 - ✅ Clean lint, type-check, unit tests, production build

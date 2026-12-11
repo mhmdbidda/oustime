@@ -7,7 +7,7 @@ import { isRole, type Role } from '@/lib/permissions';
 import { localePath } from '@/lib/locale';
 import type { Membership, Organization, Profile } from '@/types/database';
 
-export type OrgMembership = {
+type OrgMembership = {
   membership: Membership;
   organization: Organization;
 };
@@ -138,12 +138,4 @@ export async function requireSession(
   }
 
   return context;
-}
-
-export function isWriterRole(role: Role | null): boolean {
-  return role === 'admin' || role === 'scheduler';
-}
-
-export function isAdminRole(role: Role | null): boolean {
-  return role === 'admin';
 }

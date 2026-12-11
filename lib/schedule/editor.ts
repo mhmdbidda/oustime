@@ -87,7 +87,7 @@ export function summarizeValidation(
   };
 }
 
-export function entryKey(day: number, period: number): string {
+function entryKey(day: number, period: number): string {
   return `${day}:${period}`;
 }
 
@@ -463,21 +463,4 @@ export function buildPreviousResult(
   };
 }
 
-/** Snapshot entries for a version diff. */
-export function snapshotEntries(
-  entries: readonly ScheduleEditorEntry[],
-): Array<{
-  sessionId: string;
-  day: number;
-  period: number;
-  roomId: string | null;
-  locked: boolean;
-}> {
-  return entries.map((entry) => ({
-    sessionId: entry.sessionId,
-    day: entry.day,
-    period: entry.period,
-    roomId: entry.roomId,
-    locked: entry.locked,
-  }));
-}
+

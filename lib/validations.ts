@@ -85,11 +85,6 @@ export const inviteTokenSchema = z
   .trim()
   .regex(/^[a-f0-9]{32,64}$/i, 'generic');
 
-export type LoginInput = z.infer<typeof loginSchema>;
-export type SignupInput = z.infer<typeof signupSchema>;
-export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
-export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
 export type CreateOrganizationInput = z.infer<typeof createOrganizationSchema>;
 export type UpdateOrganizationInput = z.infer<typeof updateOrganizationSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
-export type InviteMemberInput = z.infer<typeof inviteMemberSchema>;

@@ -172,7 +172,7 @@ export async function listSchedules(
   return { status: 'ok', schedules: (data ?? []) as Schedule[] };
 }
 
-export interface ScheduleDetail {
+interface ScheduleDetail {
   schedule: Schedule;
   entries: ScheduleViewEntry[];
   unscheduled: Array<{

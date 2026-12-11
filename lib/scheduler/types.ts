@@ -37,13 +37,13 @@ export interface SlotDescriptor {
   period: number;
 }
 
-export interface FixedSlot {
+interface FixedSlot {
   day: number;
   period: number;
 }
 
 /** A previously chosen placement that a locked session must keep. */
-export interface LockedSlot extends FixedSlot {
+interface LockedSlot extends FixedSlot {
   roomId?: string | null;
 }
 
@@ -88,7 +88,7 @@ export interface SchedulerDoctorInput {
   preferredDays?: readonly number[];
 }
 
-export interface SchedulerGroupInput {
+interface SchedulerGroupInput {
   id: string;
   size?: number | null;
 }
@@ -101,7 +101,7 @@ export interface SchedulerRoomInput {
   active?: boolean;
 }
 
-export interface SchedulerBuildingInput {
+interface SchedulerBuildingInput {
   id: string;
   /** Coordinates used by the soft building-walking penalty. Optional. */
   latitude?: number | null;
@@ -119,13 +119,13 @@ export interface UnavailabilityBlock {
   periodEnd?: number;
 }
 
-export interface ExplicitConflict {
+interface ExplicitConflict {
   sessionAId: string;
   sessionBId: string;
   reason?: string;
 }
 
-export type ConstraintScopeKind = 'doctor' | 'group' | 'student';
+type ConstraintScopeKind = 'doctor' | 'group' | 'student';
 
 export type SchedulerConstraint =
   | {
@@ -212,7 +212,7 @@ export type SchedulerConstraint =
       minGapSlots: number;
     };
 
-export interface ExamConfigInput {
+interface ExamConfigInput {
   /** Hard: max exams per group/student per day. */
   maxExamsPerDay?: number;
   /** Hard: minimum empty slots between two exams of the same group/student. */
@@ -288,7 +288,7 @@ export interface SolveOptions {
   signal?: AbortSignal;
 }
 
-export interface SchedulerStats {
+interface SchedulerStats {
   /** Algorithm that produced the placements. */
   algorithm: ResolvedAlgorithm;
   /** Algorithm requested by the caller (`'auto'` when auto-selected). */
@@ -322,14 +322,14 @@ export interface OptimizationStats {
   finalScore: number;
 }
 
-export interface IncrementalStats {
+interface IncrementalStats {
   changedSessionIds: string[];
   reSolvedSessionIds: string[];
   reusedSessionIds: string[];
 }
 
 /** Why two sessions can never share an occupied period slot. */
-export type ConflictReasonKind =
+type ConflictReasonKind =
   'same_doctor' | 'same_group' | 'shared_students' | 'explicit_conflict';
 
 export interface ConflictReasonDetail {
@@ -356,7 +356,7 @@ export interface ConflictNeighborExplanation {
   overlapsChosen: boolean;
 }
 
-export type BlockedReasonCode =
+type BlockedReasonCode =
   | 'doctor_unavailable'
   | 'fixed_slot'
   | 'locked_slot'
@@ -411,7 +411,7 @@ export interface SlotAlternativeExplanation {
   blockedByCount: number;
 }
 
-export interface RoomRejectionExplanation {
+interface RoomRejectionExplanation {
   roomId: string;
   codes: string[];
   /** Sessions occupying this room over the chosen range. */
@@ -434,7 +434,7 @@ export interface PlacementExplanation {
   room?: RoomExplanation;
 }
 
-export interface ScheduledPlacement {
+interface ScheduledPlacement {
   sessionId: string;
   /** Start slot. */
   slot: SlotDescriptor;

@@ -18,23 +18,15 @@ export const DATA_ENTITIES = [
 
 export type DataEntity = (typeof DATA_ENTITIES)[number];
 
-export const AVAILABILITY_ENTITIES = ['doctor_unavailability', 'room_unavailability'] as const;
-
-export type AvailabilityEntity = (typeof AVAILABILITY_ENTITIES)[number];
-
 export function isDataEntity(value: string): value is DataEntity {
   return (DATA_ENTITIES as readonly string[]).includes(value);
 }
 
-export function isAvailabilityEntity(value: DataEntity): value is AvailabilityEntity {
-  return (AVAILABILITY_ENTITIES as readonly string[]).includes(value);
-}
-
-export type DataFieldValue = string | number | boolean | string[] | number[] | null;
+type DataFieldValue = string | number | boolean | string[] | number[] | null;
 
 export type RecordValues = Record<string, DataFieldValue>;
 
-export type BadgeTone = 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'outline';
+type BadgeTone = 'default' | 'secondary' | 'destructive' | 'success' | 'warning' | 'outline';
 
 export type DataCell =
   | { kind: 'text'; value: string; dir?: 'ltr' | 'rtl'; muted?: boolean }
@@ -57,13 +49,13 @@ export type SelectOption = {
 export type StaticOptionSet =
   'roomType' | 'courseType' | 'sessionKind' | 'weekday' | 'boolean' | 'level';
 
-export type DynamicOptionSet =
+type DynamicOptionSet =
   'buildings' | 'rooms' | 'doctors' | 'groups' | 'students' | 'courses' | 'departments';
 
 export type OptionSource =
   { kind: 'static'; set: StaticOptionSet } | { kind: 'dynamic'; set: DynamicOptionSet };
 
-export type FieldKind =
+type FieldKind =
   | 'text'
   | 'textarea'
   | 'number'
@@ -74,7 +66,7 @@ export type FieldKind =
   | 'multiselect'
   | 'days';
 
-export type EntityField = {
+type EntityField = {
   name: string;
   labelKey: string;
   kind: FieldKind;
@@ -90,21 +82,21 @@ export type EntityField = {
   defaultValue?: DataFieldValue;
 };
 
-export type EntityColumn = {
+type EntityColumn = {
   key: string;
   labelKey: string;
   className?: string;
 };
 
-export type EntityFilter = {
+type EntityFilter = {
   key: string;
   labelKey: string;
   options: OptionSource;
 };
 
-export type SearchRelationTable = 'buildings' | 'rooms' | 'doctors' | 'courses' | 'student_groups';
+type SearchRelationTable = 'buildings' | 'rooms' | 'doctors' | 'courses' | 'student_groups';
 
-export type EntitySearchRelation = {
+type EntitySearchRelation = {
   table: SearchRelationTable;
   foreignKey: string;
   columns: string[];
@@ -144,13 +136,13 @@ export type ResourceField = {
   defaultValue?: DataFieldValue;
 };
 
-export type ResourceColumn = {
+type ResourceColumn = {
   key: string;
   label: string;
   className?: string;
 };
 
-export type ResourceFilter = {
+type ResourceFilter = {
   key: string;
   label: string;
   allLabel: string;
@@ -202,7 +194,7 @@ export type ImportRowError = {
 
 export type ImportNormalizedValues = Record<string, DataFieldValue>;
 
-export type ImportPreviewRow = {
+type ImportPreviewRow = {
   index: number;
   summary: string[];
   errors: ImportRowError[];

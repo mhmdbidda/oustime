@@ -12,18 +12,10 @@ export {
   occupiedMask,
   intervalsOverlap,
   popcountMask,
-  slotKey,
 } from './graph';
 export { BinaryHeap } from './heap';
-export { createRng, type SeededRng } from './rng';
-export { evaluateAssignments, validateSchedule, haversineKm } from './scoring';
-export { optimizeAssignments, type OptimizeOptions, type OptimizeOutcome } from './optimize';
-export { assignRooms, repairUnroomedSessions } from './rooms';
-export { generateSyntheticInput, type SyntheticGenerationOptions } from './generate';
+export { createRng } from './rng';
+export { validateSchedule } from './scoring';
+export { generateSyntheticInput } from './generate';
 export { solveSchedule, resolveAffected } from './engine';
-export {
-  explainSessionPlacement,
-  type ExplainedSession,
-  type ExplainSessionOptions,
-  type SessionExplanationData,
-} from './explain';
+export { explainSessionPlacement } from './explain';

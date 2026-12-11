@@ -138,7 +138,7 @@ export function buildGraphView(
   };
 }
 
-export function nodeMatchesFilters(node: GraphNodeView, filters: GraphFilters): boolean {
+function nodeMatchesFilters(node: GraphNodeView, filters: GraphFilters): boolean {
   if (filters.groupId && !node.groupIds.includes(filters.groupId)) return false;
   if (filters.doctorId && node.doctorId !== filters.doctorId) return false;
   // Day filter -1 is the "unscheduled" sentinel used by the visualizer.

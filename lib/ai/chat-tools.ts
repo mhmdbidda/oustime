@@ -14,7 +14,7 @@ import { placementsFromEntries, type ScheduleEditorEntry } from '@/lib/schedule/
 import { doctorLoadArgsSchema } from './schemas';
 import type { AiToolDeclaration } from './types';
 
-export interface DoctorLoadEntry {
+interface DoctorLoadEntry {
   doctorId: string;
   doctorLabel: string;
   scheduledSessions: number;
@@ -27,7 +27,7 @@ export interface DoctorLoadEntry {
   overloaded: boolean;
 }
 
-export interface RoomUsageEntry {
+interface RoomUsageEntry {
   roomId: string;
   roomLabel: string;
   capacity: number;
@@ -37,14 +37,14 @@ export interface RoomUsageEntry {
   utilizationPercent: number;
 }
 
-export interface ConflictEntry {
+interface ConflictEntry {
   code: string;
   nature: string;
   penalty: number;
   sessionLabels: string[];
 }
 
-export interface UnscheduledEntry {
+interface UnscheduledEntry {
   sessionId: string;
   sessionLabel: string;
   reasons: string[];

@@ -22,7 +22,7 @@ import {
 import type { NlConstraintProposal } from './schemas';
 import type { AiLocale } from './schemas';
 
-export interface AiCatalogEntry {
+interface AiCatalogEntry {
   id: string;
   /** Localized display label (built server-side for the user's locale). */
   label: string;
@@ -88,7 +88,7 @@ function catalogForScope(
 }
 
 /** Resolve a model target hint/id to a catalog entry id, or null. */
-export function resolveTargetId(
+function resolveTargetId(
   proposal: NlConstraintProposal,
   catalog: AiTargetCatalog,
 ): string | null {
@@ -119,7 +119,7 @@ export function resolveTargetId(
   return contains.length === 1 ? (contains[0]?.id ?? null) : null;
 }
 
-export function targetLabelFor(
+function targetLabelFor(
   scope: NlConstraintProposal['scope'],
   targetId: string | null,
   catalog: AiTargetCatalog,

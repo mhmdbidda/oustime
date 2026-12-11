@@ -20,7 +20,6 @@ import { solveSchedule } from '@/lib/scheduler/engine';
 import type { ResolvedAlgorithm, SchedulerInput } from '@/lib/scheduler/types';
 
 export const BENCHMARK_SESSION_COUNTS = [50, 200, 1000] as const;
-export type BenchmarkSessionCount = (typeof BENCHMARK_SESSION_COUNTS)[number];
 
 export const BENCHMARK_ALGORITHMS: readonly ResolvedAlgorithm[] = [
   'greedy',
@@ -44,7 +43,7 @@ export const BENCHMARK_ALGORITHM_COLORS: Record<ResolvedAlgorithm, string> = {
 };
 
 export type BenchmarkMode = 'rooms' | 'slotsOnly';
-export const BENCHMARK_MODES: readonly BenchmarkMode[] = ['rooms', 'slotsOnly'];
+const BENCHMARK_MODES: readonly BenchmarkMode[] = ['rooms', 'slotsOnly'];
 
 /** Per-run budgets. The node budget bounds dense backtracking searches. */
 export const BENCHMARK_TIMEOUT_MS = 15_000;
@@ -230,7 +229,7 @@ export function toBenchmarkChartData(
   );
 }
 
-export const BENCHMARK_CSV_COLUMNS = [
+const BENCHMARK_CSV_COLUMNS = [
   'sessions',
   'mode',
   'algorithm',

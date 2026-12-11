@@ -39,9 +39,9 @@ export interface FitOptions {
   maxScale?: number;
 }
 
-export const DEFAULT_FIT_PADDING = 48;
-export const DEFAULT_FIT_MIN_SCALE = 0.08;
-export const DEFAULT_FIT_MAX_SCALE = 2.5;
+const DEFAULT_FIT_PADDING = 48;
+const DEFAULT_FIT_MIN_SCALE = 0.08;
+const DEFAULT_FIT_MAX_SCALE = 2.5;
 
 /**
  * Axis-aligned bounding box of `points`, expanded by `nodeRadius` on every

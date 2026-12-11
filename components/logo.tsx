@@ -51,4 +51,4 @@ export function Logo({ className, label, onClick }: LogoProps) {
   );
 }
 
-export const NeutralBrand = Logo;
+

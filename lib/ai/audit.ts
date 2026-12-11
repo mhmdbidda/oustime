@@ -28,7 +28,7 @@ const ALLOWED_METADATA_KEYS = new Set([
   'scheduleId',
 ]);
 
-export function sanitizeAuditMetadata(
+function sanitizeAuditMetadata(
   metadata: AiAuditEntry['metadata'],
 ): Record<string, string | number | boolean | null> {
   const out: Record<string, string | number | boolean | null> = {};

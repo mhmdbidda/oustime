@@ -59,7 +59,7 @@ export interface AiToolCall {
   args: Record<string, unknown>;
 }
 
-export interface AiToolResultEntry {
+interface AiToolResultEntry {
   id?: string;
   name: string;
   result: Record<string, unknown>;

@@ -12,7 +12,7 @@ import {
 import type { Schedule } from '@/types/database';
 import type { Locale } from '@/i18n/routing';
 
-export interface ConflictGraphData {
+interface ConflictGraphData {
   schedule: Schedule;
   graph: GraphViewData;
   dayLabels: Record<string, string>;

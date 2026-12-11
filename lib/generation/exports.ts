@@ -57,7 +57,7 @@ export interface ExportUnscheduledRow {
   reasonsLabel: string;
 }
 
-export interface ExportOrganizationBrand {
+interface ExportOrganizationBrand {
   name: string;
   logoUrl?: string | null;
 }
@@ -101,7 +101,7 @@ function exportCell(entry: ExportEntry, column: ExportColumn): string {
   }
 }
 
-export function spreadsheetSafeCell(value: string): string {
+function spreadsheetSafeCell(value: string): string {
   return /^\s*[=+\-@]/.test(value) || /^[\t\r\n]/.test(value) ? `'${value}` : value;
 }
 
@@ -333,7 +333,7 @@ export function buildICalendar(
 // PDF table model (rendered to canvas by the client, then embedded in jsPDF)
 // ---------------------------------------------------------------------------
 
-export interface PdfBrand {
+interface PdfBrand {
   name: string;
   initials: string;
   logoUrl: string | null;

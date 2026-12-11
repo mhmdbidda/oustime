@@ -33,7 +33,7 @@ export interface ScheduleDiffRow {
   lockChanged: boolean;
 }
 
-export interface ScheduleDiffSummary {
+interface ScheduleDiffSummary {
   added: number;
   removed: number;
   moved: number;
