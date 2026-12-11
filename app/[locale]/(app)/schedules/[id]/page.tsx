@@ -10,8 +10,7 @@ import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ExportToolbar } from '@/components/schedule/export-toolbar';
 import { OrgBrand } from '@/components/org-brand';
-import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
-import { AdvisorPanel } from '@/components/ai/advisor-panel';
+import { UnscheduledSessionsList } from '@/components/schedule/unscheduled-sessions-list';
 import { ExamCalendar, ScheduleGrid } from '@/components/schedule/schedule-grid';
 import { Link } from '@/i18n/navigation';
 import { requireSession } from '@/lib/auth/session';
@@ -374,7 +373,7 @@ export default async function ScheduleDetailPage({
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card className="print:hidden">
+        <Card className="min-h-0 min-w-0 print:hidden">
           <CardHeader>
             <CardTitle>{t('runSummaryTitle')}</CardTitle>
             <CardDescription>{t('runSummaryDescription')}</CardDescription>
@@ -406,7 +405,7 @@ export default async function ScheduleDetailPage({
           </CardContent>
         </Card>
 
-        <Card className="print:hidden">
+        <Card className="min-h-0 min-w-0 print:hidden">
           <CardHeader>
             <CardTitle>
               {t('unscheduledTitle')}
@@ -422,41 +421,19 @@ export default async function ScheduleDetailPage({
             {detail.unscheduled.length === 0 ? (
               <p className="text-sm text-muted-foreground">{t('noRunDescription')}</p>
             ) : (
-              <ul className="max-h-72 divide-y overflow-auto">
-                {detail.unscheduled.map((entry) => (
-                  <li
-                    key={entry.sessionId}
-                    className="flex flex-col gap-1.5 py-2.5 first:pt-0 last:pb-0"
-                  >
-                    <span className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-medium" dir="auto">
-                        {entry.label}
-                      </span>
-                      <ScheduleExplainButton
-                        scheduleId={schedule.id}
-                        sessionId={entry.sessionId}
-                        sessionLabel={entry.label}
-                      />
-                    </span>
-                    <span className="flex flex-wrap gap-1">
-                      {entry.reasons.map((reason) => {
-                        const key = `reasons.${reason}` as Parameters<typeof t>[0];
-                        return (
-                          <Badge key={reason} variant="destructive">
-                            {t.has(key) ? t(key) : reason}
-                          </Badge>
-                        );
-                      })}
-                    </span>
-                    <AdvisorPanel
-                      scheduleId={schedule.id}
-                      sessionId={entry.sessionId}
-                      sessionLabel={entry.label}
-                      canEdit={canEditData(context.role)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <UnscheduledSessionsList
+                items={detail.unscheduled}
+                reasonLabels={Object.fromEntries(
+                  [...new Set(detail.unscheduled.flatMap((entry) => entry.reasons))].map(
+                    (reason) => {
+                      const key = `reasons.${reason}` as Parameters<typeof t>[0];
+                      return [reason, t.has(key) ? t(key) : reason];
+                    },
+                  ),
+                )}
+                scheduleId={schedule.id}
+                canEdit={canEditData(context.role)}
+              />
             )}
             <p className="mt-3 text-xs text-muted-foreground">{tExports('description')}</p>
           </CardContent>

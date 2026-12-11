@@ -24,7 +24,7 @@ const ConflictGraphVisualizer = dynamic(
     loading: () => (
       <div aria-busy="true" className="space-y-3">
         <Skeleton className="h-24 w-full rounded-xl" />
-        <Skeleton className="h-[520px] w-full rounded-xl" />
+        <Skeleton className="h-[min(620px,calc(100dvh-20rem))] min-h-[320px] w-full rounded-xl" />
       </div>
     ),
   },

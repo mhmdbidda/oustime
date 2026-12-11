@@ -28,6 +28,21 @@ export const BENCHMARK_ALGORITHMS: readonly ResolvedAlgorithm[] = [
   'backtracking',
 ];
 
+/**
+ * Brand-based chart colors, one per algorithm, shared by every chart,
+ * the results table, and the legend. Teal for Welsh–Powell greedy, a
+ * deep gold for DSATUR, and a contrasting plum for backtracking. The
+ * three hues are far apart in lightness and hue (greedy darkest teal,
+ * DSATUR mid gold, backtracking violet-plum); the benchmark panel adds
+ * per-algorithm bar patterns on top so series stay distinguishable for
+ * color-blind readers even in grayscale.
+ */
+export const BENCHMARK_ALGORITHM_COLORS: Record<ResolvedAlgorithm, string> = {
+  greedy: '#0f766e',
+  dsatur: '#b8860b',
+  backtracking: '#6d28d9',
+};
+
 export type BenchmarkMode = 'rooms' | 'slotsOnly';
 export const BENCHMARK_MODES: readonly BenchmarkMode[] = ['rooms', 'slotsOnly'];
 

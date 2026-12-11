@@ -8,11 +8,13 @@ import {
   forceLink,
   forceManyBody,
   forceSimulation,
+  forceX,
+  forceY,
   type Simulation,
   type SimulationLinkDatum,
   type SimulationNodeDatum,
 } from 'd3-force';
-import { Network, RotateCcw, ShieldAlert, ZoomIn, ZoomOut } from 'lucide-react';
+import { Maximize2, Network, RotateCcw, Search, ShieldAlert, ZoomIn, ZoomOut } from 'lucide-react';
 import { explainSessionAction } from '@/lib/actions/explain';
 import { EmptyState } from '@/components/empty-state';
 import {
@@ -31,10 +33,13 @@ import {
   type GraphOption,
   type GraphViewData,
 } from '@/lib/schedule/graph-view';
+import { fitTransformToPoints } from '@/lib/schedule/graph-fit';
 import { slotLabelFrom, type ExplainPanelData } from '@/lib/schedule/explain';
 import { cn } from '@/lib/utils';
 import type { Locale } from '@/i18n/routing';
+import { ListShowMoreToggle, useListWindow } from '@/components/paged-list';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -87,6 +92,7 @@ export function ConflictGraphVisualizer({
   const [explainLoading, setExplainLoading] = useState(false);
   const [explainFailed, setExplainFailed] = useState(false);
   const [explainNonce, setExplainNonce] = useState(0);
+  const [neighborQuery, setNeighborQuery] = useState('');
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -104,6 +110,9 @@ export function ConflictGraphVisualizer({
     moved: number;
   }>({ nodeId: null, panning: false, lastX: 0, lastY: 0, moved: 0 });
   const reducedMotionRef = useRef(false);
+  // True once the user pans/zooms manually; automatic fit-to-view (on
+  // settle, filter change, resize) must then stop overriding their view.
+  const userInteractedRef = useRef(false);
 
   const filtered = useMemo(
     () =>
@@ -187,7 +196,12 @@ export function ConflictGraphVisualizer({
       const y = simNode.y ?? 0;
       const isSelected = view.sessionId === selected;
       const isNeighbor = neighbors.has(view.sessionId);
-      const radius = isSelected ? 9 : isNeighbor ? 7 : 5.5;
+      // Keep on-screen node sizes readable when fit-to-view scales a large
+      // graph down (radius grows as k shrinks, bounded so zoom stays sane).
+      const baseRadius = isSelected ? 9 : isNeighbor ? 7 : 5.5;
+      const radius =
+        baseRadius *
+        Math.max(0.6, Math.min(1.8, 1 / Math.sqrt(Math.max(0.2, tr.k))));
       ctx.globalAlpha = selected !== null && !isSelected && !isNeighbor ? 0.22 : 1;
       ctx.beginPath();
       ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -207,6 +221,22 @@ export function ConflictGraphVisualizer({
       }
     }
   }, []);
+
+  /**
+   * Fit every visible node into the canvas with padding. Used on open,
+   * after the simulation settles, on filter changes, on resize (while the
+   * user has not taken control), and by the Fit / Reset view controls.
+   */
+  const fitToView = useCallback(() => {
+    const nodes = simRef.current?.nodes() ?? [];
+    const points = nodes.map((node) => ({ x: node.x ?? 0, y: node.y ?? 0 }));
+    const next = fitTransformToPoints(points, sizeRef.current, {
+      padding: 48,
+      nodeRadius: 12,
+    });
+    setTransform(next);
+    requestAnimationFrame(draw);
+  }, [draw, setTransform]);
 
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -231,20 +261,39 @@ export function ConflictGraphVisualizer({
       const rect = container.getBoundingClientRect();
       const width = Math.max(280, Math.floor(rect.width));
       const height = Math.max(280, Math.floor(rect.height));
+      const previous = sizeRef.current;
       sizeRef.current = { width, height };
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
+      const changed = previous.width !== width || previous.height !== height;
+      const hasNodes = (simRef.current?.nodes().length ?? 0) > 0;
+      if (changed && hasNodes) {
+        if (!userInteractedRef.current) {
+          // No manual view yet: refit so the graph fills the new size.
+          fitToView();
+          return;
+        }
+        // Preserve the user's view proportionally around the center.
+        const tr = transformRef.current;
+        setTransform({
+          k: tr.k,
+          x: previous.width > 0 ? tr.x * (width / previous.width) : tr.x,
+          y: previous.height > 0 ? tr.y * (height / previous.height) : tr.y,
+        });
+      }
       draw();
     };
     applySize();
     const observer = new ResizeObserver(applySize);
     observer.observe(container);
     return () => observer.disconnect();
-  }, [draw]);
+  }, [draw, fitToView, setTransform]);
 
   // (Re)build the force simulation for the filtered graph.
   useEffect(() => {
+    // A new (filtered) graph starts uncontrolled again: auto-fit applies.
+    userInteractedRef.current = false;
     const { width, height } = sizeRef.current;
     const cx = width / 2;
     const cy = height / 2;
@@ -269,6 +318,7 @@ export function ConflictGraphVisualizer({
     })) as SimLink[];
     linksRef.current = links;
 
+    let tickCount = 0;
     const sim = forceSimulation<SimNode, SimLink>(simNodes)
       .force(
         'link',
@@ -279,22 +329,38 @@ export function ConflictGraphVisualizer({
       )
       .force('charge', forceManyBody<SimNode>().strength(-170))
       .force('center', forceCenter(cx, cy))
+      // Weak per-node centering keeps disconnected clusters near each
+      // other instead of repelling to opposite corners (forceCenter only
+      // centers the mean, so stray components could fly out of view).
+      .force('x', forceX<SimNode>(cx).strength(0.06))
+      .force('y', forceY<SimNode>(cy).strength(0.06))
       .force('collide', forceCollide<SimNode>().radius(10))
       .alphaDecay(0.03)
-      .on('tick', draw);
+      .on('tick', () => {
+        draw();
+        tickCount += 1;
+        // Mid-run fit (after a fixed number of ticks) so the graph is
+        // visible immediately, not only once the simulation settles.
+        if (tickCount === 60 && !userInteractedRef.current) fitToView();
+      })
+      .on('end', () => {
+        if (!userInteractedRef.current) fitToView();
+      });
     simRef.current = sim;
     if (reducedMotionRef.current) {
       sim.stop();
       for (let iteration = 0; iteration < 150; iteration += 1) sim.tick();
-      draw();
+      fitToView();
     } else {
+      // Fit the initial placement right away, then refit on settle.
+      fitToView();
       draw();
     }
     return () => {
       sim.stop();
       if (simRef.current === sim) simRef.current = null;
     };
-  }, [draw, filteredEdges, filteredNodes]);
+  }, [draw, fitToView, filteredEdges, filteredNodes]);
 
   // Keep selection refs in sync and redraw on selection change.
   useEffect(() => {
@@ -307,9 +373,10 @@ export function ConflictGraphVisualizer({
     draw();
   }, [draw, graph, selectedId]);
 
-  // Clear the selection when filters hide it; reset the view on filter change.
+  // Clear the selection when filters hide it. The view itself is refit by
+  // the simulation effect above (discarding the old identity transform
+  // that could leave the rebuilt graph out of view).
   useEffect(() => {
-    setTransform({ x: 0, y: 0, k: 1 });
     if (selectedId !== null && !filteredNodes.some((node) => node.sessionId === selectedId)) {
       setSelectedId(null);
     }
@@ -322,6 +389,7 @@ export function ConflictGraphVisualizer({
     if (!canvas) return;
     const onWheel = (event: WheelEvent) => {
       event.preventDefault();
+      userInteractedRef.current = true;
       const rect = canvas.getBoundingClientRect();
       const px = event.clientX - rect.left;
       const py = event.clientY - rect.top;
@@ -339,6 +407,7 @@ export function ConflictGraphVisualizer({
 
   const zoomBy = useCallback(
     (factor: number) => {
+      userInteractedRef.current = true;
       const { width, height } = sizeRef.current;
       const px = width / 2;
       const py = height / 2;
@@ -353,14 +422,10 @@ export function ConflictGraphVisualizer({
   );
 
   const resetView = useCallback(() => {
-    setTransform({ x: 0, y: 0, k: 1 });
-    if (reducedMotionRef.current) {
-      draw();
-    } else {
-      simRef.current?.alpha(0.3).restart();
-      requestAnimationFrame(draw);
-    }
-  }, [draw, setTransform]);
+    // Reset = fit the whole (filtered) graph into the canvas again.
+    userInteractedRef.current = false;
+    fitToView();
+  }, [fitToView]);
 
   const pointerPos = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -413,6 +478,7 @@ export function ConflictGraphVisualizer({
     drag.lastY = pos.y;
     const tr = transformRef.current;
     if (drag.nodeId) {
+      userInteractedRef.current = true;
       const gx = (pos.x - tr.x) / tr.k;
       const gy = (pos.y - tr.y) / tr.k;
       const node = (simRef.current?.nodes() ?? []).find((entry) => entry.id === drag.nodeId);
@@ -421,6 +487,7 @@ export function ConflictGraphVisualizer({
         node.fy = gy;
       }
     } else if (drag.panning) {
+      userInteractedRef.current = true;
       setTransform({ x: tr.x + dx, y: tr.y + dy, k: tr.k });
     }
     draw();
@@ -450,6 +517,7 @@ export function ConflictGraphVisualizer({
   function onKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const step = 48;
     const tr = transformRef.current;
+    if (event.key.startsWith('Arrow')) userInteractedRef.current = true;
     if (event.key === 'ArrowLeft') {
       event.preventDefault();
       setTransform({ ...tr, x: tr.x + step });
@@ -480,6 +548,14 @@ export function ConflictGraphVisualizer({
     () => (selectedId !== null ? neighborsOf(graph, selectedId) : []),
     [graph, selectedId],
   );
+  const filteredNeighbors = useMemo(() => {
+    const normalized = neighborQuery.trim().toLowerCase();
+    if (!normalized) return selectedNeighbors;
+    return selectedNeighbors.filter((entry) =>
+      entry.node.label.toLowerCase().includes(normalized),
+    );
+  }, [neighborQuery, selectedNeighbors]);
+  const neighborsWindow = useListWindow(filteredNeighbors);
 
   // Recompute the explanation for the selected node on demand.
   useEffect(() => {
@@ -636,6 +712,19 @@ export function ConflictGraphVisualizer({
           >
             <ZoomOut className="size-4" />
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            onClick={() => {
+              userInteractedRef.current = false;
+              fitToView();
+            }}
+            aria-label={t('fitView')}
+            title={t('fitView')}
+          >
+            <Maximize2 className="size-4" />
+          </Button>
           <Button type="button" variant="outline" size="sm" onClick={resetView}>
             <RotateCcw className="me-1.5 size-3.5" />
             {t('resetView')}
@@ -673,7 +762,7 @@ export function ConflictGraphVisualizer({
               role="application"
               aria-label={t('graphAriaLabel')}
               onKeyDown={onKeyDown}
-              className="relative h-[520px] overflow-hidden rounded-2xl border bg-teal-50/40 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] bg-[size:24px_24px] shadow-soft focus:outline-none focus:ring-2 focus:ring-ring dark:bg-teal-950/30 lg:h-[620px]"
+              className="relative h-[min(620px,calc(100dvh-20rem))] min-h-[320px] overflow-hidden rounded-2xl border bg-teal-50/40 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] bg-[size:24px_24px] shadow-soft focus:outline-none focus:ring-2 focus:ring-ring dark:bg-teal-950/30"
             >
               <canvas
                 ref={canvasRef}
@@ -799,8 +888,24 @@ export function ConflictGraphVisualizer({
                   {selectedNeighbors.length === 0 ? (
                     <p className="text-sm text-muted-foreground">{t('noNeighbors')}</p>
                   ) : (
-                    <ul className="max-h-72 space-y-1.5 overflow-y-auto pe-1">
-                      {selectedNeighbors.map(({ node, edge }) => (
+                    <>
+                    {selectedNeighbors.length > 20 ? (
+                      <div className="relative">
+                        <Search
+                          aria-hidden
+                          className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                        />
+                        <Input
+                          value={neighborQuery}
+                          onChange={(event) => setNeighborQuery(event.target.value)}
+                          aria-label={t('neighborsSearchPlaceholder')}
+                          placeholder={t('neighborsSearchPlaceholder')}
+                          className="ps-9"
+                        />
+                      </div>
+                    ) : null}
+                    <ul className="max-h-72 space-y-1.5 overflow-y-auto contain-paint pe-1">
+                      {neighborsWindow.visible.map(({ node, edge }) => (
                         <li key={node.sessionId}>
                           <button
                             type="button"
@@ -833,6 +938,23 @@ export function ConflictGraphVisualizer({
                         </li>
                       ))}
                     </ul>
+                    {neighborsWindow.hasMore ? (
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs text-muted-foreground" aria-live="polite">
+                          {t('neighborsShowing', {
+                            shown: neighborsWindow.visible.length,
+                            total: neighborsWindow.total,
+                          })}
+                        </span>
+                        <ListShowMoreToggle
+                          expanded={neighborsWindow.expanded}
+                          onToggle={() => neighborsWindow.setExpanded((value) => !value)}
+                          showMoreLabel={t('showMore')}
+                          showLessLabel={t('showLess')}
+                        />
+                      </div>
+                    ) : null}
+                    </>
                   )}
                 </section>
 

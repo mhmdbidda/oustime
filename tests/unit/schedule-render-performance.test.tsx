@@ -1,12 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { describe, expect, it, vi } from 'vitest';
 import { ScheduleGrid } from '@/components/schedule/schedule-grid';
+import { UnscheduledSessionsList } from '@/components/schedule/unscheduled-sessions-list';
 import type { ScheduleViewEntry } from '@/lib/schedule/views';
 import type { SessionKind as SchedulerSessionKind } from '@/lib/scheduler/types';
 import messages from '@/messages/en.json';
 
 vi.mock('@/components/schedule/explain-panel', () => ({ ScheduleExplainButton: () => null }));
+vi.mock('@/components/ai/advisor-panel', () => ({ AdvisorPanel: () => null }));
 
 const kindLabels: Record<SchedulerSessionKind, string> = {
   lecture: 'Lecture',
@@ -53,8 +55,47 @@ describe('1000-session rendering', () => {
     );
 
     expect(screen.getAllByText(/^C\d+$/).length).toBeGreaterThan(0);
+    // The scroll container must be containment-clipped: without
+    // contain-paint the tall table's overflow propagates to the document
+    // height, leaving screens of blank scroll below the page content.
+    const gridContainer = screen.getByText('C0').closest('div.overflow-auto');
+    expect(gridContainer?.className).toContain('contain-paint');
+    expect(gridContainer?.className).toContain('min-h-0');
     // This is a non-flaky upper bound, not a claim about browser long tasks;
     // Playwright responsiveness checks cover actual UI responsiveness.
     expect(performance.now() - started).toBeLessThan(30_000);
+  });
+});
+
+describe('unscheduled sessions list windowing', () => {
+  const items = Array.from({ length: 25 }, (_, index) => ({
+    sessionId: `s-${index}`,
+    label: `Course ${index}`,
+    reasons: ['no_feasible_slot'],
+  }));
+
+  it('renders 12 items with a contained scroll box, expands, and searches', () => {
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <UnscheduledSessionsList
+          items={items}
+          reasonLabels={{ no_feasible_slot: 'No feasible slot' }}
+          scheduleId="schedule-1"
+          canEdit={false}
+        />
+      </NextIntlClientProvider>,
+    );
+    const list = container.querySelector('ul.contain-paint');
+    expect(list).not.toBeNull();
+    expect(list?.querySelectorAll(':scope > li')).toHaveLength(12);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(list?.querySelectorAll(':scope > li')).toHaveLength(25);
+    expect(screen.getByRole('button', { name: 'Show less' })).toBeTruthy();
+
+    const search = screen.getByPlaceholderText('Search unscheduled sessions…');
+    fireEvent.change(search, { target: { value: 'Course 3' } });
+    expect(list?.querySelectorAll(':scope > li')).toHaveLength(1);
+    expect(screen.getByText('Course 3')).toBeTruthy();
   });
 });

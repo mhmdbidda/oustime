@@ -13,6 +13,7 @@ import {
   type EditorValidationSummary,
   type ScheduleEditorEntry,
 } from '@/lib/schedule/editor';
+import { setMappedInput } from '@/lib/generation/mapped-input-cache';
 import { examDateIso } from '@/lib/schedule/views';
 import { validateSchedule, type SchedulerInput, type SessionKind } from '@/lib/scheduler';
 import type { Database, Schedule } from '@/types/database';
@@ -222,6 +223,9 @@ export async function getScheduleEditorData(
   }
 
   const mapped = mapSourceToSchedulerInput(source.source, { mode: schedule.mode });
+  // Prime the shared mapped-input cache so the first editor save reuses
+  // this mapping instead of reloading every source table.
+  setMappedInput(organizationId, schedule.mode, mapped.input);
   const entries = entryResult.entries;
   const input = applyEntryLocks(mapped.input, entries);
   const validation = summarizeValidation(validateSchedule(input, placementsFromEntries(entries)));

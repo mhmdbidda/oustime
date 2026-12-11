@@ -1,13 +1,12 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { BarChart3, Download, Play, RotateCw, ShieldAlert, Square } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -16,6 +15,7 @@ import {
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/empty-state';
 import {
+  BENCHMARK_ALGORITHM_COLORS,
   BENCHMARK_MAX_NODES,
   BENCHMARK_TIMEOUT_MS,
   benchmarkRowsToCsv,
@@ -55,6 +55,55 @@ function algorithmLabelKey(algorithm: ResolvedAlgorithm): string {
   }
 }
 
+/**
+ * Inline swatch matching each series' bar fill (solid teal, diagonal-
+ * striped gold, dotted plum) so the table and legend stay legible for
+ * color-blind readers even where hue alone is ambiguous.
+ */
+export function benchmarkSwatchStyle(algorithm: ResolvedAlgorithm): CSSProperties {
+  const color = BENCHMARK_ALGORITHM_COLORS[algorithm];
+  switch (algorithm) {
+    case 'greedy':
+      return { backgroundColor: color };
+    case 'dsatur':
+      return {
+        backgroundColor: color,
+        backgroundImage: 'repeating-linear-gradient(45deg, rgb(0 0 0 / 0.32) 0 2px, transparent 2px 6px)',
+      };
+    default:
+      return {
+        backgroundColor: color,
+        backgroundImage:
+          'radial-gradient(rgb(255 255 255 / 0.65) 1.2px, transparent 1.3px), radial-gradient(rgb(255 255 255 / 0.65) 1.2px, transparent 1.3px)',
+        backgroundPosition: '2px 2px, 6px 6px',
+        backgroundSize: '8px 8px',
+      };
+  }
+}
+
+interface TwoLineTickProps {
+  x?: number;
+  y?: number;
+  payload?: { value?: unknown };
+}
+
+/** Two-line x tick: dataset size on line one, mode on line two. */
+function TwoLineTick({ x = 0, y = 0, payload }: TwoLineTickProps) {
+  const label = typeof payload?.value === 'string' ? payload.value : String(payload?.value ?? '');
+  const lines = label.split('\n');
+  return (
+    <g transform={`translate(${x},${y})`}>
+      <text textAnchor="middle" fontSize={11} fill="hsl(var(--muted-foreground))">
+        {lines.map((line, index) => (
+          <tspan key={`${line}-${index}`} x={0} dy={index === 0 ? 14 : 15} fontWeight={index === 0 ? 600 : 400}>
+            {line}
+          </tspan>
+        ))}
+      </text>
+    </g>
+  );
+}
+
 function ChartCard({
   title,
   data,
@@ -70,31 +119,60 @@ function ChartCard({
   backtrackingLabel: string;
   formatter?: (value: number) => string;
 }) {
+  const patternId = useId().replace(/[^a-zA-Z0-9]/g, '');
+  const dsaturPatternId = `bench-dsatur-${patternId}`;
+  const backtrackingPatternId = `bench-backtracking-${patternId}`;
+  const legendItems: Array<{ algorithm: ResolvedAlgorithm; label: string }> = [
+    { algorithm: 'greedy', label: greedyLabel },
+    { algorithm: 'dsatur', label: dsaturLabel },
+    { algorithm: 'backtracking', label: backtrackingLabel },
+  ];
+
   return (
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="h-72 w-full" dir="ltr">
+        <div className="h-80 w-full" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
+            <BarChart data={data} margin={{ top: 12, right: 12, bottom: 20, left: 0 }}>
+              <defs>
+                <pattern
+                  id={dsaturPatternId}
+                  width="8"
+                  height="8"
+                  patternUnits="userSpaceOnUse"
+                  patternTransform="rotate(45)"
+                >
+                  <rect width="8" height="8" fill={BENCHMARK_ALGORITHM_COLORS.dsatur} />
+                  <line x1="0" y1="0" x2="0" y2="8" stroke="rgb(0 0 0 / 0.38)" strokeWidth="2.5" />
+                </pattern>
+                <pattern
+                  id={backtrackingPatternId}
+                  width="10"
+                  height="10"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <rect width="10" height="10" fill={BENCHMARK_ALGORITHM_COLORS.backtracking} />
+                  <circle cx="2.5" cy="2.5" r="1.5" fill="rgb(255 255 255 / 0.6)" />
+                  <circle cx="7.5" cy="7.5" r="1.5" fill="rgb(255 255 255 / 0.6)" />
+                </pattern>
+              </defs>
               <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                tick={<TwoLineTick />}
                 axisLine={{ stroke: 'hsl(var(--border))' }}
                 tickLine={false}
                 interval={0}
-                angle={-30}
-                textAnchor="end"
-                height={64}
+                height={52}
               />
               <YAxis
                 tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
                 axisLine={false}
                 tickLine={false}
-                width={52}
+                width={56}
               />
               <Tooltip
                 contentStyle={{
@@ -106,32 +184,46 @@ function ChartCard({
                   boxShadow: '0 12px 32px -12px rgb(4 38 43 / 0.25)',
                 }}
                 cursor={{ fill: 'hsl(var(--accent) / 0.5)' }}
+                labelFormatter={(label: unknown) => String(label ?? '').replace('\n', ' · ')}
                 formatter={(value: number | string) =>
                   formatter ? formatter(Number(value)) : String(value)
                 }
               />
-              <Legend wrapperStyle={{ fontSize: 12 }} />
               <Bar
                 dataKey="greedy"
                 name={greedyLabel}
-                fill="hsl(var(--chart-1))"
+                fill={BENCHMARK_ALGORITHM_COLORS.greedy}
                 radius={[4, 4, 0, 0]}
               />
               <Bar
                 dataKey="dsatur"
                 name={dsaturLabel}
-                fill="hsl(var(--chart-2))"
+                fill={`url(#${dsaturPatternId})`}
                 radius={[4, 4, 0, 0]}
               />
               <Bar
                 dataKey="backtracking"
                 name={backtrackingLabel}
-                fill="hsl(var(--chart-5))"
+                fill={`url(#${backtrackingPatternId})`}
                 radius={[4, 4, 0, 0]}
               />
             </BarChart>
           </ResponsiveContainer>
         </div>
+        {/* Legend sits below the x-axis labels with clear spacing (never
+            overlapping them, unlike the in-chart legend). */}
+        <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t pt-4" aria-label={title}>
+          {legendItems.map((item) => (
+            <li key={item.algorithm} className="flex items-center gap-2 text-sm">
+              <span
+                aria-hidden
+                className="size-3.5 shrink-0 rounded-[4px] border border-black/15 dark:border-white/20"
+                style={benchmarkSwatchStyle(item.algorithm)}
+              />
+              {item.label}
+            </li>
+          ))}
+        </ul>
       </CardContent>
     </Card>
   );
@@ -171,7 +263,8 @@ export function BenchmarkPanel() {
     const build = (metric: BenchmarkMetric) =>
       toBenchmarkChartData(rows, metric).map((point) => ({
         ...point,
-        label: `${formatInt(point.sessionCount)} · ${modeLabel(point.mode)}`,
+        // Two lines on the axis: size first, mode second (rendered by TwoLineTick).
+        label: `${formatInt(point.sessionCount)}\n${point.mode === 'rooms' ? t('modeRoomsShort') : t('modeSlotsOnlyShort')}`,
       }));
     return {
       runtimeMs: build('runtimeMs'),
@@ -179,7 +272,7 @@ export function BenchmarkPanel() {
       score: build('score'),
       backtracks: build('backtracks'),
     };
-  }, [formatInt, modeLabel, rows]);
+  }, [formatInt, rows, t]);
 
   const percent = progress.total > 0 ? Math.round((progress.completed / progress.total) * 100) : 0;
 
@@ -510,7 +603,16 @@ export function BenchmarkPanel() {
                         {row.sessionCount}
                       </td>
                       <td className="px-3 py-2">{modeLabel(row.mode)}</td>
-                      <td className="px-3 py-2">{algorithmLabel(row.algorithm)}</td>
+                      <td className="px-3 py-2">
+                        <span className="flex items-center gap-2">
+                          <span
+                            aria-hidden
+                            className="size-3 shrink-0 rounded-[3px] border border-black/15 dark:border-white/20"
+                            style={benchmarkSwatchStyle(row.algorithm)}
+                          />
+                          {algorithmLabel(row.algorithm)}
+                        </span>
+                      </td>
                       <td className="px-3 py-2 tabular-nums">
                         {formatInt(row.scheduled)}/{formatInt(row.sessionCount)}
                       </td>

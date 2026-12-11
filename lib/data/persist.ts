@@ -1,5 +1,6 @@
 import type { createClient } from '@/lib/supabase/server';
 import type { DataEntity, RecordValues } from '@/lib/data/types';
+import { invalidateMappedInputCache } from '@/lib/generation/mapped-input-cache';
 
 type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -189,6 +190,7 @@ export async function persistEntity(
       return { ok: false, code: 'generic', dbCode: error.code, dbMessage: message };
     }
 
+    invalidateMappedInputCache(organizationId);
     return { ok: true };
   }
 
@@ -208,6 +210,7 @@ export async function persistEntity(
     if ((count ?? 0) === 0) {
       return { ok: false, code: 'notFound' };
     }
+    invalidateMappedInputCache(organizationId);
     return { ok: true };
   }
 
@@ -219,5 +222,6 @@ export async function persistEntity(
     return { ok: false, code: 'generic', dbCode: error.code, dbMessage: error.message };
   }
 
+  invalidateMappedInputCache(organizationId);
   return { ok: true };
 }

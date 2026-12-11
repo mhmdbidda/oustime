@@ -16,6 +16,7 @@ import type { EntityFormState } from '@/lib/data/schemas';
 import { parseEntityData } from '@/lib/data/schemas';
 import { readEntityForm } from '@/lib/data/mappers';
 import { persistEntity, toSnakeValues } from '@/lib/data/persist';
+import { invalidateMappedInputCache } from '@/lib/generation/mapped-input-cache';
 import { isDataEntity, type DataEntity } from '@/lib/data/types';
 import type { Json } from '@/types/database';
 import dataset from '@/supabase/seed/demo-dataset.json';
@@ -176,6 +177,7 @@ export async function deleteEntityAction(input: {
     return { ok: false, code: 'notFound' };
   }
 
+  invalidateMappedInputCache(context.active.organization.id);
   revalidateData('en', entity);
   revalidateData('ar', entity);
 
@@ -256,6 +258,7 @@ async function runSeedAction(formData: FormData, examOnly: boolean): Promise<See
     ? numericField(data, 'exam_sessions_created')
     : rpcRecordCount(data, ['exam_sessions']);
 
+  invalidateMappedInputCache(context.active.organization.id);
   revalidateData(locale);
   revalidateData('en');
   revalidateData('ar');

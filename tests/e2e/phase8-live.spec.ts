@@ -107,6 +107,28 @@ test.describe('Phase 8 live e2e — real Supabase', () => {
     await page.getByRole('link', { name: 'View schedule' }).click();
     await expect(page.locator('h1').first()).toBeVisible();
 
+    // Guard: the schedule grid's internal overflow must never inflate the
+    // document height beyond the visible main region (screens of blank
+    // scroll after the last section).
+    const heightExcess = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      if (!main) return 0;
+      const rect = main.getBoundingClientRect();
+      return document.documentElement.scrollHeight - (rect.bottom + window.scrollY);
+    });
+    expect(heightExcess).toBeLessThanOrEqual(100);
+    const currentScheduleUrl = page.url();
+    await page.goto(`${currentScheduleUrl}?view=building`);
+    await page.waitForTimeout(1000);
+    const buildingExcess = await page.evaluate(() => {
+      const main = document.querySelector('main');
+      if (!main) return 0;
+      const rect = main.getBoundingClientRect();
+      return document.documentElement.scrollHeight - (rect.bottom + window.scrollY);
+    });
+    expect(buildingExcess).toBeLessThanOrEqual(100);
+    await page.goto(currentScheduleUrl);
+
     const scheduleUrl = page.url();
     const scheduleId = new URL(scheduleUrl).pathname.split('/').at(-1);
     expect(scheduleId).toBeTruthy();

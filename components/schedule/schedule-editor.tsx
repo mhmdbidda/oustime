@@ -6,16 +6,19 @@ import { useLocale, useTranslations } from 'next-intl';
 import {
   ArrowLeft,
   History,
+  Keyboard,
   Lock,
   LockOpen,
   Network,
+  PanelRight,
   Radio,
   RefreshCw,
   RotateCcw,
   RotateCw,
+  Search,
   ShieldAlert,
   Sparkles,
-  UsersRound,
+  X,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -29,6 +32,8 @@ import {
 } from '@/lib/actions/schedule-editor';
 import {
   applyEntryLocks,
+  assessDropTarget,
+  buildQuickDropContext,
   candidateEntries,
   placementsFromEntries,
   validateDrop,
@@ -67,9 +72,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import { ListShowMoreToggle, useListWindow } from '@/components/paged-list';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface ScheduleEditorProps {
   data: ScheduleEditorData;
@@ -87,11 +94,17 @@ const kindStyles: Record<SessionKind, string> = {
   exam: 'border-rose-600/40 bg-rose-500/10 dark:border-rose-400/40 dark:bg-rose-400/10',
 };
 
-function deleteFeedbackClass(feedback: Feedback | undefined): string {
+/**
+ * Clear drop-target feedback while dragging: safe targets get a strong
+ * green inset ring, unsafe targets a red ring with reduced opacity and a
+ * not-allowed cursor. The cell currently hovered (drag-over) is ringed
+ * even more strongly by the cell renderer.
+ */
+function dropFeedbackClass(feedback: Feedback | undefined): string {
   if (!feedback) return '';
   return feedback.valid
-    ? 'bg-success/15 shadow-[inset_0_0_0_2px_hsl(var(--success))] print:shadow-none'
-    : 'bg-destructive/15 shadow-[inset_0_0_0_2px_hsl(var(--destructive))] print:shadow-none';
+    ? 'bg-success/15 shadow-[inset_0_0_0_3px_hsl(var(--success))] print:shadow-none'
+    : 'cursor-not-allowed bg-destructive/10 opacity-70 shadow-[inset_0_0_0_3px_hsl(var(--destructive))] print:shadow-none';
 }
 
 export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
@@ -118,9 +131,23 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   const [syncing, setSyncing] = useState(false);
   const [live, setLive] = useState(false);
   const [reoptimizeOpen, setReoptimizeOpen] = useState(false);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [sidePanelOpen, setSidePanelOpen] = useState(true);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
+  const [sideTab, setSideTab] = useState<'rooms' | 'unscheduled'>('rooms');
+  const [panelQuery, setPanelQuery] = useState('');
+  const [dragOverKey, setDragOverKey] = useState<string | null>(null);
   const historyRef = useRef(history);
   const localWriteUntilRef = useRef(0);
   const refreshGenerationRef = useRef(0);
+  // Save pipeline: while one mutation is in flight, further optimistic
+  // moves are queued as the latest entries snapshot and persisted with a
+  // single batched replace afterwards, instead of being dropped.
+  const savingRef = useRef(false);
+  const pendingEntriesRef = useRef<ScheduleEditorEntry[] | null>(null);
+  const refreshTimerRef = useRef<number | null>(null);
+  const routerRefreshTimerRef = useRef<number | null>(null);
 
   const entries = history.present;
   const entryBySession = useMemo(
@@ -146,6 +173,32 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     () => data.sessions.filter((session) => !entryBySession.has(session.id)),
     [data.sessions, entryBySession],
   );
+  const selectedEntry = selectedSessionId ? (entryBySession.get(selectedSessionId) ?? null) : null;
+  const selectedSession = selectedSessionId ? (sessionById.get(selectedSessionId) ?? null) : null;
+  const filteredRooms = useMemo(() => {
+    const query = panelQuery.trim().toLowerCase();
+    if (!query) return data.rooms;
+    return data.rooms.filter((room) =>
+      [room.code, room.name, room.buildingName, t(`roomTypes.${room.type}`)]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [data.rooms, panelQuery, t]);
+  const filteredUnscheduled = useMemo(() => {
+    const query = panelQuery.trim().toLowerCase();
+    if (!query) return unscheduled;
+    return unscheduled.filter((session) =>
+      [session.courseCode, session.courseName, kinds(session.kind), session.groupsLabel]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(query),
+    );
+  }, [kinds, panelQuery, unscheduled]);
+  const roomsWindow = useListWindow(filteredRooms);
+  const unscheduledWindow = useListWindow(filteredUnscheduled);
   const sessionOptions = useMemo(
     () =>
       [...data.sessions].sort((a, b) => {
@@ -233,19 +286,30 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     [t],
   );
 
+  const refreshFromServerRef = useRef<(() => Promise<void>) | null>(null);
+
   const applyMutation = useCallback(
     (
       nextHistory: ScheduleHistory<ScheduleEditorEntry[]>,
       run: () => Promise<EditorMutationResult>,
     ): void => {
-      if (busy) return;
       const previous = historyRef.current;
+      // Always apply optimistically; if a save is already in flight, queue
+      // the latest state and persist it once the current save settles.
       setHistory(nextHistory);
-      setBusy(true);
       localWriteUntilRef.current = Date.now() + 1500;
-      void run()
-        .then((result) => {
+      if (savingRef.current) {
+        pendingEntriesRef.current = nextHistory.present;
+        return;
+      }
+      savingRef.current = true;
+      setBusy(true);
+      void (async () => {
+        let resync = false;
+        try {
+          const result = await run();
           if (!result.ok) {
+            pendingEntriesRef.current = null;
             setHistory(previous);
             const message =
               result.issues && result.issues.length > 0
@@ -256,20 +320,42 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             setKeyboardAnnouncement(message);
             return;
           }
+          const pending = pendingEntriesRef.current;
+          pendingEntriesRef.current = null;
+          if (pending && JSON.stringify(pending) !== JSON.stringify(result.entries)) {
+            // Rapid consecutive moves: one batched save of the final state.
+            const batched = await replaceEntriesAction({
+              scheduleId: data.schedule.id,
+              locale,
+              entries: pending,
+            });
+            if (batched.ok) {
+              setHistory((current) => resetHistory(current, batched.entries));
+              setValidation(batched.validation);
+              setKeyboardAnnouncement(t('moveSuccess'));
+            } else {
+              toast.error(actionError(batched.code));
+              setKeyboardAnnouncement(actionError(batched.code));
+              resync = true;
+            }
+            return;
+          }
           setHistory((current) => resetHistory(current, result.entries));
           setValidation(result.validation);
           setKeyboardAnnouncement(t('moveSuccess'));
-        })
-        .catch(() => {
+        } catch {
+          pendingEntriesRef.current = null;
           setHistory(previous);
           toast.error(t('saveFailed'));
           setKeyboardAnnouncement(t('saveFailed'));
-        })
-        .finally(() => {
+        } finally {
+          savingRef.current = false;
           setBusy(false);
-        });
+          if (resync) void refreshFromServerRef.current?.();
+        }
+      })();
     },
-    [actionError, busy, issueLabel, t],
+    [actionError, data.schedule.id, issueLabel, locale, t],
   );
 
   const refreshFromServer = useCallback(
@@ -286,9 +372,15 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
       }
       const current = historyRef.current.present;
       const changed = JSON.stringify(current) !== JSON.stringify(result.entries);
+      if (!changed) {
+        // E.g. the Realtime echo of our own save: nothing to apply, and
+        // resetting history here would needlessly disturb undo state.
+        if (options.manual) toast.success(t('refreshed'));
+        return;
+      }
       setHistory((state) => resetHistory(state, result.entries));
       setValidation(result.validation);
-      if (changed && Date.now() > localWriteUntilRef.current) {
+      if (Date.now() > localWriteUntilRef.current) {
         toast.info(t('collaboratorUpdated'));
       } else if (options.manual) {
         toast.success(t('refreshed'));
@@ -296,6 +388,37 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     },
     [actionError, data.schedule.id, t],
   );
+
+  useEffect(() => {
+    refreshFromServerRef.current = () => refreshFromServer();
+  }, [refreshFromServer]);
+
+  // Coalesce Realtime bursts into a single refresh, and defer refreshes
+  // triggered by our own writes until the local-write window passes (the
+  // echo would otherwise reload the full editor state after every move).
+  const scheduleRefresh = useCallback(
+    (isScheduleRow: boolean) => {
+      const writeWait = localWriteUntilRef.current - Date.now();
+      const delay = writeWait > 0 ? writeWait + 300 : isScheduleRow ? 800 : 400;
+      const timerRef = isScheduleRow ? routerRefreshTimerRef : refreshTimerRef;
+      if (timerRef.current !== null) window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => {
+        timerRef.current = null;
+        if (isScheduleRow) router.refresh();
+        else void refreshFromServer();
+      }, delay);
+    },
+    [refreshFromServer, router],
+  );
+
+  const clearScheduledRefreshes = useCallback(() => {
+    if (refreshTimerRef.current !== null) window.clearTimeout(refreshTimerRef.current);
+    if (routerRefreshTimerRef.current !== null) {
+      window.clearTimeout(routerRefreshTimerRef.current);
+    }
+    refreshTimerRef.current = null;
+    routerRefreshTimerRef.current = null;
+  }, []);
 
   useEffect(() => {
     const supabase = createClient();
@@ -310,7 +433,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
           filter: `schedule_id=eq.${data.schedule.id}`,
         },
         () => {
-          void refreshFromServer();
+          scheduleRefresh(false);
         },
       )
       .on(
@@ -322,7 +445,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
           filter: `id=eq.${data.schedule.id}`,
         },
         () => {
-          router.refresh();
+          scheduleRefresh(true);
         },
       )
       .subscribe((status) => {
@@ -331,9 +454,10 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
 
     return () => {
       setLive(false);
+      clearScheduledRefreshes();
       void supabase.removeChannel(channel);
     };
-  }, [data.schedule.id, refreshFromServer, router]);
+  }, [clearScheduledRefreshes, data.schedule.id, scheduleRefresh]);
 
   function targetKey(day: number, period: number): string {
     return `slot:${day}:${period}`;
@@ -349,18 +473,21 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   );
 
   function beginDrag(entry: ScheduleEditorEntry): void {
-    if (!canEdit || busy || entry.locked) return;
+    if (!canEdit || entry.locked) return;
     setDragging(entry);
-    const base = baseValidation();
+    // Fast targeted feedback (advisory only): one graph build, then cheap
+    // per-target checks instead of a full engine validation per cell.
+    // The actual drop still runs the full validateDrop before saving.
+    const quick = buildQuickDropContext(effectiveInput);
     const next: Record<string, Feedback> = {};
     for (const day of data.days) {
       for (let period = 0; period < data.periodsPerDay; period += 1) {
-        const result = validateDrop(
+        const result = assessDropTarget(
           effectiveInput,
           entries,
           entry.sessionId,
           { day, period },
-          { baseValidation: base },
+          quick,
         );
         next[targetKey(day, period)] = {
           valid: result.valid,
@@ -371,12 +498,12 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
     const current = entryBySession.get(entry.sessionId);
     if (current) {
       for (const room of data.rooms) {
-        const result = validateDrop(
+        const result = assessDropTarget(
           effectiveInput,
           entries,
           entry.sessionId,
           { day: current.day, period: current.period, roomId: room.id },
-          { baseValidation: base },
+          quick,
         );
         next[roomKey(room.id)] = {
           valid: result.valid,
@@ -390,10 +517,11 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   function endDrag(): void {
     setDragging(null);
     setFeedback({});
+    setDragOverKey(null);
   }
 
   function submitMove(sessionId: string, target: DropTarget): boolean {
-    if (!canEdit || busy || !sessionId) return false;
+    if (!canEdit || !sessionId) return false;
     const check = validateDrop(effectiveInput, entries, sessionId, target, {
       baseValidation: baseValidation(),
     });
@@ -426,14 +554,14 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function dropAt(day: number, period: number): void {
-    if (!dragging || busy) return;
+    if (!dragging) return;
     const sessionId = dragging.sessionId;
     submitMove(sessionId, { day, period });
     endDrag();
   }
 
   function dropRoom(roomId: string): void {
-    if (!dragging || busy) return;
+    if (!dragging) return;
     const current = entryBySession.get(dragging.sessionId);
     if (!current) {
       toast.error(t('needSlotFirst'));
@@ -446,6 +574,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
 
   function chooseKeyboardSession(sessionId: string): void {
     setKeyboardSessionId(sessionId);
+    setSelectedSessionId(sessionId || null);
     const current = entryBySession.get(sessionId);
     setKeyboardDay(current?.day ?? data.days[0] ?? 0);
     setKeyboardPeriod(current?.period ?? 0);
@@ -455,7 +584,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function keyboardMove(): void {
-    if (!keyboardSessionId || busy || !canEdit) return;
+    if (!keyboardSessionId || !canEdit) return;
     const sessionId = keyboardSessionId;
     submitMove(sessionId, {
       day: keyboardDay,
@@ -472,6 +601,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   function handleEditorKeyDown(event: React.KeyboardEvent<HTMLDivElement>): void {
     if (event.key === 'Escape') {
       setKeyboardFeedback([]);
+      setMobilePanelOpen(false);
       endDrag();
       return;
     }
@@ -488,7 +618,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function undo(): void {
-    if (busy || !canEdit || !canUndo(history)) return;
+    if (!canEdit || !canUndo(history)) return;
     const next = undoHistory(history);
     applyMutation(next, () =>
       replaceEntriesAction({ scheduleId: data.schedule.id, locale, entries: next.present }),
@@ -496,7 +626,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function redo(): void {
-    if (busy || !canEdit || !canRedo(history)) return;
+    if (!canEdit || !canRedo(history)) return;
     const next = redoHistory(history);
     applyMutation(next, () =>
       replaceEntriesAction({ scheduleId: data.schedule.id, locale, entries: next.present }),
@@ -504,7 +634,6 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
   }
 
   function toggleLock(entry: ScheduleEditorEntry): void {
-    if (busy) return;
     const nextEntries = entries.map((item) =>
       item.sessionId === entry.sessionId ? { ...item, locked: !item.locked } : item,
     );
@@ -542,21 +671,34 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
 
   const lockedCount = entries.filter((entry) => entry.locked).length;
 
+  function toggleSidePanel(): void {
+    // Desktop: collapse/expand the inline panel. Mobile/tablet: the same
+    // panel becomes a bottom sheet over the grid.
+    if (window.matchMedia('(min-width: 1024px)').matches) {
+      setSidePanelOpen((value) => !value);
+    } else {
+      setMobilePanelOpen((value) => !value);
+    }
+  }
+
   return (
-    <div className="space-y-5" onKeyDown={handleEditorKeyDown}>
-      <div className="space-y-3">
-        <Button variant="ghost" size="sm" className="-ms-2" asChild>
-          <Link href={`/schedules/${data.schedule.id}`}>
-            <ArrowLeft className="me-1.5 size-4 rtl:rotate-180" />
-            {t('backToSchedule')}
-          </Link>
-        </Button>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" dir="auto">
+    <div className="flex min-h-0 flex-1 flex-col" onKeyDown={handleEditorKeyDown}>
+      {/* Slim sticky toolbar: navigation, undo/redo, save state, validation,
+          re-optimise, keyboard-move toggle, versions/graph, and the side
+          panel toggle (inline panel on desktop, bottom sheet on mobile). */}
+      <div className="sticky top-16 z-30 shrink-0 border-b bg-background/95 px-3 py-2 backdrop-blur sm:px-4">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <Button variant="ghost" size="sm" className="-ms-1 shrink-0" asChild>
+            <Link href={`/schedules/${data.schedule.id}`} aria-label={t('backToSchedule')}>
+              <ArrowLeft className="size-4 rtl:rotate-180" />
+              <span className="hidden md:inline">{t('backToSchedule')}</span>
+            </Link>
+          </Button>
+          <div className="min-w-0">
+            <h1 className="max-w-44 truncate text-sm font-semibold sm:max-w-64 sm:text-base" dir="auto">
               {data.schedule.name}
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="hidden truncate text-[11px] text-muted-foreground md:block">
               {t('subtitle', {
                 version: data.schedule.version,
                 entries: entries.length,
@@ -564,84 +706,109 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               })}
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant={live ? 'success' : 'outline'} className="gap-1.5">
-              <Radio className={cn('size-3', live && 'animate-pulse')} />
-              {live ? t('live') : t('offline')}
-            </Badge>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/schedules/${data.schedule.id}/versions`}>
-                <History className="me-1.5 size-4" />
-                {t('versions')}
-              </Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link href={`/schedules/${data.schedule.id}/graph`}>
-                <Network className="me-1.5 size-4" />
-                {tGraph('title')}
-              </Link>
-            </Button>
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2 rounded-xl border bg-background p-3">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={undo}
-          disabled={!canUndo(history) || busy || !canEdit}
-          aria-keyshortcuts="Control+Z Meta+Z"
-        >
-          <RotateCcw className="me-1.5 size-4" />
-          {t('undo')}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={redo}
-          disabled={!canRedo(history) || busy || !canEdit}
-          aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
-        >
-          <RotateCw className="me-1.5 size-4" />
-          {t('redo')}
-        </Button>
-        <span className="hidden text-xs text-muted-foreground sm:inline">
-          {t('historyDepth', { undo: depth.undo, redo: depth.redo })}
-        </span>
-        <span className="mx-1 hidden h-5 w-px bg-border sm:block" aria-hidden />
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => void refreshFromServer({ manual: true })}
-          disabled={syncing}
-        >
-          <RefreshCw className={cn('me-1.5 size-4', syncing && 'animate-spin')} />
-          {t('refresh')}
-        </Button>
-        <Button size="sm" onClick={() => setReoptimizeOpen(true)} disabled={busy || !canEdit}>
-          <Sparkles className="me-1.5 size-4" />
-          {t('reoptimize')}
-        </Button>
-        <div className="ms-auto flex flex-wrap items-center gap-2">
-          <Badge variant={validation.hardCount > 0 ? 'destructive' : 'success'}>
+          <Badge variant={live ? 'success' : 'outline'} className="hidden gap-1.5 sm:inline-flex">
+            <Radio className={cn('size-3', live && 'animate-pulse')} />
+            {live ? t('live') : t('offline')}
+          </Badge>
+          <span className="mx-1 hidden h-5 w-px bg-border lg:block" aria-hidden />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={undo}
+            disabled={!canUndo(history) || !canEdit}
+            aria-keyshortcuts="Control+Z Meta+Z"
+            aria-label={t('undo')}
+            title={t('undo')}
+          >
+            <RotateCcw className="size-4" />
+            <span className="hidden sm:inline">{t('undo')}</span>
+          </Button>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={redo}
+            disabled={!canRedo(history) || !canEdit}
+            aria-keyshortcuts="Control+Shift+Z Meta+Shift+Z Control+Y"
+            aria-label={t('redo')}
+            title={t('redo')}
+          >
+            <RotateCw className="size-4" />
+            <span className="hidden sm:inline">{t('redo')}</span>
+          </Button>
+          <span className="hidden text-xs text-muted-foreground xl:inline">
+            {t('historyDepth', { undo: depth.undo, redo: depth.redo })}
+          </span>
+          {/* Saves are automatic on every move; this button re-syncs from
+              the server and the label shows the current save state. */}
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => void refreshFromServer({ manual: true })}
+            disabled={syncing}
+            aria-label={t('refresh')}
+            title={t('refresh')}
+          >
+            <RefreshCw className={cn('size-4', syncing && 'animate-spin')} />
+            <span className="hidden lg:inline">
+              {busy || syncing ? t('saving') : t('autosave')}
+            </span>
+          </Button>
+          <Badge
+            variant={validation.hardCount > 0 ? 'destructive' : 'success'}
+            title={t('softScore', { score: validation.score.toFixed(2) })}
+          >
             {validation.hardCount > 0
               ? t('hardViolations', { count: validation.hardCount })
               : t('noConflicts')}
           </Badge>
-          <Badge variant="secondary">
+          <Badge variant="secondary" className="hidden md:inline-flex">
             {t('softScore', { score: validation.score.toFixed(2) })}
           </Badge>
-          {busy || syncing ? (
-            <span className="text-xs text-muted-foreground">{t('saving')}</span>
-          ) : (
-            <span className="text-xs text-muted-foreground">{t('autosave')}</span>
-          )}
+          <Button size="sm" onClick={() => setReoptimizeOpen(true)} disabled={busy || !canEdit}>
+            <Sparkles className="size-4" />
+            <span className="hidden sm:inline">{t('reoptimize')}</span>
+          </Button>
+          <Button
+            type="button"
+            variant={keyboardOpen ? 'default' : 'outline'}
+            size="sm"
+            onClick={() => setKeyboardOpen((value) => !value)}
+            aria-expanded={keyboardOpen}
+            aria-controls="keyboard-move-region"
+            aria-label={t('keyboardMoveTitle')}
+            title={t('keyboardMoveTitle')}
+          >
+            <Keyboard className="size-4" />
+            <span className="hidden md:inline">{t('keyboardMoveTitle')}</span>
+          </Button>
+          <Button variant="ghost" size="icon" className="shrink-0" asChild>
+            <Link href={`/schedules/${data.schedule.id}/versions`} aria-label={t('versions')} title={t('versions')}>
+              <History className="size-4" />
+            </Link>
+          </Button>
+          <Button variant="ghost" size="icon" className="shrink-0" asChild>
+            <Link href={`/schedules/${data.schedule.id}/graph`} aria-label={tGraph('title')} title={tGraph('title')}>
+              <Network className="size-4" />
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={toggleSidePanel}
+            aria-expanded={sidePanelOpen}
+            aria-label={t('panelToggle')}
+            title={t('panelToggle')}
+            className="ms-auto shrink-0"
+          >
+            <PanelRight className="size-4" />
+            <span className="hidden md:inline">{t('panelToggle')}</span>
+          </Button>
         </div>
       </div>
 
       {validation.hardCount > 0 ? (
-        <div className="flex items-start gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+        <div className="flex shrink-0 items-start gap-3 border-b border-destructive/40 bg-destructive/5 px-3 py-2 text-sm sm:px-4">
           <ShieldAlert className="mt-0.5 size-4 shrink-0 text-destructive" />
           <div className="space-y-1">
             <p className="font-medium">{t('conflictTitle')}</p>
@@ -661,15 +828,17 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
         </div>
       ) : null}
 
+      {keyboardOpen ? (
       <section
+        id="keyboard-move-region"
         aria-labelledby="keyboard-move-title"
-        className="space-y-3 rounded-xl border bg-background p-4"
+        className="shrink-0 space-y-2.5 border-b bg-background px-3 py-3 sm:px-4"
       >
-        <div className="space-y-1">
-          <h2 id="keyboard-move-title" className="text-base font-semibold">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+          <h2 id="keyboard-move-title" className="text-sm font-semibold">
             {t('keyboardMoveTitle')}
           </h2>
-          <p className="text-sm text-muted-foreground">{t('keyboardMoveDescription')}</p>
+          <p className="text-xs text-muted-foreground">{t('keyboardMoveDescription')}</p>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1.5">
@@ -680,7 +849,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               id="keyboard-session"
               className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardSessionId}
-              disabled={!canEdit || busy || sessionOptions.length === 0}
+              disabled={!canEdit || sessionOptions.length === 0}
               onChange={(event) => chooseKeyboardSession(event.target.value)}
             >
               <option value="">{t('chooseSession')}</option>
@@ -701,7 +870,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               id="keyboard-day"
               className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardDay}
-              disabled={!canEdit || busy}
+              disabled={!canEdit}
               onChange={(event) => setKeyboardDay(Number(event.target.value))}
             >
               {data.days.map((day) => (
@@ -719,7 +888,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               id="keyboard-period"
               className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardPeriod}
-              disabled={!canEdit || busy}
+              disabled={!canEdit}
               onChange={(event) => setKeyboardPeriod(Number(event.target.value))}
             >
               {Array.from({ length: data.periodsPerDay }, (_, period) => (
@@ -737,7 +906,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
               id="keyboard-room"
               className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardRoomId}
-              disabled={!canEdit || busy}
+              disabled={!canEdit}
               onChange={(event) => setKeyboardRoomId(event.target.value)}
             >
               <option value="">{t('noRoom')}</option>
@@ -756,7 +925,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             type="button"
             size="sm"
             onClick={keyboardMove}
-            disabled={!canEdit || busy || !keyboardSessionId}
+            disabled={!canEdit || !keyboardSessionId}
           >
             {t('move')}
           </Button>
@@ -771,7 +940,6 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                 setKeyboardAnnouncement('');
               }
             }}
-            disabled={busy}
           >
             {t('cancel')}
           </Button>
@@ -797,10 +965,88 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
           {keyboardFeedback.length > 0 ? keyboardFeedback.map(issueLabel).join(' · ') : ''}
         </p>
       </section>
+      ) : null}
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="max-h-[75vh] overflow-auto rounded-2xl border bg-background shadow-soft">
-          <table className="w-full min-w-[760px] border-collapse text-sm">
+      {/* Compact details strip for the currently selected session. */}
+      {selectedSession ? (
+        <div
+          className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1.5 border-b bg-teal-50/80 px-3 py-2 text-sm dark:bg-teal-900/30 sm:px-4"
+          role="status"
+        >
+          <span className="font-medium">{t('selectedSession')}</span>
+          <span className="min-w-0 max-w-full truncate font-semibold" dir="auto">
+            {[selectedSession.courseCode, selectedSession.courseName].filter(Boolean).join(' · ')}
+          </span>
+          <span className="text-muted-foreground">{kinds(selectedSession.kind)}</span>
+          {selectedEntry ? (
+            <>
+              <span className="text-muted-foreground">
+                {t('slotLabel', {
+                  day: data.dayLabels[selectedEntry.day] ?? String(selectedEntry.day),
+                  period:
+                    data.periodLabels[selectedEntry.period] ?? String(selectedEntry.period + 1),
+                })}
+              </span>
+              <span className="text-muted-foreground" dir="auto">
+                {selectedEntry.roomId
+                  ? (() => {
+                      const room = roomById.get(selectedEntry.roomId);
+                      return room ? `${room.code} · ${room.name}` : t('noRoom');
+                    })()
+                  : t('noRoom')}
+              </span>
+              <button
+                type="button"
+                className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => toggleLock(selectedEntry)}
+                aria-label={selectedEntry.locked ? t('unlock') : t('lock')}
+                title={selectedEntry.locked ? t('unlock') : t('lock')}
+              >
+                {selectedEntry.locked ? <Lock className="size-4" /> : <LockOpen className="size-4" />}
+              </button>
+            </>
+          ) : (
+            <span className="text-muted-foreground">{t('unscheduledShort')}</span>
+          )}
+          <span
+            className="ms-auto flex shrink-0 items-center gap-1"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <ExplainSessionButton
+              sessionId={selectedSession.id}
+              sessionLabel={
+                [selectedSession.courseCode, selectedSession.courseName].filter(Boolean).join(' · ') ||
+                selectedSession.id
+              }
+              load={loadExplanation(
+                selectedSession.id,
+                [selectedSession.courseCode, selectedSession.courseName].filter(Boolean).join(' · ') ||
+                  selectedSession.id,
+              )}
+              onExplainWithAi={() =>
+                explainNarrativeAction({
+                  scheduleId: data.schedule.id,
+                  sessionId: selectedSession.id,
+                  locale,
+                })
+              }
+            />
+            <button
+              type="button"
+              className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-background/70 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setSelectedSessionId(null)}
+              aria-label={t('clearSelection')}
+              title={t('clearSelection')}
+            >
+              <X className="size-4" />
+            </button>
+          </span>
+        </div>
+      ) : null}
+
+      <div className="flex min-h-0 flex-1">
+        <div className="min-h-0 min-w-0 flex-1 overflow-auto bg-background">
+          <table className="h-full w-full min-w-[760px] border-collapse text-sm">
             <thead>
               <tr className="bg-teal-50 dark:bg-teal-900/50">
                 <th className="sticky start-0 top-0 z-30 w-28 border-b border-e bg-teal-50 px-3 py-2 text-start text-xs font-medium text-muted-foreground dark:bg-teal-950">
@@ -842,9 +1088,23 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                         })}
                         className={cn(
                           'min-h-20 border-b p-1.5 align-top transition-colors',
-                          state && deleteFeedbackClass(state),
+                          state && dropFeedbackClass(state),
+                          dragOverKey === targetKey(day, period) &&
+                            (state?.valid === false
+                              ? 'bg-destructive/20 shadow-[inset_0_0_0_4px_hsl(var(--destructive))]'
+                              : 'bg-success/25 shadow-[inset_0_0_0_4px_hsl(var(--success))]'),
                         )}
                         title={state?.reason}
+                        onDragEnter={(event) => {
+                          if (!dragging) return;
+                          event.preventDefault();
+                          setDragOverKey(targetKey(day, period));
+                        }}
+                        onDragLeave={() => {
+                          setDragOverKey((current) =>
+                            current === targetKey(day, period) ? null : current,
+                          );
+                        }}
                         onDragOver={(event) => {
                           if (!dragging) return;
                           event.preventDefault();
@@ -852,6 +1112,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                         }}
                         onDrop={(event) => {
                           event.preventDefault();
+                          setDragOverKey(null);
                           dropAt(day, period);
                         }}
                       >
@@ -865,8 +1126,8 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                 key={entry.sessionId}
                                 data-session-id={entry.sessionId}
                                 data-testid={`scheduled-session-${entry.sessionId}`}
-                                draggable={canEdit && !entry.locked && !busy}
-                                tabIndex={canEdit && !entry.locked && !busy ? 0 : undefined}
+                                draggable={canEdit && !entry.locked}
+                                tabIndex={canEdit && !entry.locked ? 0 : undefined}
                                 role="group"
                                 aria-label={t('sessionMoveLabel', {
                                   session: session.courseCode || session.courseName,
@@ -877,12 +1138,14 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                     event.target === event.currentTarget &&
                                     event.key.toLowerCase() === 'm' &&
                                     canEdit &&
-                                    !entry.locked &&
-                                    !busy
+                                    !entry.locked
                                   ) {
                                     event.preventDefault();
                                     chooseKeyboardSession(entry.sessionId);
-                                    document.getElementById('keyboard-session')?.focus();
+                                    setKeyboardOpen(true);
+                                    requestAnimationFrame(() =>
+                                      document.getElementById('keyboard-session')?.focus(),
+                                    );
                                   }
                                 }}
                                 onDragStart={(event) => {
@@ -891,10 +1154,13 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                   beginDrag(entry);
                                 }}
                                 onDragEnd={endDrag}
+                                onClick={() => setSelectedSessionId(entry.sessionId)}
                                 className={cn(
                                   'group cursor-grab rounded-lg border px-2 py-1.5 text-start shadow-sm transition-all hover:-translate-y-px hover:shadow-lift active:cursor-grabbing',
                                   kindStyles[session.kind],
                                   entry.locked && 'cursor-default ring-1 ring-gold-500/70',
+                                  selectedSessionId === entry.sessionId &&
+                                    'ring-2 ring-gold-500 dark:ring-gold-400',
                                   busy && 'cursor-wait opacity-80',
                                 )}
                               >
@@ -905,7 +1171,10 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                       {kinds(session.kind)}
                                     </span>
                                   </p>
-                                  <span className="flex shrink-0 items-start gap-0.5">
+                                  <span
+                                    className="flex shrink-0 items-start gap-0.5"
+                                    onClick={(event) => event.stopPropagation()}
+                                  >
                                     <ExplainSessionButton
                                       sessionId={entry.sessionId}
                                       sessionLabel={
@@ -930,8 +1199,10 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                     <button
                                       type="button"
                                       className="shrink-0 rounded p-0.5 text-muted-foreground hover:bg-background/70 hover:text-foreground"
-                                      onClick={() => toggleLock(entry)}
-                                      disabled={busy}
+                                      onClick={(event) => {
+                                        event.stopPropagation();
+                                        toggleLock(entry);
+                                      }}
                                       aria-label={entry.locked ? t('unlock') : t('lock')}
                                       title={entry.locked ? t('unlock') : t('lock')}
                                     >
@@ -980,27 +1251,95 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
           </table>
         </div>
 
-        <div className="space-y-4">
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">{t('roomsTitle')}</CardTitle>
-              <CardDescription>{t('roomsDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent className="max-h-[28rem] space-y-1.5 overflow-y-auto">
-              {data.rooms.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('noRooms')}</p>
+        {/* Mobile/tablet: bottom-sheet backdrop for the side panel. */}
+        {mobilePanelOpen ? (
+          <button
+            type="button"
+            aria-label={t('closePanel')}
+            onClick={() => setMobilePanelOpen(false)}
+            className="fixed inset-0 z-40 bg-teal-950/55 backdrop-blur-[2px] lg:hidden"
+          />
+        ) : null}
+
+        <aside
+          aria-label={t('panelToggle')}
+          className={cn(
+            'min-h-0 flex-col bg-background',
+            sidePanelOpen ? 'lg:flex' : 'lg:hidden',
+            mobilePanelOpen ? 'max-lg:flex' : 'max-lg:hidden',
+            'max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-50 max-lg:h-[78dvh] max-lg:rounded-t-2xl max-lg:border-t max-lg:shadow-lift lg:ms-auto lg:w-80 lg:shrink-0 lg:border-s',
+          )}
+        >
+          <div className="flex items-center justify-between gap-2 border-b px-3 py-2 lg:hidden">
+            <span className="text-sm font-semibold">{t('panelToggle')}</span>
+            <button
+              type="button"
+              className="rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => setMobilePanelOpen(false)}
+              aria-label={t('closePanel')}
+            >
+              <X className="size-4" />
+            </button>
+          </div>
+          <Tabs
+            value={sideTab}
+            onValueChange={(value) => setSideTab(value === 'unscheduled' ? 'unscheduled' : 'rooms')}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="space-y-2.5 border-b p-3">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="rooms">{t('roomsTitle')}</TabsTrigger>
+                <TabsTrigger value="unscheduled">
+                  {t('unscheduledTab', { count: unscheduled.length })}
+                </TabsTrigger>
+              </TabsList>
+              <div className="relative">
+                <Search
+                  aria-hidden
+                  className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                />
+                <Input
+                  value={panelQuery}
+                  onChange={(event) => setPanelQuery(event.target.value)}
+                  aria-label={t('searchPanel')}
+                  placeholder={t('searchPlaceholder')}
+                  className="ps-9"
+                />
+              </div>
+            </div>
+            <TabsContent value="rooms" className="mt-0 min-h-0 flex-1 overflow-y-auto p-3">
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground">{t('roomsDescription')}</p>
+              {filteredRooms.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {panelQuery.trim() ? t('noSearchResults') : t('noRooms')}
+                </p>
               ) : (
-                data.rooms.map((room) => {
+                roomsWindow.visible.map((room) => {
                   const state = dragging ? feedback[roomKey(room.id)] : undefined;
                   return (
                     <div
                       key={room.id}
                       className={cn(
                         'rounded-lg border p-2 text-xs transition-colors',
-                        state && deleteFeedbackClass(state),
+                        state && dropFeedbackClass(state),
+                        dragOverKey === roomKey(room.id) &&
+                          (state?.valid === false
+                            ? 'bg-destructive/20 shadow-[inset_0_0_0_4px_hsl(var(--destructive))]'
+                            : 'bg-success/25 shadow-[inset_0_0_0_4px_hsl(var(--success))]'),
                         !room.active && 'opacity-60',
                       )}
                       title={state?.reason}
+                      onDragEnter={(event) => {
+                        if (!dragging) return;
+                        event.preventDefault();
+                        setDragOverKey(roomKey(room.id));
+                      }}
+                      onDragLeave={() => {
+                        setDragOverKey((current) =>
+                          current === roomKey(room.id) ? null : current,
+                        );
+                      }}
                       onDragOver={(event) => {
                         if (!dragging) return;
                         event.preventDefault();
@@ -1008,6 +1347,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                       }}
                       onDrop={(event) => {
                         event.preventDefault();
+                        setDragOverKey(null);
                         dropRoom(room.id);
                       }}
                     >
@@ -1028,31 +1368,36 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                   );
                 })
               )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <UsersRound className="size-4" />
-                {t('unscheduledTitle')}
-                {unscheduled.length > 0 ? (
-                  <Badge variant="destructive">{unscheduled.length}</Badge>
-                ) : null}
-              </CardTitle>
-              <CardDescription>{t('unscheduledDescription')}</CardDescription>
-            </CardHeader>
-            <CardContent className="max-h-80 space-y-2 overflow-y-auto">
-              {unscheduled.length === 0 ? (
-                <p className="text-sm text-muted-foreground">{t('allScheduled')}</p>
+              {roomsWindow.hasMore ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-xs text-muted-foreground" aria-live="polite">
+                    {t('listShowing', { shown: roomsWindow.visible.length, total: roomsWindow.total })}
+                  </span>
+                  <ListShowMoreToggle
+                    expanded={roomsWindow.expanded}
+                    onToggle={() => roomsWindow.setExpanded((value) => !value)}
+                    showMoreLabel={t('showMore')}
+                    showLessLabel={t('showLess')}
+                  />
+                </div>
+              ) : null}
+              </div>
+            </TabsContent>
+            <TabsContent value="unscheduled" className="mt-0 min-h-0 flex-1 overflow-y-auto p-3">
+              <div className="space-y-2">
+                <p className="text-xs text-muted-foreground">{t('unscheduledDescription')}</p>
+              {filteredUnscheduled.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {panelQuery.trim() ? t('noSearchResults') : t('allScheduled')}
+                </p>
               ) : (
-                unscheduled.map((session) => (
+                unscheduledWindow.visible.map((session) => (
                   <div
                     key={session.id}
                     data-session-id={session.id}
                     data-testid={`unscheduled-session-${session.id}`}
-                    draggable={canEdit && !busy}
-                    tabIndex={canEdit && !busy ? 0 : undefined}
+                    draggable={canEdit}
+                    tabIndex={canEdit ? 0 : undefined}
                     role="group"
                     aria-label={t('sessionMoveLabel', {
                       session: session.courseCode || session.courseName,
@@ -1062,12 +1407,14 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                       if (
                         event.target === event.currentTarget &&
                         event.key.toLowerCase() === 'm' &&
-                        canEdit &&
-                        !busy
+                        canEdit
                       ) {
                         event.preventDefault();
                         chooseKeyboardSession(session.id);
-                        document.getElementById('keyboard-session')?.focus();
+                        setKeyboardOpen(true);
+                        requestAnimationFrame(() =>
+                          document.getElementById('keyboard-session')?.focus(),
+                        );
                       }
                     }}
                     onDragStart={(event) => {
@@ -1082,9 +1429,12 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                       });
                     }}
                     onDragEnd={endDrag}
+                    onClick={() => setSelectedSessionId(session.id)}
                     className={cn(
                       'cursor-grab rounded-lg border px-2 py-1.5 text-xs shadow-sm active:cursor-grabbing',
                       kindStyles[session.kind],
+                      selectedSessionId === session.id &&
+                        'ring-2 ring-gold-500 dark:ring-gold-400',
                     )}
                   >
                     <div className="flex items-start justify-between gap-1">
@@ -1137,11 +1487,27 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                   </div>
                 ))
               )}
-            </CardContent>
-          </Card>
-
-          <p className="text-xs text-muted-foreground">{t('dragHint')}</p>
-        </div>
+              {unscheduledWindow.hasMore ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <span className="text-xs text-muted-foreground" aria-live="polite">
+                    {t('listShowing', {
+                      shown: unscheduledWindow.visible.length,
+                      total: unscheduledWindow.total,
+                    })}
+                  </span>
+                  <ListShowMoreToggle
+                    expanded={unscheduledWindow.expanded}
+                    onToggle={() => unscheduledWindow.setExpanded((value) => !value)}
+                    showMoreLabel={t('showMore')}
+                    showLessLabel={t('showLess')}
+                  />
+                </div>
+              ) : null}
+              </div>
+              <p className="pt-2 text-xs text-muted-foreground">{t('dragHint')}</p>
+            </TabsContent>
+          </Tabs>
+        </aside>
       </div>
 
       <AlertDialog open={reoptimizeOpen} onOpenChange={setReoptimizeOpen}>

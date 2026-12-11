@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   applyEntryLocks,
+  assessDropTarget,
   buildPreviousResult,
+  buildQuickDropContext,
   candidateEntries,
   placementsFromEntries,
   validateDrop,
   type ScheduleEditorEntry,
 } from '@/lib/schedule/editor';
+import { validateSchedule } from '@/lib/scheduler';
 import type { SchedulerInput, SchedulerSessionInput } from '@/lib/scheduler';
 
 function session(
@@ -184,5 +187,105 @@ describe('schedule editor engine input', () => {
       { sessionId: 'a1', day: 0, period: 0, roomId: 'r1' },
       { sessionId: 'a2', day: 1, period: 2, roomId: null },
     ]);
+  });
+
+  it('exposes the candidate validation so servers need not re-validate', () => {
+    const engineInput = input([session('a1'), session('a2')]);
+    const entries = [entry('a1', 0, 0, 'r1'), entry('a2', 0, 1, 'r2')];
+    const result = validateDrop(engineInput, entries, 'a2', { day: 1, period: 0, roomId: 'r2' });
+    expect(result.valid).toBe(true);
+    const expected = validateSchedule(
+      engineInput,
+      placementsFromEntries(candidateEntries(entries, 'a2', { day: 1, period: 0, roomId: 'r2' })),
+    );
+    expect(result.candidateValidation?.score).toBe(expected.score);
+    expect(result.candidateValidation?.hardViolations).toEqual(expected.hardViolations);
+  });
+});
+
+describe('fast targeted drop assessment (drag feedback)', () => {
+  it('rejects neighbor overlaps and accepts free slots, agreeing with validateDrop', () => {
+    const engineInput = input([
+      session('a1', { groupIds: ['g1'] }),
+      session('a2', { groupIds: ['g1'] }),
+    ]);
+    const entries = [entry('a1', 0, 0, 'r1'), entry('a2', 0, 1, 'r2')];
+    const ctx = buildQuickDropContext(engineInput);
+
+    const blocked = assessDropTarget(engineInput, entries, 'a2', { day: 0, period: 0 }, ctx);
+    expect(blocked.valid).toBe(false);
+    expect(blocked.issues[0]?.code).toBe('neighbor_conflict');
+    expect(validateDrop(engineInput, entries, 'a2', { day: 0, period: 0 }).valid).toBe(false);
+
+    const allowed = assessDropTarget(engineInput, entries, 'a2', { day: 1, period: 0 }, ctx);
+    expect(allowed.valid).toBe(true);
+    expect(validateDrop(engineInput, entries, 'a2', { day: 1, period: 0 }).valid).toBe(true);
+  });
+
+  it('rejects duration overflow and out-of-range days', () => {
+    const engineInput = input([session('a1', { durationPeriods: 2 })]);
+    const entries = [entry('a1', 0, 0, 'r1')];
+    const ctx = buildQuickDropContext(engineInput);
+    expect(assessDropTarget(engineInput, entries, 'a1', { day: 0, period: 3 }, ctx).issues[0]?.code).toBe(
+      'duration_overflow',
+    );
+    expect(assessDropTarget(engineInput, entries, 'a1', { day: 9, period: 0 }, ctx).valid).toBe(false);
+  });
+
+  it('rejects double-booked, wrong-type, too-small, and unavailable rooms', () => {
+    const engineInput = input(
+      [session('a1'), session('a2', { kind: 'lab', expectedStudents: 50 })],
+      {
+        rooms: [
+          { id: 'r1', capacity: 40, type: 'hall' },
+          { id: 'r2', capacity: 80, type: 'lab' },
+        ],
+        doctorUnavailability: [],
+        roomUnavailability: [{ ownerId: 'r2', day: 1, periodStart: 1, periodEnd: 1 }],
+      },
+    );
+    const entries = [entry('a1', 0, 0, 'r1'), entry('a2', 0, 1, 'r2')];
+    const ctx = buildQuickDropContext(engineInput);
+
+    // Slot move keeping r1 into a1's occupied slot with the same room.
+    expect(
+      assessDropTarget(engineInput, entries, 'a1', { day: 0, period: 0, roomId: 'r1' }, ctx).valid,
+    ).toBe(true);
+    // Lab session into a hall room: type mismatch (also too small, type first).
+    expect(
+      assessDropTarget(engineInput, entries, 'a2', { day: 0, period: 2, roomId: 'r1' }, ctx)
+        .issues[0]?.code,
+    ).toBe('room_type_mismatch');
+    // Lab room at capacity but unavailable that period.
+    expect(
+      assessDropTarget(engineInput, entries, 'a2', { day: 1, period: 1, roomId: 'r2' }, ctx)
+        .issues[0]?.code,
+    ).toBe('room_unavailable');
+    // Room double-booked by the other session at the same slot.
+    const booked = assessDropTarget(
+      engineInput,
+      entries,
+      'a1',
+      { day: 0, period: 1, roomId: 'r2' },
+      ctx,
+    );
+    expect(booked.valid).toBe(false);
+    expect(['room_type_mismatch', 'room_double_booked']).toContain(booked.issues[0]?.code);
+    // Free lab slot in the lab room is fine.
+    expect(
+      assessDropTarget(engineInput, entries, 'a2', { day: 1, period: 2, roomId: 'r2' }, ctx).valid,
+    ).toBe(true);
+  });
+
+  it('rejects slots where the doctor is unavailable, with whole-day blocks', () => {
+    const engineInput = input([session('a1', { doctorId: 'd1' })], {
+      doctorUnavailability: [{ ownerId: 'd1', day: 1 }],
+    });
+    const entries = [entry('a1', 0, 0, 'r1')];
+    const ctx = buildQuickDropContext(engineInput);
+    expect(
+      assessDropTarget(engineInput, entries, 'a1', { day: 1, period: 2 }, ctx).issues[0]?.code,
+    ).toBe('doctor_unavailable');
+    expect(assessDropTarget(engineInput, entries, 'a1', { day: 0, period: 2 }, ctx).valid).toBe(true);
   });
 });

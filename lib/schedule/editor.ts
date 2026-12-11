@@ -7,13 +7,18 @@
  * into the incremental solver. This module has no database or UI imports.
  */
 import {
+  buildConflictGraph,
   buildSlots,
+  intervalsOverlap,
   validateSchedule,
   type ConstraintViolation,
   type PlacementInput,
+  type RoomType,
   type ScheduleResult,
   type ScheduleValidationResult,
   type SchedulerInput,
+  type SchedulerRoomInput,
+  type SchedulerSessionInput,
   type SlotDescriptor,
 } from '@/lib/scheduler';
 
@@ -42,6 +47,11 @@ export interface DropIssue {
 export interface DropValidation {
   valid: boolean;
   issues: DropIssue[];
+  /**
+   * Full validation of the candidate entries when it was computed, so
+   * callers (the server actions) can reuse it instead of validating twice.
+   */
+  candidateValidation?: ScheduleValidationResult;
 }
 
 export interface EditorValidationSummary {
@@ -189,7 +199,7 @@ export function validateDrop(
     existing.period === target.period &&
     (target.roomId === undefined || existing.roomId === target.roomId)
   ) {
-    return { valid: true, issues: [] };
+    return { valid: true, issues: [], candidateValidation: options.baseValidation };
   }
 
   const base =
@@ -203,7 +213,149 @@ export function validateDrop(
     .filter((violation) => violation.sessionIds.includes(sessionId))
     .map(toIssue);
 
-  return { valid: issues.length === 0, issues };
+  return { valid: issues.length === 0, issues, candidateValidation };
+}
+
+/**
+ * Prebuilt lookups for `assessDropTarget`: the conflict-graph adjacency
+ * (built once per drag) plus session/room indexes. Building the graph is
+ * roughly one full validation's cost, after which each target check is
+ * O(degree + entries-in-room) instead of a full re-validation.
+ */
+export interface QuickDropContext {
+  neighborsBySession: Map<string, readonly string[]>;
+  sessionsById: Map<string, SchedulerSessionInput>;
+  roomsById: Map<string, SchedulerRoomInput>;
+}
+
+export function buildQuickDropContext(input: SchedulerInput): QuickDropContext {
+  const graph = buildConflictGraph(input);
+  return {
+    neighborsBySession: new Map(graph.nodes.map((node) => [node.sessionId, node.neighborIds])),
+    sessionsById: new Map(input.sessions.map((session) => [session.id, session])),
+    roomsById: new Map((input.rooms ?? []).map((room) => [room.id, room])),
+  };
+}
+
+function requiredRoomTypeFor(session: SchedulerSessionInput): RoomType | null {
+  return session.requiredRoomType ?? (session.kind === 'lab' ? 'lab' : null);
+}
+
+function rangesOverlap(
+  dayA: number,
+  startA: number,
+  durationA: number,
+  dayB: number,
+  startB: number,
+  durationB: number,
+): boolean {
+  return dayA === dayB && intervalsOverlap(startA, durationA, startB, durationB);
+}
+
+function blockOverlaps(
+  blocks: SchedulerInput['doctorUnavailability'],
+  ownerId: string,
+  day: number,
+  period: number,
+  duration: number,
+): boolean {
+  for (const block of blocks ?? []) {
+    if (block.ownerId !== ownerId || block.day !== day) continue;
+    const start = block.periodStart ?? Number.NEGATIVE_INFINITY;
+    const end = block.periodEnd ?? Number.POSITIVE_INFINITY;
+    if (period <= end && period + duration - 1 >= start) return true;
+  }
+  return false;
+}
+
+/**
+ * Fast targeted drop assessment for drag feedback: checks the moved
+ * session against its conflict neighbors, doctor/room unavailability,
+ * pins, duration fit, and the resolved room's type/capacity/bookings.
+ * This is advisory UI feedback only — committing a move always runs the
+ * full engine-backed `validateDrop` on the client and again on the
+ * server, so hard custom constraints are still enforced authoritatively.
+ */
+export function assessDropTarget(
+  input: SchedulerInput,
+  entries: readonly ScheduleEditorEntry[],
+  sessionId: string,
+  target: DropTarget,
+  context: QuickDropContext = buildQuickDropContext(input),
+): DropValidation {
+  const issue = (code: string): DropValidation => ({
+    valid: false,
+    issues: [{ code, params: {}, sessionIds: [sessionId] }],
+  });
+  const session = context.sessionsById.get(sessionId);
+  if (!session) return issue('invalidSession');
+  const duration = Math.max(1, session.durationPeriods);
+  if (!input.days.includes(target.day)) return issue('slot_outside_domain');
+  if (target.period < 0 || target.period + duration > input.periodsPerDay) {
+    return issue('duration_overflow');
+  }
+  const pin = session.lockedSlot ?? session.fixedSlot;
+  if (pin && (pin.day !== target.day || pin.period !== target.period)) {
+    return issue('locked_slot');
+  }
+  if (
+    session.doctorId &&
+    blockOverlaps(input.doctorUnavailability, session.doctorId, target.day, target.period, duration)
+  ) {
+    return issue('doctor_unavailable');
+  }
+
+  const entryBySession = new Map(entries.map((entry) => [entry.sessionId, entry]));
+  for (const neighborId of context.neighborsBySession.get(sessionId) ?? []) {
+    const neighborEntry = entryBySession.get(neighborId);
+    if (!neighborEntry || neighborId === sessionId) continue;
+    const neighborSession = context.sessionsById.get(neighborId);
+    const neighborDuration = Math.max(1, neighborSession?.durationPeriods ?? 1);
+    if (
+      rangesOverlap(
+        target.day,
+        target.period,
+        duration,
+        neighborEntry.day,
+        neighborEntry.period,
+        neighborDuration,
+      )
+    ) {
+      return issue('neighbor_conflict');
+    }
+  }
+
+  const existing = entryBySession.get(sessionId);
+  const roomId = target.roomId === undefined ? (existing?.roomId ?? null) : target.roomId;
+  if (roomId !== null) {
+    const room = context.roomsById.get(roomId);
+    if (!room) return issue('unknown_room');
+    if (room.active === false) return issue('room_inactive');
+    const requiredType = requiredRoomTypeFor(session);
+    if (requiredType && room.type !== requiredType) return issue('room_type_mismatch');
+    if (
+      session.expectedStudents != null &&
+      session.expectedStudents > 0 &&
+      room.capacity < session.expectedStudents
+    ) {
+      return issue('room_capacity_exceeded');
+    }
+    if (blockOverlaps(input.roomUnavailability, roomId, target.day, target.period, duration)) {
+      return issue('room_unavailable');
+    }
+    for (const entry of entries) {
+      if (entry.sessionId === sessionId || entry.roomId !== roomId) continue;
+      const other = context.sessionsById.get(entry.sessionId);
+      const otherDuration = Math.max(1, other?.durationPeriods ?? 1);
+      if (
+        rangesOverlap(target.day, target.period, duration, entry.day, entry.period, otherDuration)
+      ) {
+        return issue('room_double_booked');
+      }
+    }
+  }
+
+  return { valid: true, issues: [] };
 }
 
 function occupiedSlots(

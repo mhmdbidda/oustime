@@ -23,7 +23,7 @@ export default async function AppLayout({
     const common = await getTranslations('Common');
 
     return (
-      <div className="min-h-dvh bg-muted/20">
+      <div className="flex min-h-dvh flex-col bg-muted/20">
         <header className="border-b bg-background/85 backdrop-blur-xl">
           <div className="page-container flex h-16 items-center justify-between gap-3">
             <Logo label={common('home')} />
@@ -33,7 +33,7 @@ export default async function AppLayout({
             </div>
           </div>
         </header>
-        <main className="page-container py-8">{children}</main>
+        <main className="page-container flex-1 py-8">{children}</main>
       </div>
     );
   }

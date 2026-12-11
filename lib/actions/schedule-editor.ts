@@ -22,6 +22,7 @@ import { resolveAffected, validateSchedule } from '@/lib/scheduler';
 import type { SchedulerInput } from '@/lib/scheduler';
 import { runStatsFromResult, toPersistableResult } from '@/lib/generation/mapper';
 import { getGenerationSource } from '@/lib/supabase/queries/generation';
+import { getMappedInput, setMappedInput } from '@/lib/generation/mapped-input-cache';
 import { getScheduleEntries } from '@/lib/supabase/queries/schedule-editor';
 import { mapSourceToSchedulerInput } from '@/lib/generation/mapper';
 import type { Json, Schedule } from '@/types/database';
@@ -107,6 +108,25 @@ interface EditorContext {
   unscheduled: Array<{ sessionId: string; reasons: string[] }>;
 }
 
+/**
+ * The mapped engine input is built from ~15 source tables and is unchanged
+ * by editor moves (only entry locks are applied on top, per request), so
+ * it is served from the shared short-lived cache (primed by the editor
+ * page load). Entries are always fetched fresh.
+ */
+async function loadMappedInput(
+  organizationId: string,
+  mode: Schedule['mode'],
+): Promise<SchedulerInput | null> {
+  const hit = getMappedInput(organizationId, mode);
+  if (hit) return hit;
+  const source = await getGenerationSource(organizationId);
+  if (source.status === 'error') return null;
+  const mapped = mapSourceToSchedulerInput(source.source, { mode });
+  setMappedInput(organizationId, mode, mapped.input);
+  return mapped.input;
+}
+
 async function loadContext(
   organizationId: string,
   scheduleId: string,
@@ -120,8 +140,8 @@ async function loadContext(
     .maybeSingle();
   if (error || !schedule) return null;
 
-  const [source, entriesResult, runResult] = await Promise.all([
-    getGenerationSource(organizationId),
+  const [mappedInput, entriesResult, runResult] = await Promise.all([
+    loadMappedInput(organizationId, (schedule as Schedule).mode),
     getScheduleEntries(organizationId, scheduleId),
     supabase
       .from('scheduler_runs')
@@ -132,13 +152,9 @@ async function loadContext(
       .limit(1)
       .maybeSingle(),
   ]);
-  if (source.status === 'error' || entriesResult.status === 'error' || runResult.error) {
+  if (!mappedInput || entriesResult.status === 'error' || runResult.error) {
     return null;
   }
-
-  const mapped = mapSourceToSchedulerInput(source.source, {
-    mode: (schedule as Schedule).mode,
-  });
   const runStats = runResult.data?.stats as Json | null;
   const unscheduledRaw =
     runStats && typeof runStats === 'object' && !Array.isArray(runStats)
@@ -159,7 +175,7 @@ async function loadContext(
   const entries = entriesResult.entries;
   return {
     schedule: schedule as Schedule,
-    input: applyEntryLocks(mapped.input, entries),
+    input: applyEntryLocks(mappedInput, entries),
     entries,
     unscheduled,
   };
@@ -204,13 +220,50 @@ async function replaceEntries(
   return { ok: true };
 }
 
-function revalidateEditor(locale: string, scheduleId: string): void {
-  for (const current of new Set([locale, 'en', 'ar'])) {
-    revalidatePath(`/${current}/schedules`);
-    revalidatePath(`/${current}/schedules/${scheduleId}`);
-    revalidatePath(`/${current}/schedules/${scheduleId}/edit`);
-    revalidatePath(`/${current}/schedules/${scheduleId}/versions`);
+/**
+ * Persist exactly one changed entry (a move or a room change) with a
+ * targeted UPDATE/INSERT instead of rewriting every entry. This keeps
+ * Realtime traffic — and the refetches it would otherwise trigger — to a
+ * single row. Existing locks are preserved on updates.
+ */
+async function persistSingleEntry(
+  organizationId: string,
+  scheduleId: string,
+  entry: ScheduleEditorEntry,
+  exists: boolean,
+): Promise<{ ok: true } | { ok: false; code: string }> {
+  const supabase = await createClient();
+  if (exists) {
+    const { error } = await supabase
+      .from('schedule_entries')
+      .update({ day: entry.day, period: entry.period, room_id: entry.roomId })
+      .eq('organization_id', organizationId)
+      .eq('schedule_id', scheduleId)
+      .eq('session_id', entry.sessionId);
+    if (error) return { ok: false, code: mapDatabaseError(error.message, error.code) };
+    return { ok: true };
   }
+  const { error } = await supabase.from('schedule_entries').insert({
+    organization_id: organizationId,
+    schedule_id: scheduleId,
+    session_id: entry.sessionId,
+    day: entry.day,
+    period: entry.period,
+    room_id: entry.roomId,
+    locked: entry.locked,
+  });
+  if (error) return { ok: false, code: mapDatabaseError(error.message, error.code) };
+  return { ok: true };
+}
+
+function revalidateEditor(locale: string, scheduleId: string): void {
+  // Only the acting locale's pages are revalidated on the hot path; the
+  // other locale's schedule pages are dynamic and re-render on visit.
+  const current = locale === 'ar' || locale === 'en' ? locale : 'en';
+  revalidatePath(`/${current}/schedules`);
+  revalidatePath(`/${current}/schedules/${scheduleId}`);
+  revalidatePath(`/${current}/schedules/${scheduleId}/edit`);
+  revalidatePath(`/${current}/schedules/${scheduleId}/versions`);
 }
 
 export async function loadEditorStateAction(input: {
@@ -268,10 +321,21 @@ export async function moveEntryAction(input: unknown): Promise<EditorMutationRes
   const structure = structureError(context.input, nextEntries);
   if (structure) return { ok: false, code: structure };
 
-  const persisted = await replaceEntries(parsed.data.scheduleId, nextEntries);
+  // Only the moved entry is written; the candidate validation computed by
+  // validateDrop above is reused for the response (no third full pass and
+  // no reload of the whole editor state).
+  const movedEntry = nextEntries.find((entry) => entry.sessionId === parsed.data.sessionId);
+  if (!movedEntry) return { ok: false, code: 'invalidSession' };
+  const existed = context.entries.some((entry) => entry.sessionId === parsed.data.sessionId);
+  const persisted = await persistSingleEntry(
+    gate.organizationId,
+    parsed.data.scheduleId,
+    movedEntry,
+    existed,
+  );
   if (!persisted.ok) return { ok: false, code: persisted.code };
 
-  const validation = validateSchedule(context.input, placementsFromEntries(nextEntries));
+  const validation = check.candidateValidation ?? baseValidation;
   revalidateEditor(parsed.data.locale ?? 'en', parsed.data.scheduleId);
   return {
     ok: true,

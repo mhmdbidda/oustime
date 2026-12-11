@@ -39,7 +39,7 @@ export default async function ScheduleEditPage({
 
   if (!env.isSupabaseConfigured) {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 pt-8">
         <SupabaseNotice />
         <EmptyState icon={CalendarRange} title={t('title')} description={t('loadError')} />
       </div>
@@ -68,7 +68,7 @@ export default async function ScheduleEditPage({
 
   if (result.status === 'not_found') {
     return (
-      <div className="mx-auto max-w-2xl space-y-4">
+      <div className="mx-auto max-w-2xl space-y-4 px-4 pt-8">
         <EmptyState
           icon={CalendarRange}
           title={schedulesT('notFoundTitle')}
@@ -85,7 +85,7 @@ export default async function ScheduleEditPage({
 
   if (result.status === 'error') {
     return (
-      <div className="surface mx-auto flex max-w-xl flex-col items-center gap-4 px-6 py-12 text-center">
+      <div className="surface mx-auto mt-8 flex max-w-xl flex-col items-center gap-4 px-6 py-12 text-center">
         <div className="flex size-12 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
           <ShieldAlert className="size-6" />
         </div>

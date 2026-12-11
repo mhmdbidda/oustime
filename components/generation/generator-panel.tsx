@@ -8,6 +8,7 @@ import {
   CalendarRange,
   Check,
   CheckCircle2,
+  ChevronDown,
   Database,
   GraduationCap,
   Loader2,
@@ -15,6 +16,7 @@ import {
   Play,
   Route,
   Save,
+  Search,
   Server,
   Sparkles,
   Square,
@@ -36,6 +38,7 @@ import {
   type SessionLabel,
 } from '@/lib/generation/mapper';
 import { resolveSolveRoute, SERVER_SOLVE_SESSION_THRESHOLD } from '@/lib/generation/run-solve';
+import { groupMapperWarnings } from '@/lib/generation/warnings';
 import {
   isWorkerResponseMessage,
   type WorkerSolveRequest,
@@ -49,6 +52,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
+import { ListShowMoreToggle, useListWindow } from '@/components/paged-list';
+import { cn } from '@/lib/utils';
 import type { Locale } from '@/i18n/routing';
 
 type Phase =
@@ -103,6 +108,9 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
   const [saveFailed, setSaveFailed] = useState(false);
   const [forceServer, setForceServer] = useState(false);
   const [workerAvailable, setWorkerAvailable] = useState(false);
+  // null = follow the default (collapsed when there are > 2 grouped lines).
+  const [warningsOpen, setWarningsOpen] = useState<boolean | null>(null);
+  const [unscheduledQuery, setUnscheduledQuery] = useState('');
 
   const workerRef = useRef<Worker | null>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -149,7 +157,15 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
     return () => window.clearInterval(timer);
   }, [running]);
 
-  const previewWarnings: MapperWarning[] = preview?.ok ? preview.warnings : [];
+  useEffect(() => {
+    setWarningsOpen(null);
+  }, [mode]);
+
+  const groupedWarnings = useMemo(
+    () => groupMapperWarnings(preview?.ok ? preview.warnings : []),
+    [preview],
+  );
+  const warningsExpanded = warningsOpen ?? groupedWarnings.length <= 2;
   const sessionCount = preview?.ok ? preview.sessionCount : 0;
   const route = resolveSolveRoute(sessionCount, workerAvailable);
   const effectiveRoute = forceServer ? 'server' : route;
@@ -158,6 +174,18 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
     () => new Map(sessionLabels.map((label) => [label.sessionId, label])),
     [sessionLabels],
   );
+
+  const filteredUnscheduled = useMemo(() => {
+    const all = summary?.unscheduled ?? [];
+    const normalized = unscheduledQuery.trim().toLowerCase();
+    if (!normalized) return all;
+    return all.filter((entry) =>
+      (sessionLabelText(labelsBySession.get(entry.sessionId), locale) || entry.sessionId)
+        .toLowerCase()
+        .includes(normalized),
+    );
+  }, [labelsBySession, locale, summary, unscheduledQuery]);
+  const unscheduledWindow = useListWindow(filteredUnscheduled);
 
   const displayPercent = useMemo(() => {
     if (phase === 'saving') return 97;
@@ -539,45 +567,69 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
               </Button>
             </div>
           ) : preview?.ok ? (
-            <>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary">{t('sessionsCount', { count: preview.sessionCount })}</Badge>
-                <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                  {effectiveRoute === 'server' ? (
-                    <Server className="size-4 shrink-0" />
-                  ) : (
-                    <Play className="size-4 shrink-0" />
-                  )}
-                  {forceServer || route === 'server'
-                    ? route === 'server' && !forceServer
-                      ? t('serverRoute')
-                      : workerAvailable
-                        ? t('serverRoute')
-                        : t('serverRouteForced')
-                    : t('workerRoute')}
-                </span>
-              </div>
-              {preview.sessionCount > SERVER_SOLVE_SESSION_THRESHOLD ? (
-                <p className="text-xs text-muted-foreground">
-                  {t('sessionsCount', { count: preview.sessionCount })} ·{' '}
-                  {SERVER_SOLVE_SESSION_THRESHOLD}+
-                </p>
-              ) : null}
-            </>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1" role="status">
+              <Badge variant="secondary" className="tabular-nums">
+                {t('sessionsCount', { count: preview.sessionCount })}
+              </Badge>
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                {effectiveRoute === 'server' ? (
+                  <Server className="size-4 shrink-0" aria-hidden />
+                ) : (
+                  <Play className="size-4 shrink-0" aria-hidden />
+                )}
+                {effectiveRoute === 'server' ? t('routeServerShort') : t('routeWorkerShort')}
+                {preview.sessionCount > SERVER_SOLVE_SESSION_THRESHOLD ? (
+                  <span className="tabular-nums">({SERVER_SOLVE_SESSION_THRESHOLD}+)</span>
+                ) : null}
+              </span>
+            </div>
           ) : null}
 
-          {previewWarnings.length > 0 ? (
-            <Alert>
-              <AlertTriangle className="size-4" />
-              <AlertDescription>
-                <span className="font-medium">{t('warningsTitle')}</span>
-                <ul className="mt-1 list-disc space-y-0.5 ps-5">
-                  {previewWarnings.map((warning, index) => (
-                    <li key={`${warning.code}-${warning.id ?? index}`}>{warningLabel(warning)}</li>
+          {groupedWarnings.length > 0 ? (
+            <div className="rounded-lg border bg-amber-50/60 dark:bg-amber-500/5">
+              <button
+                type="button"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start text-sm font-medium transition-colors hover:bg-amber-100/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-amber-500/10"
+                aria-expanded={warningsExpanded}
+                aria-controls="generator-preview-warnings"
+                onClick={() => setWarningsOpen(!warningsExpanded)}
+              >
+                <AlertTriangle className="size-4 shrink-0 text-warning" aria-hidden />
+                <span>{t('warningsTitle')}</span>
+                <Badge variant="warning" className="tabular-nums">
+                  {t('warningsCount', { count: groupedWarnings.length })}
+                </Badge>
+                {warningsExpanded ? (
+                  <span className="sr-only">{t('hideWarnings')}</span>
+                ) : (
+                  <span className="sr-only">{t('showWarnings')}</span>
+                )}
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    'ms-auto size-4 shrink-0 text-muted-foreground transition-transform',
+                    warningsExpanded && 'rotate-180',
+                  )}
+                />
+              </button>
+              {warningsExpanded ? (
+                <ul
+                  id="generator-preview-warnings"
+                  className="space-y-1 px-3 pb-2.5 ps-9 text-sm text-muted-foreground"
+                >
+                  {groupedWarnings.map((group) => (
+                    <li key={group.warning.code}>
+                      {warningLabel(group.warning)}
+                      {group.count > 1 ? (
+                        <span className="ms-1.5 font-medium tabular-nums text-foreground">
+                          ×{group.count}
+                        </span>
+                      ) : null}
+                    </li>
                   ))}
                 </ul>
-              </AlertDescription>
-            </Alert>
+              ) : null}
+            </div>
           ) : null}
         </CardContent>
       </Card>
@@ -969,7 +1021,22 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                   <h3 className="text-sm font-semibold">{t('unscheduledTitle')}</h3>
                   <p className="text-sm text-muted-foreground">{t('unscheduledDescription')}</p>
                 </div>
-                <div className="max-h-80 overflow-auto rounded-lg border">
+                {summary.unscheduled.length > 20 ? (
+                  <div className="relative">
+                    <Search
+                      aria-hidden
+                      className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+                    />
+                    <Input
+                      value={unscheduledQuery}
+                      onChange={(event) => setUnscheduledQuery(event.target.value)}
+                      aria-label={t('unscheduledSearchPlaceholder')}
+                      placeholder={t('unscheduledSearchPlaceholder')}
+                      className="ps-9"
+                    />
+                  </div>
+                ) : null}
+                <div className="max-h-80 overflow-auto contain-paint rounded-lg border">
                   <table className="w-full text-sm">
                     <thead className="sticky top-0 bg-teal-50 text-start dark:bg-teal-950">
                       <tr>
@@ -979,7 +1046,7 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                       </tr>
                     </thead>
                     <tbody className="divide-y">
-                      {summary.unscheduled.map((entry) => {
+                      {unscheduledWindow.visible.map((entry) => {
                         const label = labelsBySession.get(entry.sessionId);
                         return (
                           <tr key={entry.sessionId}>
@@ -1004,6 +1071,22 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                     </tbody>
                   </table>
                 </div>
+                {unscheduledWindow.hasMore ? (
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs text-muted-foreground" aria-live="polite">
+                      {t('unscheduledShowing', {
+                        shown: unscheduledWindow.visible.length,
+                        total: unscheduledWindow.total,
+                      })}
+                    </span>
+                    <ListShowMoreToggle
+                      expanded={unscheduledWindow.expanded}
+                      onToggle={() => unscheduledWindow.setExpanded((value) => !value)}
+                      showMoreLabel={t('showMore')}
+                      showLessLabel={t('showLess')}
+                    />
+                  </div>
+                ) : null}
               </div>
             )}
           </CardContent>

@@ -30,7 +30,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.buildings.singular',
     searchPlaceholderKey: 'entities.buildings.searchHint',
     emptyTitleKey: 'entities.buildings.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     deleteWarningKey: 'delete.buildingWarning',
     columns: [
@@ -74,7 +74,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.rooms.singular',
     searchPlaceholderKey: 'entities.rooms.searchHint',
     emptyTitleKey: 'entities.rooms.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     columns: [
       { key: 'code', labelKey: 'fields.code' },
@@ -159,7 +159,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.doctors.singular',
     searchPlaceholderKey: 'entities.doctors.searchHint',
     emptyTitleKey: 'entities.doctors.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     columns: [
       { key: 'full_name', labelKey: 'fields.fullName' },
@@ -235,7 +235,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.student_groups.singular',
     searchPlaceholderKey: 'entities.student_groups.searchHint',
     emptyTitleKey: 'entities.student_groups.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     deleteWarningKey: 'delete.groupWarning',
     columns: [
@@ -296,7 +296,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.students.singular',
     searchPlaceholderKey: 'entities.students.searchHint',
     emptyTitleKey: 'entities.students.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     deleteWarningKey: 'delete.studentWarning',
     columns: [
@@ -342,7 +342,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.courses.singular',
     searchPlaceholderKey: 'entities.courses.searchHint',
     emptyTitleKey: 'entities.courses.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     deleteWarningKey: 'delete.courseWarning',
     columns: [
@@ -423,7 +423,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.sessions.singular',
     searchPlaceholderKey: 'entities.sessions.searchHint',
     emptyTitleKey: 'entities.sessions.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     deleteWarningKey: 'delete.sessionWarning',
     columns: [
@@ -556,7 +556,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.enrollments.singular',
     searchPlaceholderKey: 'entities.enrollments.searchHint',
     emptyTitleKey: 'entities.enrollments.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     columns: [
       { key: 'course', labelKey: 'fields.course' },
@@ -613,7 +613,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.doctor_unavailability.singular',
     searchPlaceholderKey: 'entities.doctor_unavailability.searchHint',
     emptyTitleKey: 'entities.doctor_unavailability.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     columns: [
       { key: 'doctor', labelKey: 'fields.doctor' },
@@ -696,7 +696,7 @@ export const entityDefinitions: Record<DataEntity, EntityDefinition> = {
     singularKey: 'entities.room_unavailability.singular',
     searchPlaceholderKey: 'entities.room_unavailability.searchHint',
     emptyTitleKey: 'entities.room_unavailability.emptyTitle',
-    emptyDescriptionKey: 'entities.emptyDescription',
+    emptyDescriptionKey: 'emptyDescription',
     deleteDescriptionKey: 'delete.description',
     columns: [
       { key: 'room', labelKey: 'fields.room' },

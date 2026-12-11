@@ -115,6 +115,7 @@ function EntryCard({
 }
 
 interface ScheduleGridProps {
+  className?: string;
   entries: ScheduleViewEntry[];
   days: number[];
   dayLabels: Record<number, string>;
@@ -134,6 +135,7 @@ export function ScheduleGrid({
   view,
   kindLabels,
   explainScheduleId,
+  className,
 }: ScheduleGridProps) {
   const mergeDurations = view === 'group' || view === 'doctor' || view === 'room';
   const grid = buildGrid(entries, days, periodsPerDay, mergeDurations);
@@ -141,8 +143,17 @@ export function ScheduleGrid({
   const showRoom = view !== 'room';
   const showGroups = view !== 'group';
 
+  // Fits its content when short; when taller than the space under the page
+  // header it scrolls internally instead of creating a second page scrollbar.
   return (
-    <div className="max-h-[72vh] overflow-auto rounded-2xl border bg-background shadow-soft print:max-h-none print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
+    <div
+      className={cn(
+        // contain-paint stops the tall table's overflow from propagating to
+        // the document height (screens of blank scroll) in Chromium.
+        'max-h-[calc(100dvh-15rem)] min-h-0 min-w-0 overflow-auto rounded-2xl border bg-background shadow-soft contain-paint print:max-h-none print:overflow-visible print:rounded-none print:border-0 print:shadow-none print:contain-none',
+        className,
+      )}
+    >
       <table className="w-full min-w-[680px] border-collapse text-sm print:min-w-0">
         <thead>
           <tr className="bg-teal-50 dark:bg-teal-900/50">

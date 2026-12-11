@@ -318,20 +318,23 @@ export default async function DashboardPage({
             const Icon = stat.icon;
 
             return (
-              <Card key={stat.key}>
-                <CardContent className="flex items-center gap-3 p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-900/50 dark:text-teal-200">
-                    <Icon className="size-4" />
+              <Card key={stat.key} className="h-full">
+                {/* Plain div (not CardContent, whose pt-0 would clip the top):
+                    content is centered both ways with even padding inside a
+                    fixed minimum height, so nothing touches an edge. */}
+                <div className="flex h-full min-h-32 flex-col items-center justify-center gap-2.5 p-5 text-center">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-teal-50 text-teal-700 dark:bg-teal-900/50 dark:text-teal-200">
+                    <Icon className="size-4" aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xl font-bold leading-none tabular-nums text-gold-800 dark:text-gold-300">
+                    <span className="block text-2xl font-bold leading-none tabular-nums text-gold-800 dark:text-gold-300">
                       {stat.value.toLocaleString(locale)}
                     </span>
-                    <span className="mt-1 block truncate text-xs text-muted-foreground">
+                    <span className="mt-1.5 block truncate text-xs text-muted-foreground">
                       {t(`stats.${stat.key}`)}
                     </span>
                   </span>
-                </CardContent>
+                </div>
               </Card>
             );
           })}

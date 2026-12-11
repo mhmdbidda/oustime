@@ -82,31 +82,31 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
     return null;
   }
 
-  const profile = await ensureProfile(user);
   const supabase = await createClient();
 
-  const { data: membershipRows } = await supabase
-    .from('memberships')
-    .select('*')
-    .eq('user_id', user.id)
-    .order('created_at', { ascending: true });
+  // Profile and memberships are independent reads: run them in parallel,
+  // with the organization embedded in the memberships query, instead of
+  // three sequential round trips (this runs on every server action).
+  type MembershipWithOrganization = Membership & {
+    organization: Organization | Organization[] | null;
+  };
+  const [profile, membershipResult] = await Promise.all([
+    ensureProfile(user),
+    supabase
+      .from('memberships')
+      .select('*, organization:organizations(*)')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: true }),
+  ]);
 
-  const memberships = membershipRows ?? [];
-  const organizationIds = memberships.map((membership) => membership.organization_id);
-  let organizations: Organization[] = [];
-
-  if (organizationIds.length > 0) {
-    const { data: organizationRows } = await supabase
-      .from('organizations')
-      .select('*')
-      .in('id', organizationIds);
-    organizations = organizationRows ?? [];
-  }
-
-  const organizationById = new Map(organizations.map((organization) => [organization.id, organization]));
-  const joined: OrgMembership[] = memberships.flatMap((membership) => {
-    const organization = organizationById.get(membership.organization_id);
-    return organization ? [{ membership, organization }] : [];
+  const membershipRows = (membershipResult.data ?? []) as unknown as MembershipWithOrganization[];
+  const joined: OrgMembership[] = membershipRows.flatMap((membership) => {
+    const organization = Array.isArray(membership.organization)
+      ? membership.organization[0]
+      : membership.organization;
+    if (!organization) return [];
+    const { organization: _embedded, ...rest } = membership;
+    return [{ membership: rest as Membership, organization }];
   });
 
   const preferredId = profile?.active_organization_id;

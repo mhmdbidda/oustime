@@ -169,7 +169,7 @@ export default async function PublicSchedulePage({
   ) as Record<SessionKind, string>;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 print:max-w-none print:py-0">
+    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-5 px-4 py-8 sm:px-6 print:max-w-none print:py-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2.5">
           <OrgBrand
@@ -245,7 +245,7 @@ export default async function PublicSchedulePage({
         </Card>
       ) : null}
 
-      <p className="text-center text-xs text-muted-foreground">{t('footer')}</p>
+      <p className="mt-auto pt-2 text-center text-xs text-muted-foreground">{t('footer')}</p>
     </main>
   );
 }

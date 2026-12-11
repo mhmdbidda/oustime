@@ -354,7 +354,7 @@ export function ConstraintsManager({
           ) : null}
         </div>
       ) : (
-        <div className="max-h-[65vh] overflow-auto rounded-2xl border bg-background shadow-soft">
+        <div className="max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl border bg-background shadow-soft">
           <Table>
             <TableHeader className="sticky top-0 z-10">
               <TableRow>

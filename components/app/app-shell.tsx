@@ -460,9 +460,21 @@ export function AppShell({ organizations, activeOrganizationId, user, children }
                   ? common('data')
                   : common('dashboard');
   const showDashboardCrumb = !pathname.startsWith('/dashboard');
+  // The schedule editor is a full-height workspace: it owns its own
+  // toolbar, scrolling grid, and side panel, so the main region gives it
+  // the whole remaining viewport (no page-container padding) instead of
+  // leaving dead space below a capped grid.
+  const isWorkspace = pathname.endsWith('/edit');
 
   return (
-    <div className="min-h-dvh bg-muted/20">
+    <div
+      className={cn(
+        'flex flex-col bg-muted/20',
+        // Workspace routes get a definite viewport height so the flex
+        // chain constrains the editor's internal scroll regions.
+        isWorkspace ? 'h-dvh overflow-hidden' : 'min-h-dvh',
+      )}
+    >
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:shadow-lift"
@@ -489,11 +501,11 @@ export function AppShell({ organizations, activeOrganizationId, user, children }
 
       <div
         className={cn(
-          'transition-[padding] duration-200 print:ps-0',
+          'flex min-h-0 flex-1 flex-col transition-[padding] duration-200 print:ps-0',
           collapsed ? 'lg:ps-[4.75rem]' : 'lg:ps-72',
         )}
       >
-        <header className="sticky top-0 z-20 border-b bg-background/85 backdrop-blur-xl print:hidden">
+        <header className="sticky top-0 z-20 shrink-0 border-b bg-background/85 backdrop-blur-xl print:hidden">
           <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
             <Button
               type="button"
@@ -535,8 +547,30 @@ export function AppShell({ organizations, activeOrganizationId, user, children }
           </div>
         </header>
 
-        <main id="main-content" className="page-container pb-24 pt-6 sm:pt-8 lg:pb-10">
-          <div key={pathname} className="animate-page-in">
+        <main
+          id="main-content"
+          className={cn(
+            'flex-1',
+            isWorkspace
+              ? 'flex min-h-0 flex-col px-0 pb-[calc(3.5rem+env(safe-area-inset-bottom))] pt-0 print:pb-0 lg:pb-0'
+              : // min-h-0: main is a flex item of the shell column; automatic
+                // minimum sizing would propagate tall scroll-region overflow
+                // (e.g. the unscheduled list) into the document height.
+                'page-container min-h-0 pb-[calc(4.75rem+env(safe-area-inset-bottom))] pt-6 sm:pt-8 lg:pb-10',
+          )}
+        >
+          {/* Normal pages stay in block layout: making the page root a flex
+              item lets a tall internal scroll region (e.g. the schedule
+              grid table) propagate its overflow to the document height,
+              leaving screens of blank scroll after the last section. Only
+              the editor workspace opts into the flex-column chain. */}
+          <div
+            key={pathname}
+            className={cn(
+              'animate-page-in',
+              isWorkspace && 'flex min-h-0 flex-1 flex-col',
+            )}
+          >
             {children}
           </div>
         </main>

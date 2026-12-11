@@ -16,6 +16,7 @@ import {
 import { toast } from 'sonner';
 import { Link, useRouter } from '@/i18n/navigation';
 import { createScheduleVersionAction, publishScheduleAction } from '@/lib/actions/schedule-editor';
+import { ListShowMoreToggle, useListWindow } from '@/components/paged-list';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,6 +53,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
   const [restoreTarget, setRestoreTarget] = useState<Schedule | null>(null);
   const [publishTarget, setPublishTarget] = useState<Schedule | null>(null);
 
+  const versionsWindow = useListWindow(versions);
   const current = versions.find((version) => version.id === schedule.id) ?? schedule;
   const previousVersion = versions.find((version) => version.version < current.version);
   const defaultFrom = previousVersion?.id ?? versions[1]?.id ?? current.id;
@@ -204,7 +206,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
       </Card>
 
       <div className="space-y-3">
-        {versions.map((version) => {
+        {versionsWindow.visible.map((version) => {
           const isCurrent = version.id === schedule.id;
           const shareUrl = shareUrls[version.id] ?? null;
           const isPublished = version.status === 'published';
@@ -317,6 +319,22 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
             </div>
           );
         })}
+        {versionsWindow.hasMore ? (
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <span className="text-xs text-muted-foreground" aria-live="polite">
+              {t('listShowing', {
+                shown: versionsWindow.visible.length,
+                total: versionsWindow.total,
+              })}
+            </span>
+            <ListShowMoreToggle
+              expanded={versionsWindow.expanded}
+              onToggle={() => versionsWindow.setExpanded((value) => !value)}
+              showMoreLabel={t('showMore')}
+              showLessLabel={t('showLess')}
+            />
+          </div>
+        ) : null}
       </div>
 
       <ConfirmDialog

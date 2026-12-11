@@ -773,7 +773,7 @@ export function ResourceView({ data }: { data: ResourcePageData }) {
           ) : null}
         </div>
       ) : (
-        <div className="max-h-[65vh] overflow-auto rounded-2xl border bg-background shadow-soft">
+        <div className="max-h-[calc(100dvh-16rem)] overflow-auto rounded-2xl border bg-background shadow-soft">
           <table className="w-full caption-bottom border-collapse text-sm tabular-nums">
             <thead className="sticky top-0 z-10 bg-teal-50 shadow-[0_1px_0_hsl(var(--border))] dark:bg-teal-950">
               <tr>
