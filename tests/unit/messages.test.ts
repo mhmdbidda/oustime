@@ -97,6 +97,7 @@ describe('translation catalogs', () => {
       'duplicate',
       'demoDataExists',
       'demoExamNoCourses',
+      'logoUploadFailed',
     ];
 
     for (const code of errorCodes) {

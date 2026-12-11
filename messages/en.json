@@ -1,10 +1,9 @@
 {
   "Meta": {
-    "title": "Oustime — University Timetables & Exams",
+    "title": "University Timetables & Exams",
     "description": "Generate clash-free university timetables and exam schedules with a deterministic graph-coloring engine."
   },
   "Common": {
-    "appName": "Oustime",
     "tagline": "University scheduling, solved.",
     "loading": "Loading…",
     "retry": "Try again",
@@ -64,7 +63,7 @@
     "badge": "Built for universities",
     "titleLine1": "Clash-free schedules,",
     "titleHighlight": "in minutes.",
-    "description": "Oustime turns your courses, doctors, rooms, and student groups into a valid weekly timetable and exam calendar — with every constraint explained.",
+    "description": "Turn your courses, doctors, rooms, and student groups into a valid weekly timetable and exam calendar — with every constraint explained.",
     "primaryCta": "Start scheduling",
     "secondaryCta": "Explore the engine",
     "stats": {
@@ -97,7 +96,7 @@
       },
       "rtl": {
         "title": "Arabic-first RTL",
-        "description": "A fully translated interface with logical layout, Cairo typography, and English fallback."
+        "description": "A fully translated interface with logical layout, IBM Plex Sans Arabic typography, and English fallback."
       }
     },
     "howTitle": "From data to a publishable schedule",
@@ -259,7 +258,8 @@
       "duplicate": "That value is already in use.",
       "invalidReference": "A referenced record does not exist in this workspace.",
       "demoDataExists": "Academic data already exists in this workspace.",
-      "demoExamNoCourses": "Load the demo data first — this workspace has no courses to create exams for."
+      "demoExamNoCourses": "Load the demo data first — this workspace has no courses to create exams for.",
+      "logoUploadFailed": "We could not upload the logo. Please try again."
     },
     "success": {
       "resetSent": "If the account exists, a reset email has been sent.",
@@ -293,7 +293,10 @@
     "exactlyOne": "Choose exactly one of these options.",
     "fixedSlot": "Choose both a fixed day and period, or neither.",
     "maxItems": "Too many items selected.",
-    "invalidValue": "Choose a valid value."
+    "invalidValue": "Choose a valid value.",
+    "logoTooLarge": "The logo must be at most 2 MB.",
+    "logoInvalidType": "Use a PNG, JPG, WebP, or SVG image.",
+    "logoEmpty": "Choose an image file for the logo."
   },
   "Roles": {
     "admin": "Administrator",
@@ -482,14 +485,14 @@
       "title": "Language",
       "description": "Choose the interface language. Arabic switches the whole app to RTL.",
       "english": "English",
-      "englishDescription": "Left-to-right interface with Inter typography.",
+      "englishDescription": "Left-to-right interface with Plus Jakarta Sans typography.",
       "arabic": "العربية",
-      "arabicDescription": "واجهة من اليمين إلى اليسار بخط القاهرة.",
+      "arabicDescription": "واجهة من اليمين إلى اليسار بخط IBM Plex Sans Arabic.",
       "saved": "Language preference saved."
     },
     "appearance": {
       "title": "Appearance",
-      "description": "Choose how Oustime looks on this device.",
+      "description": "Choose how the workspace looks on this device.",
       "light": "Light",
       "lightDescription": "Bright surfaces for daylight work.",
       "dark": "Dark",
@@ -543,7 +546,33 @@
     "switchWorkspace": "Switch workspace",
     "currentWorkspace": "Current workspace",
     "workspaceMenu": "Workspace menu",
-    "signedInAs": "Signed in as {email}"
+    "signedInAs": "Signed in as {email}",
+    "navWorkspace": "Workspace",
+    "navData": "Data",
+    "navScheduling": "Scheduling",
+    "navAnalysis": "Analysis",
+    "navSettings": "Settings",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
+    "commandPalette": "Search pages and actions",
+    "commandPlaceholder": "Search pages and actions…",
+    "noResults": "No matching pages or actions.",
+    "pagesGroup": "Pages",
+    "actionsGroup": "Actions",
+    "toggleTheme": "Toggle theme",
+    "switchLanguage": "Switch language",
+    "importData": "Import data"
+  },
+  "OrgLogo": {
+    "label": "Organization logo",
+    "hint": "PNG, JPG, WebP, or SVG — at most 2 MB. Shown in the workspace, on published schedules, and in exports.",
+    "upload": "Upload logo",
+    "replace": "Replace logo",
+    "remove": "Remove logo",
+    "undoRemove": "Undo removal",
+    "willRemove": "The logo will be removed when you save.",
+    "selected": "Selected: {name}",
+    "optional": "Optional. Without a logo, your initials are shown instead."
   },
   "InviteBanner": {
     "title": "Supabase is not connected",
@@ -1421,7 +1450,7 @@
     "emptyDescription": "This published version has no scheduled sessions.",
     "unscheduledTitle": "Unscheduled sessions",
     "unscheduledDescription": "Sessions that could not be placed in this version.",
-    "footer": "Published with Oustime",
+    "footer": "Published schedule",
     "notFoundTitle": "Schedule not available",
     "notFoundDescription": "This link is invalid or this schedule is no longer published.",
     "errorTitle": "Schedule unavailable",

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { Inter, Cairo } from 'next/font/google';
+import { IBM_Plex_Sans_Arabic, JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { localeDirections, routing, type Locale } from '@/i18n/routing';
@@ -8,16 +8,25 @@ import { Providers } from '@/components/providers';
 import { Toaster } from '@/components/ui/sonner';
 import '../globals.css';
 
-const inter = Inter({
+const sans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-sans',
   display: 'swap',
+  weight: ['400', '500', '600', '700', '800'],
 });
 
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic'],
   variable: '--font-arabic',
   display: 'swap',
+  weight: ['400', '500', '600', '700'],
+});
+
+const mono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-mono',
+  display: 'swap',
+  weight: ['400', '500', '600', '700'],
 });
 
 export function generateStaticParams() {
@@ -60,7 +69,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
-      <body className={`${inter.variable} ${cairo.variable} min-h-dvh font-sans`}>
+      <body className={`${sans.variable} ${arabic.variable} ${mono.variable} min-h-dvh font-sans`}>
         <NextIntlClientProvider messages={messages} locale={locale}>
           <Providers dir={dir}>
             {children}

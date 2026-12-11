@@ -2,68 +2,80 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Part A design tokens. Brand anchors: teal #075056 (184 85% 18%) and
+ * gold #c0a017 (49 79% 42%). Light surfaces are white / soft teal-tinted
+ * off-white; dark surfaces are a very dark teal-black with a lighter
+ * teal primary. Gold is an accent only (key numbers, selected states,
+ * small details) — never body text on light backgrounds. Every pairing
+ * below is chosen to meet WCAG AA in its theme.
+ */
 @layer base {
   :root {
-    --background: 210 40% 99%;
-    --foreground: 222 47% 11%;
+    --background: 180 14% 98%;
+    --foreground: 187 79% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 187 79% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 243 75% 59%;
+    --popover-foreground: 187 79% 9%;
+    --primary: 184 85% 18%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 20% 96%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 220 20% 96%;
-    --muted-foreground: 220 9% 42%;
-    --accent: 239 84% 97%;
-    --accent-foreground: 243 75% 50%;
-    --destructive: 0 72% 51%;
+    --secondary: 180 18% 94%;
+    --secondary-foreground: 187 60% 14%;
+    --muted: 180 16% 95%;
+    --muted-foreground: 187 22% 34%;
+    --accent: 180 32% 93%;
+    --accent-foreground: 184 85% 18%;
+    --gold: 49 79% 42%;
+    --gold-foreground: 187 79% 9%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 69% 25%;
+    --success: 160 62% 26%;
     --success-foreground: 0 0% 100%;
-    --warning: 32 95% 44%;
-    --warning-foreground: 32 95% 12%;
-    --border: 220 16% 90%;
-    --input: 220 16% 88%;
-    --ring: 243 75% 59%;
-    --chart-1: 243 75% 59%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 32 95% 44%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --radius: 0.75rem;
+    --warning: 44 92% 30%;
+    --warning-foreground: 44 92% 12%;
+    --border: 180 16% 87%;
+    --input: 180 16% 84%;
+    --ring: 184 85% 32%;
+    --chart-1: 184 85% 24%;
+    --chart-2: 44 88% 28%;
+    --chart-3: 184 45% 42%;
+    --chart-4: 187 22% 45%;
+    --chart-5: 44 85% 28%;
+    --radius: 0.875rem;
   }
 
   .dark {
-    --background: 224 32% 8%;
-    --foreground: 210 40% 98%;
-    --card: 224 28% 11%;
-    --card-foreground: 210 40% 98%;
-    --popover: 224 28% 11%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 239 84% 72%;
-    --primary-foreground: 224 32% 8%;
-    --secondary: 223 24% 16%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 223 24% 16%;
-    --muted-foreground: 218 14% 65%;
-    --accent: 240 30% 20%;
-    --accent-foreground: 239 84% 80%;
-    --destructive: 0 63% 55%;
+    --background: 187 85% 6%;
+    --foreground: 180 24% 95%;
+    --card: 186 62% 10%;
+    --card-foreground: 180 24% 95%;
+    --popover: 186 62% 10%;
+    --popover-foreground: 180 24% 95%;
+    --primary: 184 45% 58%;
+    --primary-foreground: 187 85% 7%;
+    --secondary: 186 38% 16%;
+    --secondary-foreground: 180 24% 95%;
+    --muted: 186 34% 14%;
+    --muted-foreground: 180 16% 74%;
+    --accent: 186 40% 18%;
+    --accent-foreground: 180 30% 90%;
+    --gold: 49 82% 52%;
+    --gold-foreground: 187 85% 7%;
+    --destructive: 0 66% 58%;
     --destructive-foreground: 0 0% 100%;
-    --success: 152 55% 45%;
-    --success-foreground: 224 32% 8%;
-    --warning: 38 92% 55%;
-    --warning-foreground: 224 32% 8%;
-    --border: 223 20% 20%;
-    --input: 223 20% 24%;
-    --ring: 239 84% 67%;
-    --chart-1: 239 84% 72%;
-    --chart-2: 173 58% 55%;
-    --chart-3: 38 92% 60%;
-    --chart-4: 280 65% 72%;
-    --chart-5: 340 75% 65%;
+    --success: 160 52% 48%;
+    --success-foreground: 187 85% 7%;
+    --warning: 45 90% 56%;
+    --warning-foreground: 187 85% 7%;
+    --border: 186 30% 20%;
+    --input: 186 30% 24%;
+    --ring: 184 50% 62%;
+    --chart-1: 184 50% 62%;
+    --chart-2: 49 82% 58%;
+    --chart-3: 184 45% 55%;
+    --chart-4: 180 18% 66%;
+    --chart-5: 45 85% 62%;
   }
 
   * {
@@ -76,7 +88,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased;
+    @apply bg-background text-body text-foreground antialiased;
     font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
     font-feature-settings:
       'rlig' 1,
@@ -91,24 +103,39 @@
     letter-spacing: 0;
   }
 
+  /* Type scale anchors (pages may still override with utilities). */
+  h1 {
+    @apply text-h1 text-balance;
+  }
+
+  h2 {
+    @apply text-h2 text-balance;
+  }
+
+  h3 {
+    @apply text-h3 text-balance;
+  }
+
+  h4 {
+    @apply text-h4 text-balance;
+  }
+
+  p {
+    @apply text-pretty;
+  }
+
+  /* Tabular numbers everywhere numbers are compared or scanned. */
+  table,
+  .tnum {
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
 
   ::selection {
-    @apply bg-primary/20 text-foreground;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    @apply text-balance;
-    font-weight: 700;
-  }
-
-  p {
-    @apply text-pretty;
+    @apply bg-gold-200 text-foreground dark:bg-gold-500/40;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -122,6 +149,7 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
@@ -132,11 +160,11 @@
   }
 
   .surface {
-    @apply rounded-xl border border-border/70 bg-card shadow-soft;
+    @apply rounded-2xl border border-border/70 bg-card shadow-soft;
   }
 
   .surface-muted {
-    @apply rounded-xl border border-border/60 bg-muted/40;
+    @apply rounded-2xl border border-border/60 bg-muted/40;
   }
 
   .grid-backdrop {
@@ -149,8 +177,8 @@
 
   .hero-glow {
     background:
-      radial-gradient(48rem 24rem at 20% -10%, hsl(var(--primary) / 0.18), transparent 65%),
-      radial-gradient(40rem 22rem at 85% 5%, hsl(var(--chart-2) / 0.14), transparent 65%);
+      radial-gradient(48rem 24rem at 20% -10%, hsl(var(--primary) / 0.16), transparent 65%),
+      radial-gradient(40rem 22rem at 85% 5%, hsl(var(--gold) / 0.14), transparent 65%);
   }
 
   .skeleton-shimmer {
@@ -158,7 +186,7 @@
   }
 
   .skeleton-shimmer::after {
-    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-background/50 to-transparent;
+    @apply absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-background/60 to-transparent;
     content: '';
     animation: shimmer 1.6s infinite;
   }
@@ -194,6 +222,18 @@
 /* Sonner toast alignment follows the document direction. */
 [data-sonner-toaster] {
   font-family: inherit;
+}
+
+[data-sonner-toast] {
+  border-radius: 0.875rem;
+}
+
+[data-sonner-toast][data-type='success'] [data-icon] {
+  color: hsl(var(--success));
+}
+
+[data-sonner-toast][data-type='error'] [data-icon] {
+  color: hsl(var(--destructive));
 }
 
 @media print {

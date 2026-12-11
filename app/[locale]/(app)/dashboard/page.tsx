@@ -21,6 +21,7 @@ import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/empty-state';
+import { OrgBrand } from '@/components/org-brand';
 import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { Link } from '@/i18n/navigation';
@@ -173,10 +174,17 @@ export default async function DashboardPage({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Badge variant="outline" className="gap-1.5">
-            <Building2 className="size-3.5" />
-            {orgName}
-          </Badge>
+          <span className="rounded-xl border bg-card px-2.5 py-1.5 shadow-sm">
+            <OrgBrand
+              organization={{
+                name: active.organization.name,
+                nameAr: active.organization.name_ar,
+                logoUrl: active.organization.logo_url,
+              }}
+              locale={locale}
+              size="sm"
+            />
+          </span>
           <Badge variant="secondary" className="gap-1.5">
             <ShieldAlert className="size-3.5" />
             {roles(role)}

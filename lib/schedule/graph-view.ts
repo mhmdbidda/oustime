@@ -192,15 +192,15 @@ export function neighborsOf(
  * hue steps, so the same slot always gets the same color in a session.
  */
 const SLOT_PALETTE: readonly string[] = [
-  '#2563eb',
-  '#16a34a',
-  '#d97706',
-  '#dc2626',
-  '#7c3aed',
+  '#075056',
+  '#c0a017',
+  '#2b7a82',
+  '#9d8113',
+  '#16636d',
   '#0891b2',
   '#db2777',
   '#65a30d',
-  '#4f46e5',
+  '#06444a',
   '#0d9488',
   '#b45309',
   '#be185d',
@@ -209,14 +209,14 @@ const SLOT_PALETTE: readonly string[] = [
   '#a21caf',
   '#0f766e',
   '#c2410c',
-  '#4338ca',
+  '#06373d',
   '#059669',
   '#9333ea',
   '#ea580c',
   '#0284c7',
   '#84cc16',
   '#e11d48',
-  '#6366f1',
+  '#7d6612',
   '#14b8a6',
   '#f59e0b',
   '#64748b',
@@ -230,11 +230,11 @@ const SLOT_PALETTE: readonly string[] = [
   '#10b981',
   '#ef4444',
   '#eab308',
-  '#6366f1',
+  '#4d9aa0',
   '#0ea5e9',
 ];
 
-export const UNSCHEDULED_COLOR = '#94a3b8';
+export const UNSCHEDULED_COLOR = '#8fa6a6';
 
 export function slotColor(slotKey: string | null, slotIndex: number | null): string {
   if (slotKey === null || slotIndex === null) return UNSCHEDULED_COLOR;

@@ -1,13 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#4f46e5" />
-      <stop offset="1" stop-color="#6366f1" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)" />
-  <rect x="13" y="17" width="38" height="34" rx="7" fill="none" stroke="#fff" stroke-width="3" />
-  <path d="M13 27h38M24 13v7M40 13v7" stroke="#fff" stroke-width="3" stroke-linecap="round" />
-  <rect x="21" y="33" width="8" height="8" rx="2" fill="#fff" />
-  <rect x="35" y="33" width="8" height="8" rx="2" fill="#fff" opacity="0.75" />
+  <rect width="64" height="64" rx="16" fill="#075056" />
+  <rect x="13" y="17" width="38" height="34" rx="7" fill="none" stroke="#ffffff" stroke-width="3" />
+  <path d="M13 27h38M24 13v7M40 13v7" stroke="#ffffff" stroke-width="3" stroke-linecap="round" />
+  <rect x="21" y="33" width="8" height="8" rx="2" fill="#c0a017" />
+  <rect x="35" y="33" width="8" height="8" rx="2" fill="#ffffff" opacity="0.85" />
+  <rect x="21" y="44" width="22" height="3" rx="1.5" fill="#c0a017" opacity="0.9" />
 </svg>

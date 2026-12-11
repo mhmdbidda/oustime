@@ -25,6 +25,9 @@ export const validationMessageKeys = [
   'fixedSlot',
   'maxItems',
   'invalidValue',
+  'logoTooLarge',
+  'logoInvalidType',
+  'logoEmpty',
 ] as const;
 
 export type ValidationMessageKey = (typeof validationMessageKeys)[number];

@@ -95,7 +95,6 @@ export function ImportWizard({
   const errorT = useTranslations('Data.import.errors');
   const fieldsT = useTranslations('Data.fields');
   const cleanupT = useTranslations('Ai.importCleanup');
-  const common = useTranslations('Common');
   const aiError = useAiErrorMessage();
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -849,9 +848,7 @@ export function ImportWizard({
         </Alert>
       ) : null}
 
-      <p className="text-xs text-muted-foreground">
-        {common('appName')} · {t('title')}
-      </p>
+      <p className="text-xs text-muted-foreground">{t('title')}</p>
     </div>
   );
 }

@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState } from '@/components/empty-state';
+import { OrgBrand } from '@/components/org-brand';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { AppearanceSettings } from '@/components/settings/appearance-settings';
 import { LanguageSettings } from '@/components/settings/language-settings';
@@ -173,7 +174,17 @@ export default async function SettingsPage({
                       <dt className="text-muted-foreground">
                         {organizationText('name')}
                       </dt>
-                      <dd className="font-medium">{active.organization.name}</dd>
+                      <dd>
+                        <OrgBrand
+                          organization={{
+                            name: active.organization.name,
+                            nameAr: active.organization.name_ar,
+                            logoUrl: active.organization.logo_url,
+                          }}
+                          locale={locale}
+                          size="sm"
+                        />
+                      </dd>
                     </div>
                     {active.organization.name_ar ? (
                       <div className="flex items-center justify-between gap-4 px-4 py-3">

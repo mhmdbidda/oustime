@@ -26,7 +26,7 @@ export default async function AppLayout({
       <div className="min-h-dvh bg-muted/20">
         <header className="border-b bg-background/85 backdrop-blur-xl">
           <div className="page-container flex h-16 items-center justify-between gap-3">
-            <Logo label={common('appName')} />
+            <Logo label={common('home')} />
             <div className="flex items-center gap-1">
               <LocaleSwitcher />
               <ThemeToggle />
@@ -57,10 +57,9 @@ export default async function AppLayout({
     return [
       {
         id: entry.organization.id,
-        name:
-          locale === 'ar' && entry.organization.name_ar
-            ? entry.organization.name_ar
-            : entry.organization.name,
+        name: entry.organization.name,
+        nameAr: entry.organization.name_ar,
+        logoUrl: entry.organization.logo_url,
         role: entry.membership.role,
       },
     ];

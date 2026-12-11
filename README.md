@@ -71,6 +71,7 @@ Run `npm run check:env` to verify `.env.example` documents every application env
    - `20261210000100_phase5_editing.sql` — schedule-editing RPCs (atomic entry replacement, version cloning, publishing/share token).
    - `20261210000200_phase7_ai_audit.sql` — the `log_ai_call(...)` security-definer RPC used to record AI calls in `audit_log` (counts/enums only).
    - `20261210000300_phase8_security.sql` — Phase 8 defense-in-depth organization-scoped references + AI audit metadata scrubbing. Before applying, run the included diagnostic checks; pre-existing cross-organization references must be repaired rather than silently rewritten.
+   - `20261211000100_part_a_org_logo.sql` — **Part A branding (apply this to existing projects):** admits SVG in the `organization-logos` bucket, caps logo uploads at 2 MB, and returns `logo_url` from `get_public_schedule` so published pages render the organization's brand.
 3. In **Authentication → URL Configuration**, set:
    - Site URL: your production URL.
    - Redirect URLs: `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
@@ -99,7 +100,8 @@ Invitation emails are **not sent** in this phase. This is intentional: Supabase'
 - `/` is redirected by the next-intl middleware to the best matching locale.
 - All user-facing copy lives in `messages/en.json` and `messages/ar.json`; the two catalogs must keep identical keys and ICU placeholders (enforced by a unit test).
 - Layouts use logical CSS properties (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`, `text-start`) so Arabic mirrors correctly without conditional styles.
-- Fonts: Inter for Latin, Cairo for Arabic, loaded through `next/font/google`.
+- Fonts: Plus Jakarta Sans for Latin, IBM Plex Sans Arabic for Arabic, and JetBrains Mono for codes/numbers, loaded through `next/font/google`.
+- Part A white-label branding: the product has no fixed logo or name in the interface — its only identity is teal `#075056` and gold `#c0a017`. Pages with no organization (landing, auth) show a neutral calendar glyph; organization surfaces show `OrgBrand` (the organization's uploaded logo, or a teal initials tile with a gold accent) with the name in the user's language. Logos are optional at onboarding and in Settings → Organization (admins only; PNG/JPG/WebP/SVG, max 2 MB, validated on the server by metadata + byte sniffing) in the `organization-logos` bucket.
 - Server actions validate a `locale` field, persist the preference, and set the `NEXT_LOCALE` cookie.
 - The settings page exposes language and theme preferences; theme is managed by `next-themes` and stored both locally and on the profile.
 

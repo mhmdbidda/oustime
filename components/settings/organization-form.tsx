@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/select';
 import { SubmitButton } from '@/components/submit-button';
 import { ActionError } from '@/components/action-error';
+import { OrgLogoUpload } from '@/components/org-logo-upload';
 import { updateOrganizationAction } from '@/lib/actions/settings';
 import { initialAuthState } from '@/lib/actions/types';
 import {
@@ -44,6 +45,9 @@ export function OrganizationForm({ organization }: OrganizationFormProps) {
   const common = useTranslations('Common');
   const router = useRouter();
   const [serverError, setServerError] = useState<string>();
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [removeLogo, setRemoveLogo] = useState(false);
+  const [logoError, setLogoError] = useState<string | null>(null);
   const defaultLocale = isLocale(organization.primary_locale)
     ? organization.primary_locale
     : 'en';
@@ -58,6 +62,9 @@ export function OrganizationForm({ organization }: OrganizationFormProps) {
     },
   });
 
+  const watchedName = form.watch('name');
+  const watchedNameAr = form.watch('nameAr');
+
   async function onSubmit(values: UpdateOrganizationInput) {
     setServerError(undefined);
     const formData = new FormData();
@@ -68,11 +75,20 @@ export function OrganizationForm({ organization }: OrganizationFormProps) {
     }
     formData.set('slug', values.slug);
     formData.set('primaryLocale', values.locale);
+    if (logoFile) {
+      formData.set('logo', logoFile);
+    } else if (removeLogo) {
+      formData.set('removeLogo', '1');
+    }
 
     const result = await updateOrganizationAction(initialAuthState, formData);
 
     if (result.status === 'error') {
       setServerError(result.code);
+
+      if (result.fieldErrors?.['logo']) {
+        setLogoError(result.fieldErrors['logo']);
+      }
 
       for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
         if (field === 'name' || field === 'nameAr' || field === 'slug' || field === 'locale') {
@@ -84,6 +100,9 @@ export function OrganizationForm({ organization }: OrganizationFormProps) {
     }
 
     toast.success(t('saved'));
+    setLogoFile(null);
+    setRemoveLogo(false);
+    setLogoError(null);
     form.reset(values);
     router.refresh();
   }
@@ -171,6 +190,19 @@ export function OrganizationForm({ organization }: OrganizationFormProps) {
                 <FormMessage />
               </FormItem>
             )}
+          />
+
+          <OrgLogoUpload
+            name={watchedName || organization.name}
+            nameAr={watchedNameAr || null}
+            locale={locale}
+            currentLogoUrl={organization.logo_url}
+            file={logoFile}
+            onFileChange={setLogoFile}
+            remove={removeLogo}
+            onRemoveChange={setRemoveLogo}
+            error={logoError}
+            onError={setLogoError}
           />
 
           <SubmitButton pending={form.formState.isSubmitting} pendingLabel={common('saving')}>

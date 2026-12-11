@@ -50,6 +50,7 @@ const publicScheduleSchema = z.object({
   organization: z.object({
     name: z.string(),
     name_ar: z.string().nullable(),
+    logo_url: z.string().nullable().optional(),
   }),
   entries: z.array(entrySchema),
   unscheduled: z.array(unscheduledSchema),

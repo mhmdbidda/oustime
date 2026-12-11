@@ -4,7 +4,11 @@ import { cn } from '@/lib/utils';
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
     <div className="relative w-full overflow-x-auto">
-      <table ref={ref} className={cn('w-full caption-bottom text-sm', className)} {...props} />
+      <table
+        ref={ref}
+        className={cn('w-full caption-bottom text-sm tabular-nums', className)}
+        {...props}
+      />
     </div>
   ),
 );
@@ -32,7 +36,10 @@ const TableFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)}
+    className={cn(
+      'border-t bg-teal-50/70 font-medium dark:bg-teal-900/40 [&>tr]:last:border-b-0',
+      className,
+    )}
     {...props}
   />
 ));
@@ -42,7 +49,10 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn('border-b transition-colors hover:bg-muted/40 data-[state=selected]:bg-muted', className)}
+      className={cn(
+        'border-b border-border/60 transition-colors hover:bg-teal-50/70 data-[state=selected]:bg-gold-50 dark:hover:bg-teal-900/30 dark:data-[state=selected]:bg-gold-500/10',
+        className,
+      )}
       {...props}
     />
   ),
@@ -56,7 +66,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      'h-11 px-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+      'h-11 bg-teal-50/60 px-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground dark:bg-teal-900/30',
       className,
     )}
     {...props}

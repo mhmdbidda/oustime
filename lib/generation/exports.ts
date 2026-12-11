@@ -6,9 +6,10 @@
  *
  * PDF note: jsPDF cannot shape Arabic text (no shaping/bidi), so the
  * client renders the PDF table to a canvas — where the browser's text
- * engine applies correct Arabic shaping with the loaded Cairo font — and
+ * engine applies correct Arabic shaping with the loaded Arabic font — and
  * embeds the raster pages in a jsPDF document. See README "Phase 4".
  */
+import { resolveOrgBrand } from '@/lib/brand';
 import type { SchedulerMode } from '@/lib/scheduler/types';
 
 export type ExportColumn =
@@ -56,9 +57,16 @@ export interface ExportUnscheduledRow {
   reasonsLabel: string;
 }
 
+export interface ExportOrganizationBrand {
+  name: string;
+  logoUrl?: string | null;
+}
+
 export interface ExportContext {
   title: string;
   subtitle: string;
+  /** White-label header: organization name and optional logo URL. */
+  organization?: ExportOrganizationBrand;
   mode: SchedulerMode;
   locale: string;
   periodLengthMinutes: number;
@@ -128,6 +136,12 @@ export function buildCsv(
   return `\uFEFF${lines.join('\r\n')}`;
 }
 
+export interface ExcelBrandHeader {
+  organizationName?: string;
+  title?: string;
+  subtitle?: string;
+}
+
 /** Excel workbook buffer with a Schedule sheet and optional Unscheduled sheet. */
 export async function buildExcelBuffer(
   headers: Readonly<Record<ExportColumn, string>>,
@@ -136,9 +150,24 @@ export async function buildExcelBuffer(
     headers: { session: string; reasons: string };
     rows: readonly ExportUnscheduledRow[];
   },
+  brand?: ExcelBrandHeader,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const XLSX = await import('xlsx');
+  const headerRows: string[][] = [];
+  if (brand?.organizationName) {
+    headerRows.push([brand.organizationName]);
+  }
+  if (brand?.title) {
+    headerRows.push([brand.title]);
+  }
+  if (brand?.subtitle) {
+    headerRows.push([brand.subtitle]);
+  }
+  if (headerRows.length > 0) {
+    headerRows.push([]);
+  }
   const aoa: string[][] = [
+    ...headerRows,
     EXPORT_COLUMNS.map((column) => headers[column]),
     ...entries.map((entry) => EXPORT_COLUMNS.map((column) => exportCell(entry, column))),
   ];
@@ -253,12 +282,19 @@ export function buildICalendar(
   context: ExportContext,
   now: Date = new Date(),
 ): string {
+  const organizationName = context.organization?.name?.trim();
+  const prodIdName = organizationName
+    ? organizationName.replace(/[^\p{L}\p{N} ]+/gu, '').trim().replace(/\s+/g, ' ') || 'Scheduler'
+    : 'Scheduler';
   const lines: string[] = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    `PRODID:-//Oustime//${context.locale}//EN`,
+    `PRODID:-//${prodIdName}//Schedule//${context.locale}//EN`,
     'CALSCALE:GREGORIAN',
   ];
+  if (organizationName) {
+    lines.push(`X-WR-CALNAME:${escapeICalText(organizationName)}`);
+  }
   const stamp = formatUtcStamp(now);
   const baseMinutes = minutesFromStartTime(context.dayStartTime, 8 * 60);
   for (const entry of entries) {
@@ -279,7 +315,7 @@ export function buildICalendar(
     const location = [entry.roomLabel, entry.buildingLabel].filter(Boolean).join(' · ');
     lines.push(
       'BEGIN:VEVENT',
-      `UID:${entry.sessionId}@oustime`,
+      `UID:${entry.sessionId}@schedule`,
       `DTSTAMP:${stamp}`,
       `DTSTART:${formatLocalDateTime(startMs, startMinutes)}`,
       `DTEND:${formatLocalDateTime(startMs, endMinutes)}`,
@@ -297,9 +333,16 @@ export function buildICalendar(
 // PDF table model (rendered to canvas by the client, then embedded in jsPDF)
 // ---------------------------------------------------------------------------
 
+export interface PdfBrand {
+  name: string;
+  initials: string;
+  logoUrl: string | null;
+}
+
 export interface PdfTableModel {
   title: string;
   subtitle: string;
+  brand?: PdfBrand;
   columns: string[];
   rows: string[][];
 }
@@ -317,11 +360,29 @@ const PDF_COLUMNS: readonly ExportColumn[] = [
 export function buildPdfTableModel(
   headers: Readonly<Record<ExportColumn, string>>,
   entries: readonly ExportEntry[],
-  context: Pick<ExportContext, 'title' | 'subtitle'>,
+  context: Pick<ExportContext, 'title' | 'subtitle' | 'organization' | 'locale'>,
 ): PdfTableModel {
+  const brand: PdfBrand | undefined = context.organization?.name?.trim()
+    ? (() => {
+        const resolved = resolveOrgBrand(
+          {
+            name: context.organization.name,
+            logoUrl: context.organization.logoUrl ?? null,
+          },
+          context.locale ?? 'en',
+        );
+        return {
+          name: resolved.displayName,
+          initials: resolved.initials,
+          logoUrl: resolved.logoUrl,
+        };
+      })()
+    : undefined;
+
   return {
     title: context.title,
     subtitle: context.subtitle,
+    brand,
     columns: PDF_COLUMNS.map((column) => headers[column]),
     rows: entries.map((entry) => PDF_COLUMNS.map((column) => exportCell(entry, column))),
   };

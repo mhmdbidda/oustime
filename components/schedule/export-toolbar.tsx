@@ -55,19 +55,110 @@ function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number):
   return result + ellipsis;
 }
 
+function loadLogoImage(url: string | null): Promise<HTMLImageElement | null> {
+  if (!url) {
+    return Promise.resolve(null);
+  }
+
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    const timer = window.setTimeout(() => resolve(null), 4000);
+    image.onload = () => {
+      window.clearTimeout(timer);
+      resolve(image);
+    };
+    image.onerror = () => {
+      window.clearTimeout(timer);
+      resolve(null);
+    };
+    image.src = url;
+  });
+}
+
+function drawBrandHeader(
+  ctx: CanvasRenderingContext2D,
+  brand: NonNullable<PdfTableModel['brand']>,
+  logoImage: HTMLImageElement | null,
+  rtl: boolean,
+  margin: number,
+  width: number,
+  availableWidth: number,
+  fontFamily: string,
+): void {
+  const tileSize = 92;
+  const tileY = margin - 20;
+  const tileX = rtl ? width - margin - tileSize : margin;
+  const nameX = rtl ? tileX - 28 : tileX + tileSize + 28;
+
+  if (logoImage) {
+    ctx.fillStyle = '#ffffff';
+    ctx.strokeStyle = '#b3d9db';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(tileX, tileY, tileSize, tileSize, 20);
+    ctx.fill();
+    ctx.stroke();
+    const scale = Math.min(tileSize / logoImage.width, tileSize / logoImage.height, 1);
+    const drawnWidth = logoImage.width * scale;
+    const drawnHeight = logoImage.height * scale;
+    ctx.drawImage(
+      logoImage,
+      tileX + (tileSize - drawnWidth) / 2,
+      tileY + (tileSize - drawnHeight) / 2,
+      drawnWidth,
+      drawnHeight,
+    );
+  } else {
+    ctx.fillStyle = '#075056';
+    ctx.beginPath();
+    ctx.roundRect(tileX, tileY, tileSize, tileSize, 20);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 42px ${fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(brand.initials, tileX + tileSize / 2, tileY + tileSize / 2 - 4);
+    ctx.fillStyle = '#c0a017';
+    ctx.beginPath();
+    ctx.roundRect(tileX + 18, tileY + tileSize - 16, tileSize - 36, 6, 3);
+    ctx.fill();
+  }
+
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  ctx.textAlign = rtl ? 'right' : 'left';
+  ctx.textBaseline = 'middle';
+  ctx.font = `700 40px ${fontFamily}`;
+  ctx.fillStyle = '#06373d';
+  ctx.fillText(
+    fitText(ctx, brand.name, Math.max(120, availableWidth - tileSize - 160)),
+    nameX,
+    tileY + tileSize / 2,
+  );
+}
+
 /**
  * Render the PDF table to canvas pages and embed them in a jsPDF file.
- * Canvas text uses the browser text engine (with the loaded Cairo font),
+ * Canvas text uses the browser text engine (with the loaded Arabic font),
  * which shapes Arabic correctly — unlike jsPDF's built-in text output.
+ * The organization brand (logo image, or initials tile) is drawn on the
+ * canvas header of every page.
  */
 async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
   const { jsPDF } = await import('jspdf');
-  const arabicFamily = getComputedStyle(document.documentElement)
-    .getPropertyValue('--font-arabic')
-    .trim();
-  const fontFamily = arabicFamily
-    ? `${arabicFamily}, Cairo, Inter, sans-serif`
-    : 'Cairo, Inter, sans-serif';
+  const styles = getComputedStyle(document.documentElement);
+  const arabicFamily = styles.getPropertyValue('--font-arabic').trim();
+  const sansFamily = styles.getPropertyValue('--font-sans').trim();
+  const fontFamily = [
+    arabicFamily,
+    sansFamily,
+    'IBM Plex Sans Arabic',
+    'Plus Jakarta Sans',
+    'sans-serif',
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const logoImage = model.brand ? await loadLogoImage(model.brand.logoUrl) : null;
   try {
     await document.fonts.load(`700 44px ${fontFamily}`);
     await document.fonts.load(`400 30px ${fontFamily}`);
@@ -78,7 +169,8 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
   const width = 1754;
   const height = 1240;
   const margin = 64;
-  const titleHeight = 150;
+  const brandOffset = model.brand ? 132 : 0;
+  const titleHeight = 150 + brandOffset;
   const headerHeight = 62;
   const rowHeight = 54;
   const rowsPerPage = Math.max(
@@ -102,6 +194,19 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, width, height);
 
+    if (model.brand) {
+      drawBrandHeader(
+        ctx,
+        model.brand,
+        logoImage,
+        rtl,
+        margin,
+        width,
+        availableWidth,
+        fontFamily,
+      );
+    }
+
     ctx.fillStyle = '#111827';
     ctx.direction = rtl ? 'rtl' : 'ltr';
     ctx.textAlign = rtl ? 'right' : 'left';
@@ -110,18 +215,20 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
     ctx.fillText(
       fitText(ctx, model.title, availableWidth),
       rtl ? width - margin : margin,
-      margin - 14,
+      margin - 14 + brandOffset,
     );
     ctx.font = `400 28px ${fontFamily}`;
     ctx.fillStyle = '#4b5563';
     ctx.fillText(
       fitText(ctx, model.subtitle, availableWidth),
       rtl ? width - margin : margin,
-      margin + 48,
+      margin + 48 + brandOffset,
     );
+    ctx.fillStyle = '#c0a017';
+    ctx.fillRect(rtl ? width - margin - 180 : margin, margin + 96 + brandOffset, 180, 6);
 
     const headerY = titleHeight;
-    ctx.fillStyle = '#1f2a5a';
+    ctx.fillStyle = '#075056';
     ctx.fillRect(margin, headerY, availableWidth, headerHeight);
     ctx.font = `700 27px ${fontFamily}`;
     ctx.fillStyle = '#ffffff';
@@ -142,7 +249,7 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
     ctx.font = `400 26px ${fontFamily}`;
     pageRows.forEach((row, rowIndex) => {
       const y = headerY + headerHeight + rowIndex * rowHeight;
-      ctx.fillStyle = rowIndex % 2 === 0 ? '#ffffff' : '#eef1f8';
+      ctx.fillStyle = rowIndex % 2 === 0 ? '#ffffff' : '#eef5f5';
       ctx.fillRect(margin, y, availableWidth, rowHeight);
       row.forEach((cell, columnIndex) => {
         const columnX = rtl
@@ -160,7 +267,7 @@ async function buildPdfBlob(model: PdfTableModel, rtl: boolean): Promise<Blob> {
       });
     });
 
-    ctx.strokeStyle = '#cbd5e1';
+    ctx.strokeStyle = '#b3d9db';
     ctx.lineWidth = 2;
     ctx.strokeRect(margin, headerY, availableWidth, headerHeight + pageRows.length * rowHeight);
     for (let columnIndex = 1; columnIndex < columnCount; columnIndex += 1) {
@@ -232,9 +339,18 @@ export function ExportToolbar({ entries, unscheduled, context, fileBase }: Expor
       } else if (format === 'excel') {
         const { buildExcelBuffer } = await import('@/lib/generation/exports');
         downloadBlob(
-          new Blob([await buildExcelBuffer(headers, entries, unscheduledSection)], {
-            type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-          }),
+          new Blob(
+            [
+              await buildExcelBuffer(headers, entries, unscheduledSection, {
+                organizationName: context.organization?.name,
+                title: context.title,
+                subtitle: context.subtitle,
+              }),
+            ],
+            {
+              type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            },
+          ),
           `${fileBase}.xlsx`,
         );
       } else if (format === 'ical') {

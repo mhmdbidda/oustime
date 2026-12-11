@@ -7,6 +7,7 @@ import { env, absoluteUrl } from '@/lib/env';
 import { isLocale, localePath, replacePathLocale, resolveLocale } from '@/lib/locale';
 import { safeRedirectPath } from '@/lib/utils';
 import { fieldErrorsFromZod, mapAuthError, mapDatabaseError, readLocale, readText } from '@/lib/actions/shared';
+import { readOrgLogoUpload, uploadOrgLogo } from '@/lib/actions/org-logo';
 import type {
   AuthActionState,
   GoogleAuthResult,
@@ -279,6 +280,16 @@ export async function createOrganizationAction(
     };
   }
 
+  const logoUpload = await readOrgLogoUpload(formData);
+
+  if (logoUpload.status === 'invalid') {
+    return {
+      status: 'error',
+      code: 'invalidInput',
+      fieldErrors: { logo: logoUpload.code },
+    };
+  }
+
   const supabase = await createClient();
   const { data: userData } = await supabase.auth.getUser();
 
@@ -309,6 +320,23 @@ export async function createOrganizationAction(
     }
 
     return { status: 'error', code: mapDatabaseError(error?.message, error?.code) };
+  }
+
+  if (logoUpload.status === 'ok') {
+    const logoUrl = await uploadOrgLogo(supabase, organizationId, logoUpload.file, logoUpload.mime);
+
+    if (!logoUrl) {
+      return { status: 'error', code: 'logoUploadFailed' };
+    }
+
+    const { error: logoError } = await supabase
+      .from('organizations')
+      .update({ logo_url: logoUrl })
+      .eq('id', organizationId);
+
+    if (logoError) {
+      return { status: 'error', code: 'logoUploadFailed' };
+    }
   }
 
   await persistLocaleCookie(parsed.data.locale);

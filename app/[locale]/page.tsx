@@ -52,12 +52,12 @@ const steps = [
 const previewDays = ['mon', 'tue', 'wed', 'thu', 'sun'] as const;
 
 const previewSessions: Record<string, { label: string; tone: string; span?: string }> = {
-  'mon-1': { label: 'CS 201', tone: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' },
-  'tue-2': { label: 'MATH 101', tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-  'wed-0': { label: 'PHYS 210', tone: 'bg-amber-500/20 text-amber-900 dark:text-amber-300' },
-  'thu-3': { label: 'CS 201 · Lab', tone: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' },
-  'sun-1': { label: 'ENGL 110', tone: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
-  'wed-2': { label: 'MATH 101', tone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+  'mon-1': { label: 'CS 201', tone: 'bg-teal-700/10 text-teal-800 dark:text-teal-200' },
+  'tue-2': { label: 'MATH 101', tone: 'bg-gold-500/15 text-gold-800 dark:text-gold-200' },
+  'wed-0': { label: 'PHYS 210', tone: 'bg-teal-500/15 text-teal-800 dark:text-teal-200' },
+  'thu-3': { label: 'CS 201 · Lab', tone: 'bg-gold-700/10 text-gold-800 dark:text-gold-200' },
+  'sun-1': { label: 'ENGL 110', tone: 'bg-teal-300/20 text-teal-800 dark:text-teal-200' },
+  'wed-2': { label: 'MATH 101', tone: 'bg-gold-500/15 text-gold-800 dark:text-gold-200' },
 };
 
 export default async function LandingPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -77,7 +77,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/80 backdrop-blur-xl">
         <div className="page-container flex h-16 items-center justify-between gap-4">
-          <Logo label={common('appName')} />
+          <Logo label={navigation('backHome')} />
           <nav className="hidden items-center gap-6 text-sm font-medium text-muted-foreground md:flex">
             <a className="transition-colors hover:text-foreground" href="#features">
               {navigation('features')}
@@ -116,9 +116,10 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               </Badge>
               <h1 className="text-4xl font-bold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
                 {t('titleLine1')}{' '}
-                <span className="bg-gradient-to-br from-primary to-violet-500 bg-clip-text text-transparent">
+                <span className="bg-gradient-to-br from-teal-700 to-teal-500 bg-clip-text text-transparent dark:from-teal-300 dark:to-teal-100">
                   {t('titleHighlight')}
                 </span>
+                <span aria-hidden="true" className="mt-3 block h-1.5 w-24 rounded-full bg-gold-500" />
               </h1>
               <p className="text-lg leading-8 text-muted-foreground">{t('description')}</p>
               <div className="flex flex-col gap-3 sm:flex-row">
@@ -150,7 +151,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
 
             <div className="relative mx-auto w-full max-w-xl animate-fade-in">
               <div
-                className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-emerald-400/10 blur-2xl"
+                className="absolute -inset-4 rounded-[2rem] bg-gradient-to-br from-primary/20 via-transparent to-gold-500/15 blur-2xl"
                 aria-hidden="true"
               />
               <div className="surface relative overflow-hidden p-4 sm:p-5">
@@ -219,7 +220,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map(({ key, icon: Icon }) => (
               <div key={key} className="surface group p-6 transition-shadow hover:shadow-lift">
-                <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <div className="mb-4 flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground group-hover:shadow-gold">
                   <Icon className="size-5" />
                 </div>
                 <h3 className="font-semibold">{t(`features.${key}.title`)}</h3>
@@ -259,7 +260,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </section>
 
         <section className="page-container py-16 md:py-24">
-          <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-emerald-500/5 px-6 py-12 text-center sm:px-12">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-background to-gold-500/10 px-6 py-12 text-center sm:px-12">
             <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">{t('titleLine1')}</h2>
             <p className="mx-auto mt-3 max-w-lg text-sm text-muted-foreground">
               {t('description')}
@@ -277,9 +278,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <footer className="border-t border-border/60">
         <div className="page-container flex flex-col items-center justify-between gap-3 py-6 text-xs text-muted-foreground sm:flex-row">
           <p>{t('footer')}</p>
-          <p>
-            {common('appName')} · {common('tagline')}
-          </p>
+          <p>{common('tagline')}</p>
         </div>
       </footer>
     </div>

@@ -147,6 +147,61 @@ describe('buildICalendar', () => {
   });
 });
 
+describe('organization brand headers', () => {
+  const brandedContext: ExportContext = {
+    ...timetableContext,
+    organization: { name: 'King Fahd University', logoUrl: 'https://cdn.example.com/logo.png' },
+  };
+
+  it('puts the organization block on the PDF table model', () => {
+    const model = buildPdfTableModel(headers, [entry()], brandedContext);
+    expect(model.brand).toEqual({
+      name: 'King Fahd University',
+      initials: 'KU',
+      logoUrl: 'https://cdn.example.com/logo.png',
+    });
+  });
+
+  it('falls back to initials on the PDF model without a logo', () => {
+    const model = buildPdfTableModel(headers, [entry()], {
+      ...timetableContext,
+      organization: { name: 'Example University', logoUrl: null },
+    });
+    expect(model.brand).toEqual({
+      name: 'Example University',
+      initials: 'EU',
+      logoUrl: null,
+    });
+  });
+
+  it('omits the brand when no organization is provided', () => {
+    const model = buildPdfTableModel(headers, [entry()], timetableContext);
+    expect(model.brand).toBeUndefined();
+  });
+
+  it('writes the organization name as an Excel title block', async () => {
+    const buffer = await buildExcelBuffer(headers, [entry()], undefined, {
+      organizationName: 'King Fahd University',
+      title: 'Weekly timetable',
+      subtitle: 'Per group · L1-A',
+    });
+    const workbook = XLSX.read(buffer, { type: 'array' });
+    const sheet = workbook.Sheets['Schedule'];
+    if (!sheet) throw new Error('missing Schedule sheet');
+    const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: '' });
+    expect(matrix[0]?.[0]).toBe('King Fahd University');
+    expect(matrix[1]?.[0]).toBe('Weekly timetable');
+    expect(matrix[4]).toContain('Course code');
+  });
+
+  it('names the iCal calendar after the organization', () => {
+    const ical = buildICalendar([entry()], brandedContext, new Date('2026-09-01T00:00:00Z'));
+    expect(ical).toContain('X-WR-CALNAME:King Fahd University');
+    expect(ical).toContain('PRODID:-//King Fahd University//Schedule//en//EN');
+    expect(ical).not.toContain('Oustime');
+  });
+});
+
 describe('buildPdfTableModel', () => {
   it('selects document columns and maps localized labels', () => {
     const model = buildPdfTableModel(headers, [entry({ dayLabel: 'الاثنين' })], timetableContext);

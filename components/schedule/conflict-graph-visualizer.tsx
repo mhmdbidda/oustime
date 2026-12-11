@@ -198,7 +198,7 @@ export function ConflictGraphVisualizer({
       ctx.globalAlpha = 1;
 
       if (isSelected || isNeighbor || tr.k > 1.5) {
-        ctx.font = `${11 / tr.k}px Inter, sans-serif`;
+        ctx.font = `${11 / tr.k}px "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif`;
         ctx.textAlign = 'center';
         ctx.fillStyle = fgColor;
         ctx.fillText(view.shortLabel, x, y - radius - 3 / tr.k);

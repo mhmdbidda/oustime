@@ -24,6 +24,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { ActionError } from '@/components/action-error';
+import { OrgLogoUpload } from '@/components/org-logo-upload';
 import { SubmitButton } from '@/components/submit-button';
 import { createOrganizationAction, signOutAction } from '@/lib/actions/auth';
 import { initialOnboardingState, type OnboardingActionState } from '@/lib/actions/types';
@@ -45,6 +46,8 @@ export function OnboardingForm({
   const preferredLocale: Locale = isLocale(locale) ? locale : 'en';
   const [serverState, setServerState] = useState<OnboardingActionState>(initialOnboardingState);
   const [slugEdited, setSlugEdited] = useState(false);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [logoError, setLogoError] = useState<string | null>(null);
 
   const form = useForm<CreateOrganizationInput>({
     resolver: zodResolver(createOrganizationSchema),
@@ -57,6 +60,7 @@ export function OnboardingForm({
   });
 
   const name = form.watch('name');
+  const nameAr = form.watch('nameAr');
 
   useEffect(() => {
     if (slugEdited) {
@@ -79,11 +83,18 @@ export function OnboardingForm({
       formData.set('nameAr', values.nameAr);
     }
     formData.set('slug', values.slug);
+    if (logoFile) {
+      formData.set('logo', logoFile);
+    }
 
     const result = await createOrganizationAction(initialOnboardingState, formData);
 
     if (result.status === 'error') {
       setServerState(result);
+
+      if (result.fieldErrors?.['logo']) {
+        setLogoError(result.fieldErrors['logo']);
+      }
 
       for (const [field, message] of Object.entries(result.fieldErrors ?? {})) {
         if (field in values) {
@@ -183,6 +194,19 @@ export function OnboardingForm({
                 <FormMessage />
               </FormItem>
             )}
+          />
+
+          <OrgLogoUpload
+            name={name || t('namePlaceholder')}
+            nameAr={nameAr || null}
+            locale={locale}
+            currentLogoUrl={null}
+            file={logoFile}
+            onFileChange={setLogoFile}
+            remove={false}
+            onRemoveChange={() => undefined}
+            error={logoError}
+            onError={setLogoError}
           />
 
           <SubmitButton pending={form.formState.isSubmitting} pendingLabel={t('submitting')}>

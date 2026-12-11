@@ -179,7 +179,7 @@ test.describe('Phase 8 live e2e — real Supabase', () => {
     await page.getByRole('menuitemradio', { name: 'العربية' }).click();
     await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
     await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-    await expect(page.locator('html')).toContainText('Oustime');
+    await expect(page.locator('html')).toContainText('لوحة التحكم');
 
     // 7. Publish + anonymous public share.
     await page.goto(`/ar/schedules/${scheduleId}/versions`);

@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { EmptyState } from '@/components/empty-state';
 import { Logo } from '@/components/logo';
+import { OrgBrand } from '@/components/org-brand';
 import { ScheduleGrid } from '@/components/schedule/schedule-grid';
 import { getPublicSchedule, type PublicSchedule } from '@/lib/supabase/queries/public-schedule';
 import { examDateIso, type ScheduleViewEntry } from '@/lib/schedule/views';
@@ -51,7 +52,7 @@ export default async function PublicSchedulePage({
   if (result.status === 'not_found' || result.status === 'error') {
     return (
       <main className="mx-auto flex min-h-dvh max-w-2xl flex-col items-center justify-center gap-5 px-4 py-12 text-center">
-        <Logo label={common('appName')} />
+        <Logo label={common('home')} />
         {result.status === 'error' ? (
           <ShieldAlert className="size-8 text-destructive" />
         ) : (
@@ -168,14 +169,20 @@ export default async function PublicSchedulePage({
   return (
     <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1.5">
-          <Logo label={common('appName')} />
+        <div className="space-y-2.5">
+          <OrgBrand
+            organization={{
+              name: data.organization.name,
+              nameAr: data.organization.name_ar,
+              logoUrl: data.organization.logo_url ?? null,
+            }}
+            locale={locale}
+            size="lg"
+          />
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" dir="auto">
             {data.schedule.name}
           </h1>
           <p className="text-sm text-muted-foreground" dir="auto">
-            {localized(data.organization.name, data.organization.name_ar)}
-            {' · '}
             {schedulesT(`modes.${data.schedule.mode}`)}
             {' · '}
             {schedulesT('version', { version: data.schedule.version })}

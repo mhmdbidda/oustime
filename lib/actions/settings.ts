@@ -20,6 +20,7 @@ import {
   readLocale,
   readText,
 } from '@/lib/actions/shared';
+import { readOrgLogoUpload, removeOrgLogoObject, uploadOrgLogo } from '@/lib/actions/org-logo';
 import type {
   AuthActionState,
   InviteActionState,
@@ -116,7 +117,34 @@ export async function updateOrganizationAction(
     return actionError('invalidInput', fieldErrorsFromZod(parsed.error));
   }
 
+  const logoUpload = await readOrgLogoUpload(formData);
+
+  if (logoUpload.status === 'invalid') {
+    return actionError('invalidInput', { logo: logoUpload.code });
+  }
+
+  const removeLogo = readText(formData, 'removeLogo') === '1' && logoUpload.status !== 'ok';
   const supabase = await createClient();
+  const previousLogoUrl = context.active.organization.logo_url;
+  let nextLogoUrl: string | null | undefined;
+
+  if (logoUpload.status === 'ok') {
+    const uploadedUrl = await uploadOrgLogo(
+      supabase,
+      parsed.data.organizationId,
+      logoUpload.file,
+      logoUpload.mime,
+    );
+
+    if (!uploadedUrl) {
+      return actionError('logoUploadFailed', { logo: 'logoInvalidType' });
+    }
+
+    nextLogoUrl = uploadedUrl;
+  } else if (removeLogo) {
+    nextLogoUrl = null;
+  }
+
   const { error } = await supabase
     .from('organizations')
     .update({
@@ -124,6 +152,7 @@ export async function updateOrganizationAction(
       name_ar: parsed.data.nameAr ?? null,
       slug: parsed.data.slug,
       primary_locale: parsed.data.locale,
+      ...(nextLogoUrl !== undefined ? { logo_url: nextLogoUrl } : {}),
     })
     .eq('id', parsed.data.organizationId);
 
@@ -133,6 +162,10 @@ export async function updateOrganizationAction(
     }
 
     return actionError(mapDatabaseError(error.message, error.code));
+  }
+
+  if (nextLogoUrl !== undefined) {
+    await removeOrgLogoObject(supabase, previousLogoUrl);
   }
 
   revalidatePath(`/${locale}/settings`);

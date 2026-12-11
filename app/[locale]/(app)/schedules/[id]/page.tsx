@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/empty-state';
 import { RetryButton } from '@/components/retry-button';
 import { SupabaseNotice } from '@/components/supabase-notice';
 import { ExportToolbar } from '@/components/schedule/export-toolbar';
+import { OrgBrand } from '@/components/org-brand';
 import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
 import { AdvisorPanel } from '@/components/ai/advisor-panel';
 import { ExamCalendar, ScheduleGrid } from '@/components/schedule/schedule-grid';
@@ -30,7 +31,7 @@ import type { SessionKind } from '@/lib/scheduler/types';
 import type { Locale } from '@/i18n/routing';
 
 const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-10 w-full items-center rounded-lg border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background transition-colors hover:border-teal-300 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:border-teal-700';
 
 const SESSION_KINDS: readonly SessionKind[] = ['lecture', 'lab', 'section', 'exam'];
 
@@ -166,6 +167,13 @@ export default async function ScheduleDetailPage({
   const exportContext: ExportContext = {
     title: schedule.name,
     subtitle: `${t(`modes.${schedule.mode}`)} · ${viewLabel}${focusOption ? ` · ${focusOption.label}` : ''}`,
+    organization: {
+      name:
+        locale === 'ar' && context.active.organization.name_ar
+          ? context.active.organization.name_ar
+          : context.active.organization.name,
+      logoUrl: context.active.organization.logo_url,
+    },
     mode: schedule.mode,
     locale,
     periodLengthMinutes: detail.periodLengthMinutes,
@@ -198,6 +206,21 @@ export default async function ScheduleDetailPage({
 
   return (
     <div className="space-y-6">
+      <div className="hidden items-center justify-between border-b pb-4 print:flex">
+        <OrgBrand
+          organization={{
+            name: context.active.organization.name,
+            nameAr: context.active.organization.name_ar,
+            logoUrl: context.active.organization.logo_url,
+          }}
+          locale={locale}
+          size="lg"
+        />
+        <span className="text-sm text-muted-foreground" dir="auto">
+          {schedule.name}
+        </span>
+      </div>
+
       <div className="space-y-3">
         <Button variant="ghost" size="sm" className="-ms-2 print:hidden" asChild>
           <Link href="/schedules">{t('backToSchedules')}</Link>
