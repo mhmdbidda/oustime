@@ -1,8 +1,11 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { EmptyIllustration, type EmptyIllustrationVariant } from '@/components/empty-illustration';
 
 type EmptyStateProps = {
   icon: LucideIcon;
+  /** Optional SVG illustration shown above the icon chip. */
+  illustration?: EmptyIllustrationVariant;
   title: string;
   description?: string;
   action?: React.ReactNode;
@@ -12,6 +15,7 @@ type EmptyStateProps = {
 
 export function EmptyState({
   icon: Icon,
+  illustration,
   title,
   description,
   action,
@@ -25,6 +29,7 @@ export function EmptyState({
         className,
       )}
     >
+      {illustration ? <EmptyIllustration variant={illustration} /> : null}
       <div className="flex size-11 items-center justify-center rounded-xl bg-teal-50 text-teal-700 dark:bg-teal-900/50 dark:text-teal-200">
         <Icon className="size-5" />
       </div>

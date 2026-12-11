@@ -318,12 +318,12 @@ export default async function ScheduleDetailPage({
               aria-hidden
               className={
                 kind === 'lecture'
-                  ? 'size-2 rounded-full bg-primary'
+                  ? 'size-2.5 rounded-full bg-teal-600 print:bg-teal-700'
                   : kind === 'lab'
-                    ? 'size-2 rounded-full bg-chart-2'
+                    ? 'size-2.5 rounded-full bg-gold-500'
                     : kind === 'section'
-                      ? 'size-2 rounded-full bg-chart-3'
-                      : 'size-2 rounded-full bg-destructive'
+                      ? 'size-2.5 rounded-full bg-teal-400'
+                      : 'size-2.5 rounded-full bg-rose-500'
               }
             />
             {kindLabels[kind]}
@@ -337,6 +337,7 @@ export default async function ScheduleDetailPage({
       {visibleEntries.length === 0 ? (
         <EmptyState
           icon={CalendarRange}
+          illustration="calendar"
           title={t('emptyViewTitle')}
           description={t('emptyViewDescription')}
         />

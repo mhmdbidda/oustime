@@ -79,17 +79,33 @@ function ChartCard({
         <div className="h-72 w-full" dir="ltr">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 8, right: 12, bottom: 8, left: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <CartesianGrid stroke="hsl(var(--border))" strokeDasharray="3 3" vertical={false} />
               <XAxis
                 dataKey="label"
-                tick={{ fontSize: 11 }}
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                axisLine={{ stroke: 'hsl(var(--border))' }}
+                tickLine={false}
                 interval={0}
                 angle={-30}
                 textAnchor="end"
                 height={64}
               />
-              <YAxis tick={{ fontSize: 11 }} width={52} />
+              <YAxis
+                tick={{ fontSize: 11, fill: 'hsl(var(--muted-foreground))' }}
+                axisLine={false}
+                tickLine={false}
+                width={52}
+              />
               <Tooltip
+                contentStyle={{
+                  backgroundColor: 'hsl(var(--popover))',
+                  border: '1px solid hsl(var(--border))',
+                  borderRadius: 12,
+                  color: 'hsl(var(--popover-foreground))',
+                  fontSize: 12,
+                  boxShadow: '0 12px 32px -12px rgb(4 38 43 / 0.25)',
+                }}
+                cursor={{ fill: 'hsl(var(--accent) / 0.5)' }}
                 formatter={(value: number | string) =>
                   formatter ? formatter(Number(value)) : String(value)
                 }
@@ -363,7 +379,7 @@ export function BenchmarkPanel() {
               >
                 <div
                   className={cn(
-                    'h-full rounded-full bg-primary transition-[width] duration-300',
+                    'h-full rounded-full bg-gradient-to-r from-primary to-gold-500 transition-[width] duration-300',
                     running && 'animate-pulse',
                   )}
                   style={{ width: `${percent}%` }}
@@ -406,6 +422,7 @@ export function BenchmarkPanel() {
       {rows.length === 0 && phase !== 'running' ? (
         <EmptyState
           icon={BarChart3}
+          illustration="chart"
           title={t('emptyTitle')}
           description={t('emptyDescription')}
           action={
@@ -461,10 +478,10 @@ export function BenchmarkPanel() {
               <CardTitle className="text-base">{t('tableTitle')}</CardTitle>
               <CardDescription>{t('notesDescription')}</CardDescription>
             </CardHeader>
-            <CardContent className="overflow-x-auto p-0">
+            <CardContent className="max-h-[28rem] overflow-auto p-0">
               <table className="w-full min-w-[880px] border-collapse text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/40 text-start">
+                <thead className="sticky top-0 z-10 bg-teal-50 dark:bg-teal-950">
+                  <tr className="border-b text-start">
                     {[
                       t('colDataset'),
                       t('colMode'),

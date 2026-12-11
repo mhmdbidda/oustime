@@ -213,7 +213,7 @@ export default async function DashboardPage({
               aria-label={t('setupProgress', { completed, total: steps.length })}
             >
               <div
-                className="h-full rounded-full bg-primary transition-[inline-size] duration-500"
+                className="h-full rounded-full bg-gradient-to-r from-primary to-gold-500 transition-[inline-size] duration-500"
                 style={{ inlineSize: `${progress}%` }}
               />
             </div>
@@ -320,11 +320,11 @@ export default async function DashboardPage({
             return (
               <Card key={stat.key}>
                 <CardContent className="flex items-center gap-3 p-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-teal-50 text-teal-700 dark:bg-teal-900/50 dark:text-teal-200">
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-xl font-bold leading-none tabular-nums">
+                    <span className="block text-xl font-bold leading-none tabular-nums text-gold-800 dark:text-gold-300">
                       {stat.value.toLocaleString(locale)}
                     </span>
                     <span className="mt-1 block truncate text-xs text-muted-foreground">
@@ -348,6 +348,7 @@ export default async function DashboardPage({
             {latestSchedules.length === 0 ? (
               <EmptyState
                 icon={CalendarRange}
+                illustration="calendar"
                 title={t('latestSchedules.emptyTitle')}
                 description={t('latestSchedules.emptyDescription')}
               />
@@ -394,6 +395,7 @@ export default async function DashboardPage({
           <CardContent>
             <EmptyState
               icon={ShieldAlert}
+              illustration="graph"
               title={t('conflictHealth.emptyTitle')}
               description={t('conflictHealth.emptyDescription')}
               className="border-0 bg-muted/30 py-8"

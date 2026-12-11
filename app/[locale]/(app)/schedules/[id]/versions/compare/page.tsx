@@ -216,7 +216,7 @@ export default async function ScheduleComparePage({
       <div className="flex flex-wrap gap-2">
         <Badge variant="success">{t('summary.added', { count: diff.summary.added })}</Badge>
         <Badge variant="destructive">{t('summary.removed', { count: diff.summary.removed })}</Badge>
-        <Badge>{t('summary.moved', { count: diff.summary.moved })}</Badge>
+        <Badge variant="gold">{t('summary.moved', { count: diff.summary.moved })}</Badge>
         <Badge variant="secondary">
           {t('summary.roomChanged', { count: diff.summary.roomChanged })}
         </Badge>
@@ -229,14 +229,15 @@ export default async function ScheduleComparePage({
       {changed.length === 0 ? (
         <EmptyState
           icon={CalendarRange}
+          illustration="check"
           title={t('noDiffTitle')}
           description={t('noDiffDescription')}
         />
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-background">
-          <table className="w-full min-w-[720px] border-collapse text-sm">
-            <thead>
-              <tr className="bg-muted/40">
+        <div className="max-h-[65vh] overflow-auto rounded-2xl border bg-background shadow-soft">
+          <table className="w-full min-w-[720px] border-collapse text-sm tabular-nums">
+            <thead className="sticky top-0 z-10 bg-teal-50 dark:bg-teal-950">
+              <tr>
                 <th className="border-b px-3 py-2 text-start font-medium">#</th>
                 <th className="border-b px-3 py-2 text-start font-medium">{t('columns.session')}</th>
                 <th className="border-b px-3 py-2 text-start font-medium">{t('columns.change')}</th>

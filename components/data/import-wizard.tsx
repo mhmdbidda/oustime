@@ -60,7 +60,7 @@ export type ImportWizardEntity = {
 };
 
 const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob);
@@ -385,21 +385,65 @@ export function ImportWizard({
   const previewOk = preview?.status === 'ok' ? preview : null;
   const commitOk = commit?.status === 'ok' ? commit : null;
 
+  const currentStep = commitOk
+    ? 4
+    : previewOk
+      ? 3
+      : headers.length > 0
+        ? 2
+        : fileName
+          ? 1
+          : 0;
+  const wizardSteps = [
+    { label: importT('stepEntity'), done: currentStep > 0 },
+    { label: importT('stepFile'), done: currentStep > 1 },
+    { label: importT('stepMap'), done: currentStep > 2 },
+    { label: importT('stepPreview'), done: currentStep > 3 },
+    { label: importT('stepDone'), done: false },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground">
-        {[
-          importT('stepEntity'),
-          importT('stepFile'),
-          importT('stepMap'),
-          importT('stepPreview'),
-        ].map((label, index) => (
-          <span key={label} className="flex items-center gap-2">
-            <Badge variant={index === 0 ? 'default' : 'outline'}>{label}</Badge>
-            {index < 3 ? <span aria-hidden>→</span> : null}
-          </span>
-        ))}
-      </div>
+      <ol className="flex items-start gap-1 sm:gap-2" aria-label={importT('title')}>
+        {wizardSteps.map((step, index) => {
+          const isCurrent = index === currentStep;
+          const isDone = step.done || index < currentStep;
+          return (
+            <li key={step.label} className="flex min-w-0 flex-1 items-start gap-2 last:flex-none">
+              <span className="flex flex-col items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={
+                    isDone
+                      ? 'flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft'
+                      : isCurrent
+                        ? 'flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-500 text-xs font-bold tabular-nums text-teal-950 shadow-gold ring-2 ring-gold-300 dark:ring-gold-600'
+                        : 'flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-semibold tabular-nums text-muted-foreground'
+                  }
+                >
+                  {isDone ? <Check className="size-4" /> : index + 1}
+                </span>
+                <span
+                  className={
+                    isCurrent
+                      ? 'max-w-20 truncate text-center text-[11px] font-semibold text-foreground sm:max-w-none sm:text-xs'
+                      : 'max-w-20 truncate text-center text-[11px] font-medium text-muted-foreground sm:max-w-none sm:text-xs'
+                  }
+                  aria-current={isCurrent ? 'step' : undefined}
+                >
+                  {step.label}
+                </span>
+              </span>
+              {index < wizardSteps.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={isDone ? 'mt-4 h-0.5 flex-1 rounded-full bg-gold-500/80' : 'mt-4 h-0.5 flex-1 rounded-full bg-border'}
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
 
       {notice ? (
         <Alert variant="destructive">

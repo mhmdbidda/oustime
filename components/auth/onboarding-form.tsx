@@ -106,6 +106,27 @@ export function OnboardingForm({
 
   return (
     <div className="space-y-6">
+      <ol className="flex items-center gap-2" aria-label={t('steps')}>
+        {[
+          { label: t('stepOrganization'), state: 'done' },
+          { label: t('stepLogo'), state: 'done' },
+          { label: t('stepLanguage'), state: 'done' },
+        ].map((step, index) => (
+          <li key={step.label} className="flex flex-1 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold tabular-nums text-primary-foreground shadow-soft"
+            >
+              {index + 1}
+            </span>
+            <span className="truncate text-xs font-semibold sm:text-sm">{step.label}</span>
+            {index < 2 ? (
+              <span aria-hidden="true" className="h-0.5 min-w-3 flex-1 rounded-full bg-gold-500/70" />
+            ) : null}
+          </li>
+        ))}
+      </ol>
+
       <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">
         <Building2 className="mt-0.5 size-4 shrink-0 text-primary" />
         <span>{t('signedInAs', { email })}</span>

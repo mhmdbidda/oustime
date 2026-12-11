@@ -93,10 +93,6 @@ export default async function SettingsPage({
   const displayName =
     context.profile?.full_name ??
     (typeof metadataName === 'string' ? metadataName : '');
-  const organizationName =
-    locale === 'ar' && active.organization.name_ar
-      ? active.organization.name_ar
-      : active.organization.name;
   const organizationLocale = isLocale(active.organization.primary_locale)
     ? active.organization.primary_locale
     : 'en';
@@ -155,10 +151,17 @@ export default async function SettingsPage({
                 <CardTitle>{t('organization.title')}</CardTitle>
                 <CardDescription>{t('organization.description')}</CardDescription>
               </div>
-              <Badge variant="outline" className="shrink-0 gap-1.5">
-                <Building2 className="size-3.5" />
-                {organizationName}
-              </Badge>
+              <span className="shrink-0 rounded-xl border bg-muted/30 px-2.5 py-1.5">
+                <OrgBrand
+                  organization={{
+                    name: active.organization.name,
+                    nameAr: active.organization.name_ar,
+                    logoUrl: active.organization.logo_url,
+                  }}
+                  locale={locale}
+                  size="sm"
+                />
+              </span>
             </CardHeader>
             <CardContent>
               {canManageOrg ? (

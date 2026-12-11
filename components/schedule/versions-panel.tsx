@@ -163,7 +163,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
                 id="compare-from"
                 name="from"
                 defaultValue={defaultFrom}
-                className="flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                className="flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {versions.map((version) => (
                   <option key={version.id} value={version.id}>
@@ -183,7 +183,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
                 id="compare-to"
                 name="to"
                 defaultValue={current.id}
-                className="flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                className="flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-ring"
               >
                 {versions.map((version) => (
                   <option key={version.id} value={version.id}>
@@ -209,7 +209,14 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
           const shareUrl = shareUrls[version.id] ?? null;
           const isPublished = version.status === 'published';
           return (
-            <div key={version.id} className="rounded-xl border bg-background p-4">
+            <div
+              key={version.id}
+              className={
+                isCurrent
+                  ? 'rounded-2xl border border-gold-500/50 bg-background p-4 shadow-[inset_3px_0_0_hsl(var(--gold))] [border-inline-start-width:3px] shadow-soft'
+                  : 'rounded-2xl border bg-background p-4 shadow-soft'
+              }
+            >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -228,7 +235,7 @@ export function VersionsPanel({ schedule, versions, shareUrls, canEdit }: Versio
                     >
                       {statusT(version.status)}
                     </Badge>
-                    {isCurrent ? <Badge variant="outline">{t('current')}</Badge> : null}
+                    {isCurrent ? <Badge variant="gold">{t('current')}</Badge> : null}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {formatDate(version.created_at, locale, {

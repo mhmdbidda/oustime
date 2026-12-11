@@ -8,22 +8,28 @@ import { cn } from '@/lib/utils';
 import { ScheduleExplainButton } from '@/components/schedule/explain-panel';
 import type { SessionKind } from '@/lib/scheduler/types';
 
+/**
+ * Brand session palette: teal for lectures, gold for labs, a lighter teal
+ * for sections, and a restrained rose for exams. Explicit colors (not
+ * theme tokens) keep cards readable in light, dark, and print
+ * (`print-color-adjust: exact` on the card).
+ */
 const kindStyles: Record<SessionKind, { card: string; dot: string }> = {
   lecture: {
-    card: 'border-primary/30 bg-primary/10 text-primary',
-    dot: 'bg-primary',
+    card: 'border-teal-700/40 bg-teal-700/10 text-teal-800 dark:border-teal-300/40 dark:bg-teal-300/10 dark:text-teal-100',
+    dot: 'bg-teal-600 dark:bg-teal-300',
   },
   lab: {
-    card: 'border-chart-2/40 bg-chart-2/10 text-chart-2',
-    dot: 'bg-chart-2',
+    card: 'border-gold-600/45 bg-gold-500/15 text-gold-800 dark:border-gold-400/45 dark:bg-gold-500/15 dark:text-gold-100',
+    dot: 'bg-gold-500',
   },
   section: {
-    card: 'border-chart-3/40 bg-chart-3/10 text-chart-3',
-    dot: 'bg-chart-3',
+    card: 'border-teal-500/40 bg-teal-500/10 text-teal-800 dark:border-teal-400/40 dark:bg-teal-400/10 dark:text-teal-100',
+    dot: 'bg-teal-400',
   },
   exam: {
-    card: 'border-destructive/30 bg-destructive/10 text-destructive',
-    dot: 'bg-destructive',
+    card: 'border-rose-600/40 bg-rose-500/10 text-rose-700 dark:border-rose-400/40 dark:bg-rose-400/10 dark:text-rose-100',
+    dot: 'bg-rose-500',
   },
 };
 
@@ -46,10 +52,20 @@ function EntryCard({
 }: EntryCardProps) {
   const style = kindStyles[entry.kind];
   const sessionLabel = [entry.courseCode, entry.courseName].filter(Boolean).join(' · ');
+  const hoverTitle = [
+    sessionLabel,
+    entry.doctorName,
+    entry.roomLabel,
+    entry.groupsLabel,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
   return (
     <div
+      title={hoverTitle || undefined}
       className={cn(
-        'rounded-md border px-2 py-1.5 text-start shadow-sm [print-color-adjust:exact]',
+        'rounded-lg border px-2 py-1.5 text-start shadow-sm transition-all hover:-translate-y-px hover:shadow-lift [print-color-adjust:exact] print:translate-y-0 print:shadow-none',
         style.card,
       )}
     >
@@ -126,13 +142,13 @@ export function ScheduleGrid({
   const showGroups = view !== 'group';
 
   return (
-    <div className="overflow-x-auto rounded-xl border bg-background print:overflow-visible print:rounded-none print:border-0">
+    <div className="max-h-[72vh] overflow-auto rounded-2xl border bg-background shadow-soft print:max-h-none print:overflow-visible print:rounded-none print:border-0 print:shadow-none">
       <table className="w-full min-w-[680px] border-collapse text-sm print:min-w-0">
         <thead>
-          <tr className="bg-muted/40">
+          <tr className="bg-teal-50 dark:bg-teal-900/50">
             <th
               scope="col"
-              className="w-28 border-b border-e px-3 py-2 text-start font-medium text-muted-foreground"
+              className="sticky start-0 top-0 z-30 w-28 border-b border-e bg-teal-50 px-3 py-2 text-start font-medium text-muted-foreground shadow-[inset_-1px_0_0_hsl(var(--border))] dark:bg-teal-950"
             >
               <span className="sr-only">—</span>
             </th>
@@ -140,7 +156,7 @@ export function ScheduleGrid({
               <th
                 key={day}
                 scope="col"
-                className="border-b px-3 py-2 text-start font-semibold"
+                className="sticky top-0 z-20 border-b bg-teal-50 px-3 py-2 text-start font-semibold dark:bg-teal-950"
                 dir="auto"
               >
                 {dayLabels[day] ?? String(day)}
@@ -150,10 +166,10 @@ export function ScheduleGrid({
         </thead>
         <tbody>
           {grid.map((row, periodIndex) => (
-            <tr key={periodIndex} className="align-top">
+            <tr key={periodIndex} className="align-top [&:hover_th]:bg-teal-50/80 dark:[&:hover_th]:bg-teal-900/40">
               <th
                 scope="row"
-                className="w-28 border-b border-e bg-muted/20 px-3 py-2 text-start font-medium tabular-nums text-muted-foreground"
+                className="sticky start-0 z-10 w-28 border-b border-e bg-background px-3 py-2 text-start font-medium tabular-nums text-muted-foreground shadow-[inset_-1px_0_0_hsl(var(--border))]"
                 dir="ltr"
               >
                 {periodLabels[periodIndex] ?? String(periodIndex + 1)}
@@ -169,7 +185,7 @@ export function ScheduleGrid({
                   <td
                     key={dayIndex}
                     rowSpan={rowSpan}
-                    className="min-w-36 border-b px-2 py-1.5 align-top"
+                    className="min-w-36 border-b px-2 py-1.5 align-top transition-colors hover:bg-teal-50/50 dark:hover:bg-teal-900/20"
                   >
                     <div className="space-y-1.5">
                       {cell.entries.map((entry) => (
@@ -228,9 +244,10 @@ export function ExamCalendar({
         return (
           <section
             key={day}
-            className="rounded-xl border bg-background p-4 print:break-inside-avoid"
+            className="rounded-2xl border bg-background p-4 shadow-soft print:break-inside-avoid print:shadow-none"
           >
-            <h3 className="text-sm font-semibold" dir="auto">
+            <h3 className="flex items-center gap-2 text-sm font-semibold" dir="auto">
+              <span aria-hidden="true" className="h-4 w-1 rounded-full bg-gold-500" />
               {dayLabels[day] ?? String(day)}
             </h3>
             {dayEntries.length === 0 ? (

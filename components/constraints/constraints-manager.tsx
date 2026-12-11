@@ -61,7 +61,7 @@ import { FieldError } from '@/components/field-error';
 import { NaturalLanguageConstraintPanel } from '@/components/ai/nl-constraint-panel';
 
 const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 type ConstraintRow = Database['public']['Tables']['constraints']['Row'];
 
@@ -354,9 +354,9 @@ export function ConstraintsManager({
           ) : null}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded-xl border bg-background">
+        <div className="max-h-[65vh] overflow-auto rounded-2xl border bg-background shadow-soft">
           <Table>
-            <TableHeader>
+            <TableHeader className="sticky top-0 z-10">
               <TableRow>
                 <TableHead>{t('columns.name')}</TableHead>
                 <TableHead>{t('columns.type')}</TableHead>

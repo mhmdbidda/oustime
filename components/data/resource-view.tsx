@@ -6,9 +6,11 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  MoreHorizontal,
   Pencil,
   Plus,
   Search,
+  SlidersHorizontal,
   Trash2,
   X,
 } from 'lucide-react';
@@ -51,19 +53,20 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { EmptyIllustration } from '@/components/empty-illustration';
 import { Textarea } from '@/components/ui/textarea';
 import { ActionError } from '@/components/action-error';
 import { FieldError } from '@/components/field-error';
 
 const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 function cellDisplayName(row: DataRow): string {
   const first = Object.values(row.cells)[0];
@@ -197,6 +200,20 @@ function EntityDialog({ data, row, open, onOpenChange }: EntityDialogProps) {
 
   const errorMessage = state.status === 'error' ? state.code : undefined;
 
+  const toggleKinds = new Set(['checkbox', 'days', 'multiselect']);
+  const fieldGroups = [
+    {
+      key: 'basics',
+      label: t('formSections.basics'),
+      fields: data.fields.filter((field) => !toggleKinds.has(field.kind)),
+    },
+    {
+      key: 'options',
+      label: t('formSections.options'),
+      fields: data.fields.filter((field) => toggleKinds.has(field.kind)),
+    },
+  ].filter((group) => group.fields.length > 0);
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
@@ -218,8 +235,14 @@ function EntityDialog({ data, row, open, onOpenChange }: EntityDialogProps) {
 
           {errorMessage ? <ActionError code={errorMessage} /> : null}
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {data.fields.map((field) => {
+          {fieldGroups.map((group) => (
+            <section key={group.key} className="space-y-3" aria-label={group.label}>
+              <h3 className="flex items-center gap-2 text-sm font-semibold">
+                <span aria-hidden="true" className="h-4 w-1 rounded-full bg-gold-500" />
+                {group.label}
+              </h3>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {group.fields.map((field) => {
               const fieldError = state.fieldErrors?.[field.name];
               const id = `field-${field.name}`;
 
@@ -374,9 +397,11 @@ function EntityDialog({ data, row, open, onOpenChange }: EntityDialogProps) {
                   ) : null}
                   <FieldError message={fieldError} />
                 </div>
-              );
-            })}
-          </div>
+                );
+                })}
+              </div>
+            </section>
+          ))}
 
           <DialogFooter>
             <Button
@@ -409,6 +434,60 @@ export function ResourceView({ data }: { data: ResourcePageData }) {
   const [editingRow, setEditingRow] = useState<DataRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<DataRow | null>(null);
   const [deleting, startDelete] = useTransition();
+  const [hiddenColumns, setHiddenColumns] = useState<string[]>([]);
+  const [density, setDensity] = useState<'comfortable' | 'compact'>('comfortable');
+
+  const prefsKey = `data-prefs-${data.entity}`;
+
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(prefsKey);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as {
+        hiddenColumns?: unknown;
+        density?: unknown;
+      };
+      if (Array.isArray(parsed.hiddenColumns)) {
+        setHiddenColumns(
+          parsed.hiddenColumns.filter(
+            (value): value is string =>
+              typeof value === 'string' && data.columns.some((column) => column.key === value),
+          ),
+        );
+      }
+      if (parsed.density === 'compact' || parsed.density === 'comfortable') {
+        setDensity(parsed.density);
+      }
+    } catch {
+      // Preferences are optional; malformed storage falls back to defaults.
+    }
+    // Load once per entity view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data.entity]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(prefsKey, JSON.stringify({ hiddenColumns, density }));
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }, [prefsKey, hiddenColumns, density]);
+
+  const visibleColumns = data.columns.filter((column) => !hiddenColumns.includes(column.key));
+  const compact = density === 'compact';
+
+  function toggleColumn(columnKey: string, visible: boolean) {
+    setHiddenColumns((previous) => {
+      const next = visible
+        ? previous.filter((key) => key !== columnKey)
+        : [...previous, columnKey];
+      // Always keep at least one data column visible.
+      if (next.length >= data.columns.length) {
+        return previous;
+      }
+      return next;
+    });
+  }
 
   function navigate(params: Record<string, string>) {
     const search = new URLSearchParams();
@@ -492,39 +571,50 @@ export function ResourceView({ data }: { data: ResourcePageData }) {
         </Alert>
       ) : null}
 
-      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-        {data.searchable ? (
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
-              handleSearch(new FormData(event.currentTarget));
-            }}
-            className="flex flex-1 gap-2"
-          >
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                name="q"
-                type="search"
-                defaultValue={data.searchQuery}
-                placeholder={data.searchPlaceholder}
-                className="ps-9"
-                aria-label={t('actions.search')}
-              />
-            </div>
-            <Button type="submit" variant="secondary">
-              {t('actions.search')}
-            </Button>
-          </form>
-        ) : null}
+      <div className="surface space-y-3 p-3">
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+          {data.searchable ? (
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                handleSearch(new FormData(event.currentTarget));
+              }}
+              className="flex flex-1 gap-2"
+            >
+              <div className="relative flex-1">
+                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input
+                  name="q"
+                  type="search"
+                  defaultValue={data.searchQuery}
+                  placeholder={data.searchPlaceholder}
+                  className="rounded-xl ps-9 pe-9 shadow-none"
+                  aria-label={t('actions.search')}
+                />
+                {data.searchQuery ? (
+                  <button
+                    type="button"
+                    aria-label={t('toolbar.clearSearch')}
+                    title={t('toolbar.clearSearch')}
+                    onClick={() => navigate({ q: '', page: '1' })}
+                    className="absolute end-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <X className="size-3.5" />
+                  </button>
+                ) : null}
+              </div>
+              <Button type="submit" variant="secondary">
+                {t('actions.search')}
+              </Button>
+            </form>
+          ) : null}
 
-        {data.filters.length > 0 ? (
           <div className="flex flex-wrap items-center gap-2">
             {data.filters.map((filter) => (
               <select
                 key={filter.key}
                 aria-label={filter.label}
-                className={cn(selectClass, 'w-auto min-w-36')}
+                className={cn(selectClass, 'w-auto min-w-36 rounded-xl')}
                 value={filter.value}
                 onChange={(event) =>
                   navigate({ [filter.key]: event.target.value, page: '1' })
@@ -538,25 +628,121 @@ export function ResourceView({ data }: { data: ResourcePageData }) {
                 ))}
               </select>
             ))}
-            {filtered ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() =>
-                  router.push(`${pathname}${data.searchable ? '' : ''}`)
-                }
-              >
-                <X className="size-4" />
-                {t('actions.clearFilters')}
-              </Button>
+
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button type="button" variant="outline" size="sm" className="gap-1.5">
+                  <SlidersHorizontal className="size-4" />
+                  {t('toolbar.columns')}
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>{t('toolbar.columns')}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                {data.columns.map((column) => {
+                  const visible = !hiddenColumns.includes(column.key);
+                  return (
+                    <DropdownMenuItem
+                      key={column.key}
+                      disabled={visible && visibleColumns.length <= 1}
+                      onSelect={(event) => {
+                        event.preventDefault();
+                        toggleColumn(column.key, visible);
+                      }}
+                      className="gap-2.5"
+                    >
+                      <Checkbox
+                        checked={visible}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="pointer-events-none"
+                      />
+                      <span className="min-w-0 flex-1 truncate">{column.label}</span>
+                      {visible ? <Check className="size-3.5 text-gold-600 dark:text-gold-400" /> : null}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            <div
+              role="group"
+              aria-label={t('toolbar.density')}
+              className="flex items-center rounded-xl bg-teal-50 p-1 dark:bg-teal-900/40"
+            >
+              {(['comfortable', 'compact'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={density === value}
+                  onClick={() => setDensity(value)}
+                  className={cn(
+                    'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                    density === value
+                      ? 'bg-primary text-primary-foreground shadow-sm'
+                      : 'text-muted-foreground hover:text-foreground',
+                  )}
+                >
+                  {t(`toolbar.${value}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {filtered ? (
+          <div className="flex flex-wrap items-center gap-1.5" aria-label={t('actions.filters')}>
+            {data.searchQuery ? (
+              <Badge variant="gold" className="gap-1.5 py-1">
+                <span>
+                  {t('actions.search')}: <span dir="auto">{data.searchQuery}</span>
+                </span>
+                <button
+                  type="button"
+                  aria-label={t('toolbar.clearSearch')}
+                  onClick={() => navigate({ q: '', page: '1' })}
+                  className="rounded-full transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <X className="size-3" />
+                </button>
+              </Badge>
             ) : null}
+            {data.filters
+              .filter((filter) => filter.value)
+              .map((filter) => {
+                const selected = filter.options.find((option) => option.value === filter.value);
+                return (
+                  <Badge key={filter.key} variant="gold" className="gap-1.5 py-1">
+                    <span>
+                      {filter.label}: {selected?.label ?? filter.value}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label={`${t('actions.clearFilters')}: ${filter.label}`}
+                      onClick={() => navigate({ [filter.key]: '', page: '1' })}
+                      className="rounded-full transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <X className="size-3" />
+                    </button>
+                  </Badge>
+                );
+              })}
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => router.push(pathname)}
+            >
+              <X className="size-4" />
+              {t('actions.clearFilters')}
+            </Button>
           </div>
         ) : null}
       </div>
 
       {!hasRows ? (
-        <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed px-6 py-12 text-center">
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed px-6 py-12 text-center">
+          <EmptyIllustration variant={filtered ? 'graph' : 'calendar'} className="mb-1" />
           <p className="font-semibold">
             {filtered ? t('noResultsTitle') : data.emptyTitle}
           </p>
@@ -587,61 +773,97 @@ export function ResourceView({ data }: { data: ResourcePageData }) {
           ) : null}
         </div>
       ) : (
-        <div className="overflow-hidden rounded-xl border bg-background">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {data.columns.map((column) => (
-                  <TableHead key={column.key} className={column.className}>
+        <div className="max-h-[65vh] overflow-auto rounded-2xl border bg-background shadow-soft">
+          <table className="w-full caption-bottom border-collapse text-sm tabular-nums">
+            <thead className="sticky top-0 z-10 bg-teal-50 shadow-[0_1px_0_hsl(var(--border))] dark:bg-teal-950">
+              <tr>
+                {visibleColumns.map((column) => (
+                  <th
+                    key={column.key}
+                    scope="col"
+                    className={cn(
+                      'h-11 px-3 text-start align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground',
+                      column.className,
+                    )}
+                  >
                     {column.label}
-                  </TableHead>
+                  </th>
                 ))}
                 {data.canEdit ? (
-                  <TableHead className="w-24 text-end">{common('actions')}</TableHead>
+                  <th
+                    scope="col"
+                    className="h-11 w-16 px-3 text-end align-middle text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    <span className="sr-only">{common('actions')}</span>
+                    <span aria-hidden="true">···</span>
+                  </th>
                 ) : null}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+              </tr>
+            </thead>
+            <tbody>
               {data.rows.map((row) => (
-                <TableRow key={row.id}>
-                  {data.columns.map((column) => (
-                    <TableCell key={column.key} className={column.className}>
+                <tr
+                  key={row.id}
+                  className="border-b border-border/60 transition-colors last:border-0 hover:bg-teal-50/60 dark:hover:bg-teal-900/25"
+                >
+                  {visibleColumns.map((column) => (
+                    <td
+                      key={column.key}
+                      className={cn(
+                        'align-middle',
+                        compact ? 'px-3 py-1.5 text-[13px]' : 'px-3 py-3',
+                        column.className,
+                      )}
+                    >
                       <CellValue cell={row.cells[column.key]} locale={locale} />
-                    </TableCell>
+                    </td>
                   ))}
                   {data.canEdit ? (
-                    <TableCell>
-                      <div className="flex items-center justify-end gap-1">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t('actions.edit')}
-                          onClick={() => {
-                            setEditingRow(row);
-                            setDialogSession((v) => v + 1);
-                            setDialogOpen(true);
-                          }}
-                        >
-                          <Pencil className="size-4" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          aria-label={t('actions.delete')}
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => setDeleteTarget(row)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
+                    <td className={cn('align-middle', compact ? 'px-2 py-1.5' : 'px-2 py-3')}>
+                      <div className="flex justify-end">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="icon"
+                              aria-label={`${t('toolbar.rowActions')}: ${cellDisplayName(row)}`}
+                              className="size-8"
+                            >
+                              <MoreHorizontal className="size-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-48">
+                            <DropdownMenuLabel className="truncate">
+                              {cellDisplayName(row)}
+                            </DropdownMenuLabel>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem
+                              onSelect={() => {
+                                setEditingRow(row);
+                                setDialogSession((v) => v + 1);
+                                setDialogOpen(true);
+                              }}
+                            >
+                              <Pencil className="size-4" />
+                              {t('actions.edit')}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              onSelect={() => setDeleteTarget(row)}
+                            >
+                              <Trash2 className="size-4" />
+                              {t('actions.delete')}
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
-                    </TableCell>
+                    </td>
                   ) : null}
-                </TableRow>
+                </tr>
               ))}
-            </TableBody>
-          </Table>
+            </tbody>
+          </table>
         </div>
       )}
 

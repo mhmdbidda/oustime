@@ -4,15 +4,22 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
   AlertTriangle,
+  CalendarDays,
   CalendarRange,
+  Check,
   CheckCircle2,
   Database,
+  GraduationCap,
   Loader2,
+  Network,
   Play,
+  Route,
   Save,
   Server,
+  Sparkles,
   Square,
   XCircle,
+  Zap,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from '@/i18n/navigation';
@@ -43,9 +50,6 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
 import type { Locale } from '@/i18n/routing';
-
-const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 type Phase =
   | 'idle'
@@ -403,6 +407,51 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
     if (!saved) toast.error(errorLabel(errorCode ?? 'generic'));
   }
 
+  const modeOptions = [
+    {
+      value: 'timetable' as const,
+      label: t('modeTimetable'),
+      hint: t('modeTimetableHint'),
+      Icon: CalendarDays,
+    },
+    {
+      value: 'exam' as const,
+      label: t('modeExam'),
+      hint: t('modeExamHint'),
+      Icon: GraduationCap,
+    },
+  ];
+
+  const algorithmOptions = [
+    {
+      value: 'auto' as const,
+      label: t('algorithmAuto'),
+      hint: t('algoAutoHint'),
+      Icon: Sparkles,
+    },
+    {
+      value: 'greedy' as const,
+      label: t('algorithmGreedy'),
+      hint: t('algoGreedyHint'),
+      Icon: Zap,
+    },
+    {
+      value: 'dsatur' as const,
+      label: t('algorithmDsatur'),
+      hint: t('algoDsaturHint'),
+      Icon: Network,
+    },
+    {
+      value: 'backtracking' as const,
+      label: t('algorithmBacktracking'),
+      hint: t('algoBacktrackingHint'),
+      Icon: Route,
+    },
+  ];
+
+  const flowSteps = [t('stepMode'), t('stepAlgorithm'), t('stepOptions'), t('stepRun')];
+  const flowCurrent = summary || running ? 3 : 0;
+
   if (!canEdit) {
     return (
       <Alert>
@@ -414,6 +463,51 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div className="space-y-6">
+      <ol className="flex items-start gap-1 sm:gap-2" aria-label={t('run')}>
+        {flowSteps.map((label, index) => {
+          const isDone = index < flowCurrent;
+          const isCurrent = index === flowCurrent;
+          return (
+            <li key={label} className="flex min-w-0 flex-1 items-start gap-2 last:flex-none">
+              <span className="flex flex-col items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className={
+                    isDone
+                      ? 'flex size-8 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-soft'
+                      : isCurrent
+                        ? 'flex size-8 shrink-0 items-center justify-center rounded-full bg-gold-500 text-xs font-bold tabular-nums text-teal-950 shadow-gold ring-2 ring-gold-300 dark:ring-gold-600'
+                        : 'flex size-8 shrink-0 items-center justify-center rounded-full border bg-muted text-xs font-semibold tabular-nums text-muted-foreground'
+                  }
+                >
+                  {isDone ? <Check className="size-4" /> : index + 1}
+                </span>
+                <span
+                  className={
+                    isCurrent
+                      ? 'text-center text-[11px] font-semibold sm:text-xs'
+                      : 'text-center text-[11px] font-medium text-muted-foreground sm:text-xs'
+                  }
+                  aria-current={isCurrent ? 'step' : undefined}
+                >
+                  {label}
+                </span>
+              </span>
+              {index < flowSteps.length - 1 ? (
+                <span
+                  aria-hidden="true"
+                  className={
+                    isDone
+                      ? 'mt-4 h-0.5 flex-1 rounded-full bg-gold-500/80'
+                      : 'mt-4 h-0.5 flex-1 rounded-full bg-border'
+                  }
+                />
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+
       <Card>
         <CardHeader>
           <CardTitle>{t('previewTitle')}</CardTitle>
@@ -489,7 +583,18 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
       </Card>
 
       <Card>
-        <CardContent className="grid gap-4 pt-6 sm:grid-cols-2">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="flex size-6 items-center justify-center rounded-full bg-gold-500 text-[11px] font-bold tabular-nums text-teal-950"
+            >
+              3
+            </span>
+            {t('stepOptions')}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-4 pb-6 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="gen-name">{t('nameLabel')}</Label>
             <Input
@@ -501,41 +606,105 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
               maxLength={160}
             />
           </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="gen-mode">{t('modeLabel')}</Label>
-            <select
-              id="gen-mode"
-              className={selectClass}
-              value={mode}
-              disabled={running}
-              onChange={(event) => {
-                setMode(event.target.value as 'timetable' | 'exam');
-                setSummary(null);
-                setSavedScheduleId(null);
-                setPhase('idle');
-                setErrorCode(null);
-              }}
-            >
-              <option value="timetable">{t('modeTimetable')}</option>
-              <option value="exam">{t('modeExam')}</option>
-            </select>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold tabular-nums text-primary-foreground">1</span>
+              {t('modeLabel')}
+            </Label>
+            <div role="radiogroup" aria-label={t('modeLabel')} className="grid gap-2 sm:grid-cols-2">
+              {modeOptions.map((option) => {
+                const selected = mode === option.value;
+                const Icon = option.Icon;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={running}
+                    onClick={() => {
+                      setMode(option.value);
+                      setSummary(null);
+                      setSavedScheduleId(null);
+                      setPhase('idle');
+                      setErrorCode(null);
+                    }}
+                    className={
+                      selected
+                        ? 'flex items-start gap-3 rounded-2xl border border-gold-500 bg-gold-50 p-3 text-start shadow-soft ring-1 ring-gold-500 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:bg-gold-500/10'
+                        : 'flex items-start gap-3 rounded-2xl border bg-background p-3 text-start transition-all hover:border-teal-300 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:hover:border-teal-700'
+                    }
+                  >
+                    <span
+                      className={
+                        selected
+                          ? 'flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-300 dark:text-teal-950'
+                          : 'flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground'
+                      }
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-center justify-between gap-2 text-sm font-semibold">
+                        {option.label}
+                        {selected ? <Check className="size-4 shrink-0 text-gold-700 dark:text-gold-300" /> : null}
+                      </span>
+                      <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">
+                        {option.hint}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
-          <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
-            <Label htmlFor="gen-algorithm">{t('algorithmLabel')}</Label>
-            <select
-              id="gen-algorithm"
-              className={selectClass}
-              value={algorithm}
-              disabled={running}
-              onChange={(event) =>
-                setAlgorithm(event.target.value as 'greedy' | 'dsatur' | 'backtracking' | 'auto')
-              }
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label className="flex items-center gap-1.5">
+              <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold tabular-nums text-primary-foreground">2</span>
+              {t('algorithmLabel')}
+            </Label>
+            <div
+              role="radiogroup"
+              aria-label={t('algorithmLabel')}
+              className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4"
             >
-              <option value="auto">{t('algorithmAuto')}</option>
-              <option value="greedy">{t('algorithmGreedy')}</option>
-              <option value="dsatur">{t('algorithmDsatur')}</option>
-              <option value="backtracking">{t('algorithmBacktracking')}</option>
-            </select>
+              {algorithmOptions.map((option) => {
+                const selected = algorithm === option.value;
+                const Icon = option.Icon;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={running}
+                    onClick={() => setAlgorithm(option.value)}
+                    className={
+                      selected
+                        ? 'flex h-full flex-col items-start gap-2 rounded-2xl border border-gold-500 bg-gold-50 p-3 text-start shadow-soft ring-1 ring-gold-500 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:bg-gold-500/10'
+                        : 'flex h-full flex-col items-start gap-2 rounded-2xl border bg-background p-3 text-start transition-all hover:border-teal-300 hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-60 dark:hover:border-teal-700'
+                    }
+                  >
+                    <span className="flex w-full items-center justify-between">
+                      <span
+                        className={
+                          selected
+                            ? 'flex size-9 items-center justify-center rounded-lg bg-teal-700 text-white dark:bg-teal-300 dark:text-teal-950'
+                            : 'flex size-9 items-center justify-center rounded-lg bg-muted text-muted-foreground'
+                        }
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      {selected ? (
+                        <Check className="size-4 text-gold-700 dark:text-gold-300" />
+                      ) : null}
+                    </span>
+                    <span className="text-sm font-semibold">{option.label}</span>
+                    <span className="text-xs leading-5 text-muted-foreground">{option.hint}</span>
+                  </button>
+                );
+              })}
+            </div>
             <p className="text-xs text-muted-foreground">{t('algorithmHint')}</p>
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -583,7 +752,24 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
         </CardContent>
       </Card>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <Card className="border-gold-500/40 shadow-soft">
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="flex size-6 items-center justify-center rounded-full bg-gold-500 text-[11px] font-bold tabular-nums text-teal-950"
+            >
+              4
+            </span>
+            {t('stepRun')}
+            {preview?.ok ? (
+              <Badge variant="gold" className="ms-1 tabular-nums">
+                {t('sessionsCount', { count: preview.sessionCount })}
+              </Badge>
+            ) : null}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2 pb-6">
         <Button
           type="button"
           disabled={running || !preview?.ok || preview.sessionCount === 0}
@@ -611,7 +797,8 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
             {t('runOnServer')}
           </Button>
         ) : null}
-      </div>
+        </CardContent>
+      </Card>
 
       {running || phase === 'cancelled' ? (
         <Card>
@@ -635,8 +822,35 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                 {t('elapsed', { seconds: elapsedSec })}
               </span>
             </div>
+            <ol className="flex items-center gap-2 text-xs">
+              {(['preparing', 'solving', 'saving'] as const).map((stageKey, index) => {
+                const order = { preparing: 0, solving: 1, saving: 2 } as const;
+                const done = order[stage] > index;
+                const current = stage === stageKey && phase !== 'cancelled';
+                return (
+                  <li key={stageKey} className="flex items-center gap-1.5 last:flex-none [&:not(:last-child)]:flex-1">
+                    <span
+                      aria-hidden="true"
+                      className={
+                        done
+                          ? 'flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground'
+                          : current
+                            ? 'flex size-5 shrink-0 items-center justify-center rounded-full bg-gold-500 tabular-nums text-[10px] font-bold text-teal-950'
+                            : 'flex size-5 shrink-0 items-center justify-center rounded-full border bg-muted tabular-nums text-[10px] font-semibold text-muted-foreground'
+                      }
+                    >
+                      {done ? <Check className="size-3" /> : index + 1}
+                    </span>
+                    <span className={current || done ? 'font-medium' : 'text-muted-foreground'} aria-current={current ? 'step' : undefined}>
+                      {t(`stages.${stageKey}`)}
+                    </span>
+                    {index < 2 ? <span aria-hidden="true" className={done ? 'h-px flex-1 bg-gold-500/70' : 'h-px flex-1 bg-border'} /> : null}
+                  </li>
+                );
+              })}
+            </ol>
             <div
-              className="h-2 overflow-hidden rounded-full bg-muted"
+              className="h-2.5 overflow-hidden rounded-full bg-muted"
               role="progressbar"
               aria-label={t('progressLabel')}
               aria-valuemin={0}
@@ -644,7 +858,7 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
               aria-valuenow={Math.round(displayPercent)}
             >
               <div
-                className="h-full rounded-full bg-primary transition-[inline-size] duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-primary to-gold-500 transition-[inline-size] duration-300"
                 style={{ inlineSize: `${phase === 'cancelled' ? Math.round(displayPercent) : Math.round(displayPercent)}%` }}
               />
             </div>
@@ -686,9 +900,9 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
             ) : null}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
               {[
-                { label: t('statScheduled'), value: String(summary.scheduled) },
+                { label: t('statScheduled'), value: String(summary.scheduled), keyMetric: true },
                 { label: t('statUnscheduled'), value: String(summary.unscheduled.length) },
-                { label: t('statScore'), value: summary.score.toFixed(3) },
+                { label: t('statScore'), value: summary.score.toFixed(3), keyMetric: true },
                 {
                   label: t('statRuntime'),
                   value: t('runtimeValue', { seconds: (summary.stats.runtimeMs / 1000).toFixed(1) }),
@@ -704,9 +918,24 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                   value: summary.hardViolations === null ? '—' : String(summary.hardViolations),
                 },
               ].map((stat) => (
-                <div key={stat.label} className="rounded-lg border bg-muted/20 p-3">
+                <div
+                  key={stat.label}
+                  className={
+                    'keyMetric' in stat && stat.keyMetric
+                      ? 'rounded-xl border border-gold-500/40 bg-gold-50/60 p-3 dark:bg-gold-500/10'
+                      : 'rounded-xl border bg-muted/20 p-3'
+                  }
+                >
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
-                  <p className="mt-1 truncate text-base font-semibold tabular-nums" title={stat.value} dir="auto">
+                  <p
+                    className={
+                      'keyMetric' in stat && stat.keyMetric
+                        ? 'mt-1 truncate text-xl font-bold tabular-nums text-gold-800 dark:text-gold-300'
+                        : 'mt-1 truncate text-base font-semibold tabular-nums'
+                    }
+                    title={stat.value}
+                    dir="auto"
+                  >
                     {stat.value}
                   </p>
                 </div>
@@ -742,7 +971,7 @@ export function GeneratorPanel({ canEdit }: { canEdit: boolean }) {
                 </div>
                 <div className="max-h-80 overflow-auto rounded-lg border">
                   <table className="w-full text-sm">
-                    <thead className="bg-muted/40 text-start">
+                    <thead className="sticky top-0 bg-teal-50 text-start dark:bg-teal-950">
                       <tr>
                         <th scope="col" className="px-3 py-2 text-start font-medium">{t('colSession')}</th>
                         <th scope="col" className="hidden px-3 py-2 text-start font-medium sm:table-cell">{t('colKind')}</th>

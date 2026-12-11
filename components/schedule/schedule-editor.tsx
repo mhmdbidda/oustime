@@ -79,17 +79,19 @@ interface ScheduleEditorProps {
 type Feedback = { valid: boolean; reason?: string };
 
 const kindStyles: Record<SessionKind, string> = {
-  lecture: 'border-primary/30 bg-primary/10',
-  lab: 'border-chart-2/40 bg-chart-2/10',
-  section: 'border-chart-3/40 bg-chart-3/10',
-  exam: 'border-destructive/30 bg-destructive/10',
+  lecture:
+    'border-teal-700/40 bg-teal-700/10 dark:border-teal-300/40 dark:bg-teal-300/10',
+  lab: 'border-gold-600/45 bg-gold-500/15 dark:border-gold-400/45 dark:bg-gold-500/15',
+  section:
+    'border-teal-500/40 bg-teal-500/10 dark:border-teal-400/40 dark:bg-teal-400/10',
+  exam: 'border-rose-600/40 bg-rose-500/10 dark:border-rose-400/40 dark:bg-rose-400/10',
 };
 
 function deleteFeedbackClass(feedback: Feedback | undefined): string {
   if (!feedback) return '';
   return feedback.valid
-    ? 'bg-emerald-500/10 ring-2 ring-inset ring-emerald-500/70'
-    : 'bg-destructive/10 ring-2 ring-inset ring-destructive/60';
+    ? 'bg-success/15 shadow-[inset_0_0_0_2px_hsl(var(--success))] print:shadow-none'
+    : 'bg-destructive/15 shadow-[inset_0_0_0_2px_hsl(var(--destructive))] print:shadow-none';
 }
 
 export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
@@ -676,7 +678,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             </label>
             <select
               id="keyboard-session"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardSessionId}
               disabled={!canEdit || busy || sessionOptions.length === 0}
               onChange={(event) => chooseKeyboardSession(event.target.value)}
@@ -697,7 +699,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             </label>
             <select
               id="keyboard-day"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardDay}
               disabled={!canEdit || busy}
               onChange={(event) => setKeyboardDay(Number(event.target.value))}
@@ -715,7 +717,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             </label>
             <select
               id="keyboard-period"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardPeriod}
               disabled={!canEdit || busy}
               onChange={(event) => setKeyboardPeriod(Number(event.target.value))}
@@ -733,7 +735,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
             </label>
             <select
               id="keyboard-room"
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="flex h-10 w-full rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
               value={keyboardRoomId}
               disabled={!canEdit || busy}
               onChange={(event) => setKeyboardRoomId(event.target.value)}
@@ -797,15 +799,19 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
       </section>
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="overflow-x-auto rounded-xl border bg-background">
+        <div className="max-h-[75vh] overflow-auto rounded-2xl border bg-background shadow-soft">
           <table className="w-full min-w-[760px] border-collapse text-sm">
             <thead>
-              <tr className="bg-muted/40">
-                <th className="w-28 border-b border-e px-3 py-2 text-start text-xs font-medium text-muted-foreground">
+              <tr className="bg-teal-50 dark:bg-teal-900/50">
+                <th className="sticky start-0 top-0 z-30 w-28 border-b border-e bg-teal-50 px-3 py-2 text-start text-xs font-medium text-muted-foreground dark:bg-teal-950">
                   {t('period')}
                 </th>
                 {data.days.map((day) => (
-                  <th key={day} className="border-b px-3 py-2 text-start font-semibold" dir="auto">
+                  <th
+                    key={day}
+                    className="sticky top-0 z-20 border-b bg-teal-50 px-3 py-2 text-start font-semibold dark:bg-teal-950"
+                    dir="auto"
+                  >
                     {data.dayLabels[day] ?? String(day)}
                   </th>
                 ))}
@@ -816,7 +822,7 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                 <tr key={period}>
                   <th
                     scope="row"
-                    className="border-b border-e bg-muted/20 px-3 py-2 text-start text-xs font-medium tabular-nums text-muted-foreground"
+                    className="sticky start-0 z-10 w-28 border-b border-e bg-background px-3 py-2 text-start text-xs font-medium tabular-nums text-muted-foreground"
                     dir="ltr"
                   >
                     {data.periodLabels[period] ?? String(period + 1)}
@@ -886,9 +892,9 @@ export function ScheduleEditor({ data, canEdit }: ScheduleEditorProps) {
                                 }}
                                 onDragEnd={endDrag}
                                 className={cn(
-                                  'group cursor-grab rounded-md border px-2 py-1.5 text-start shadow-sm active:cursor-grabbing',
+                                  'group cursor-grab rounded-lg border px-2 py-1.5 text-start shadow-sm transition-all hover:-translate-y-px hover:shadow-lift active:cursor-grabbing',
                                   kindStyles[session.kind],
-                                  entry.locked && 'cursor-default ring-1 ring-amber-500/60',
+                                  entry.locked && 'cursor-default ring-1 ring-gold-500/70',
                                   busy && 'cursor-wait opacity-80',
                                 )}
                               >

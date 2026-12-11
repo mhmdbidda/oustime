@@ -101,6 +101,21 @@
     },
     "howTitle": "From data to a publishable schedule",
     "howDescription": "The engine is the source of truth. AI can explain and assist, but never invents a placement.",
+    "howCards": {
+      "sessions": {
+        "title": "Sessions become nodes",
+        "description": "Every lecture, lab, section, and exam is a node in a conflict graph."
+      },
+      "conflicts": {
+        "title": "Conflicts become edges",
+        "description": "Shared doctors, groups, and students link sessions that must never share a slot."
+      },
+      "slots": {
+        "title": "Slots are colors",
+        "description": "A valid coloring assigns each session a clashing-free day and period — then rooms are matched."
+      }
+    },
+    "livePreview": "Live preview",
     "steps": {
       "import": {
         "title": "Import your data",
@@ -207,6 +222,9 @@
       "submit": "Create organization",
       "submitting": "Creating workspace…",
       "steps": "Organization details",
+      "stepOrganization": "Organization",
+      "stepLogo": "Logo",
+      "stepLanguage": "Language",
       "signOut": "Sign out"
     },
     "invite": {
@@ -824,6 +842,18 @@
       "backToOverview": "Back to data overview",
       "overview": "Overview"
     },
+    "toolbar": {
+      "columns": "Columns",
+      "density": "Density",
+      "comfortable": "Comfortable",
+      "compact": "Compact",
+      "clearSearch": "Clear search",
+      "rowActions": "Row actions"
+    },
+    "formSections": {
+      "basics": "Details",
+      "options": "Options"
+    },
     "forms": {
       "createTitle": "Add {singular}",
       "editTitle": "Edit {singular}",
@@ -994,6 +1024,16 @@
     "algorithmDsatur": "DSATUR",
     "algorithmBacktracking": "Backtracking",
     "algorithmHint": "Auto-best runs greedy and DSATUR, then tries backtracking when sessions remain unscheduled.",
+    "stepMode": "Mode",
+    "stepAlgorithm": "Algorithm",
+    "stepOptions": "Options",
+    "stepRun": "Run",
+    "modeTimetableHint": "A recurring weekly grid for lectures, labs, and sections.",
+    "modeExamHint": "Dated exams with daily limits and minimum gaps between papers.",
+    "algoAutoHint": "Tries the fast solvers first and escalates automatically — the safest default.",
+    "algoGreedyHint": "Welsh–Powell ordering: fast and predictable for most timetables.",
+    "algoDsaturHint": "Saturation-first coloring: strong results on dense, clash-heavy inputs.",
+    "algoBacktrackingHint": "Search with forward checking: best for tight or nearly unsatisfiable inputs.",
     "seedLabel": "Seed",
     "seedHint": "Same seed and data always produce the same result.",
     "timeoutLabel": "Time limit (seconds)",

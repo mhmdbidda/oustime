@@ -4,6 +4,8 @@ import { getTranslations } from 'next-intl/server';
 import {
   ArrowRight,
   CalendarCheck,
+  CalendarRange,
+  Clock3,
   Cpu,
   DoorOpen,
   GitBranch,
@@ -47,6 +49,12 @@ const steps = [
   { key: 'import', icon: Upload },
   { key: 'generate', icon: Sparkles },
   { key: 'publish', icon: Share2 },
+] as const;
+
+const howCards = [
+  { key: 'sessions', icon: CalendarRange },
+  { key: 'conflicts', icon: Network },
+  { key: 'slots', icon: Clock3 },
 ] as const;
 
 const previewDays = ['mon', 'tue', 'wed', 'thu', 'sun'] as const;
@@ -157,7 +165,16 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <div className="surface relative overflow-hidden p-4 sm:p-5">
                 <div className="mb-4 flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-sm font-semibold">{t('preview.title')}</p>
+                    <p className="flex items-center gap-2 text-sm font-semibold">
+                      {t('preview.title')}
+                      <Badge variant="gold" className="gap-1.5">
+                        <span className="relative flex size-2" aria-hidden="true">
+                          <span className="absolute inline-flex size-full animate-ping rounded-full bg-gold-600 opacity-60 motion-reduce:animate-none dark:bg-gold-300" />
+                          <span className="relative inline-flex size-2 rounded-full bg-gold-700 dark:bg-gold-300" />
+                        </span>
+                        {t('livePreview')}
+                      </Badge>
+                    </p>
                     <p className="mt-1 text-xs text-muted-foreground">{t('preview.description')}</p>
                   </div>
                   <Badge variant="success" className="shrink-0">
@@ -187,7 +204,11 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
                           <div key={`${day}-${period}`} className="border-s border-border/40 p-1">
                             {session ? (
                               <div
-                                className={`rounded px-1.5 py-2 text-[10px] font-semibold leading-tight ${session.tone}`}
+                                className={`rounded px-1.5 py-2 text-[10px] font-semibold leading-tight transition-shadow hover:shadow-soft ${session.tone} ${
+                                  day === 'mon' && period === 1
+                                    ? 'ring-2 ring-gold-500/70 motion-safe:animate-pulse'
+                                    : ''
+                                }`}
                               >
                                 {session.label}
                               </div>
@@ -238,24 +259,41 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{t('howTitle')}</h2>
               <p className="mt-3 text-muted-foreground">{t('howDescription')}</p>
             </div>
-            <ol className="space-y-4">
-              {steps.map(({ key, icon: Icon }, index) => (
-                <li key={key} className="surface flex gap-4 p-5">
-                  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="size-5" />
-                  </div>
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-primary">
-                      {String(index + 1).padStart(2, '0')}
-                    </p>
-                    <h3 className="mt-0.5 font-semibold">{t(`steps.${key}.title`)}</h3>
-                    <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                      {t(`steps.${key}.description`)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+            <div className="space-y-4">
+              <ol className="relative space-y-4">
+                <span
+                  aria-hidden="true"
+                  className="absolute bottom-6 start-6 top-6 w-px bg-gradient-to-b from-gold-500/70 via-teal-500/40 to-transparent rtl:bg-gradient-to-t"
+                />
+                {howCards.map(({ key, icon: Icon }, index) => (
+                  <li key={key} className="surface relative flex gap-4 p-5 transition-shadow hover:shadow-lift">
+                    <div className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-teal-700 text-white shadow-soft dark:bg-teal-300 dark:text-teal-950">
+                      <Icon className="size-5" />
+                      <span className="[STRING_PLACEHOLDER_1]">
+                        {index + 1}
+                      </span>
+                    </div>
+                    <div>
+                      <h3 className="font-semibold">{t(`howCards.${key}.title`)}</h3>
+                      <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                        {t(`howCards.${key}.description`)}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+              <ol className="grid gap-3 pt-2 sm:grid-cols-3">
+                {steps.map(({ key, icon: Icon }) => (
+                  <li
+                    key={key}
+                    className="flex items-center gap-2.5 rounded-xl border border-dashed bg-background/60 px-3 py-2.5 text-sm"
+                  >
+                    <Icon className="size-4 shrink-0 text-gold-700 dark:text-gold-300" />
+                    <span className="font-medium">{t(`steps.${key}.title`)}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </div>
         </section>
 

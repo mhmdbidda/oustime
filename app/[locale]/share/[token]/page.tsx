@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { EmptyState } from '@/components/empty-state';
 import { Logo } from '@/components/logo';
 import { OrgBrand } from '@/components/org-brand';
+import { PrintButton } from '@/components/print-button';
 import { ScheduleGrid } from '@/components/schedule/schedule-grid';
 import { getPublicSchedule, type PublicSchedule } from '@/lib/supabase/queries/public-schedule';
 import { examDateIso, type ScheduleViewEntry } from '@/lib/schedule/views';
@@ -43,6 +44,7 @@ export default async function PublicSchedulePage({
   const { locale, token } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('PublicSchedule');
+  const exportsT = await getTranslations('Exports');
   const schedulesT = await getTranslations('Schedules');
   const daysT = await getTranslations('Days');
   const common = await getTranslations('Common');
@@ -167,7 +169,7 @@ export default async function PublicSchedulePage({
   ) as Record<SessionKind, string>;
 
   return (
-    <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-6xl space-y-5 px-4 py-8 sm:px-6 print:max-w-none print:py-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-2.5">
           <OrgBrand
@@ -193,7 +195,10 @@ export default async function PublicSchedulePage({
               : ''}
           </p>
         </div>
-        <Badge variant="success">{t('readOnly')}</Badge>
+        <div className="flex items-center gap-2 print:hidden">
+          <PrintButton label={exportsT('print')} />
+          <Badge variant="success">{t('readOnly')}</Badge>
+        </div>
       </div>
 
       {entries.length === 0 ? (

@@ -39,7 +39,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Skeleton } from '@/components/ui/skeleton';
 
 const selectClass =
-  'flex h-10 w-full items-center rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
+  'flex h-10 w-full items-center rounded-lg border border-input transition-colors hover:border-teal-300 dark:hover:border-teal-700 bg-background px-3 py-2 text-sm shadow-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 interface SimNode extends SimulationNodeDatum {
   id: string;
@@ -151,7 +151,9 @@ export function ConflictGraphVisualizer({
 
     const rootStyle = getComputedStyle(canvas);
     const fg = rootStyle.getPropertyValue('--foreground').trim();
-    const fgColor = fg ? `hsl(${fg})` : '#0f172a';
+    const fgColor = fg ? `hsl(${fg})` : '#04262b';
+    const gold = rootStyle.getPropertyValue('--gold').trim();
+    const goldColor = gold ? `hsl(${gold})` : '#c0a017';
 
     for (const link of linksRef.current) {
       const source = link.source as SimNode;
@@ -193,7 +195,7 @@ export function ConflictGraphVisualizer({
       ctx.fill();
       ctx.globalAlpha = selected !== null && !isSelected && !isNeighbor ? 0.35 : 1;
       ctx.lineWidth = (isSelected ? 2.5 : 1.4) / tr.k;
-      ctx.strokeStyle = isSelected ? fgColor : '#ffffff';
+      ctx.strokeStyle = isSelected ? goldColor : '#ffffff';
       ctx.stroke();
       ctx.globalAlpha = 1;
 
@@ -533,7 +535,7 @@ export function ConflictGraphVisualizer({
   return (
     <div className="space-y-4">
       <form
-        className="grid gap-3 rounded-xl border bg-background p-4 sm:grid-cols-3 sm:items-end"
+        className="grid gap-3 rounded-2xl border bg-background p-4 shadow-soft sm:grid-cols-3 sm:items-end"
         onSubmit={(event) => event.preventDefault()}
       >
         <div className="space-y-1.5">
@@ -646,6 +648,7 @@ export function ConflictGraphVisualizer({
           {filteredNodes.length === 0 ? (
             <EmptyState
               icon={Network}
+              illustration="graph"
               title={t('emptyFilteredTitle')}
               description={t('emptyFilteredDescription')}
               action={
@@ -670,7 +673,7 @@ export function ConflictGraphVisualizer({
               role="application"
               aria-label={t('graphAriaLabel')}
               onKeyDown={onKeyDown}
-              className="relative h-[520px] overflow-hidden rounded-xl border bg-background focus:outline-none focus:ring-2 focus:ring-ring lg:h-[620px]"
+              className="relative h-[520px] overflow-hidden rounded-2xl border bg-teal-50/40 bg-[radial-gradient(hsl(var(--border))_1px,transparent_1px)] bg-[size:24px_24px] shadow-soft focus:outline-none focus:ring-2 focus:ring-ring dark:bg-teal-950/30 lg:h-[620px]"
             >
               <canvas
                 ref={canvasRef}
